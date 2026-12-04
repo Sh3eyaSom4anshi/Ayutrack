@@ -1,0 +1,49 @@
+dataset,column,dtype,missing_values,missing_percentage,unique_values
+Trials,trial_id,str,0,0.0,300
+Trials,trial_start_date,str,0,0.0,142
+Trials,snapshot_date,str,0,0.0,142
+Trials,planned_participants,int64,0,0.0,156
+Trials,enrolled_participants,int64,0,0.0,132
+Trials,recruitment_rate,float64,0,0.0,280
+Trials,number_of_sites,int64,0,0.0,4
+Trials,mean_site_activation_delay,float64,0,0.0,179
+Trials,protocol_deviations,int64,0,0.0,23
+Trials,total_visits,int64,0,0.0,199
+Trials,completed_visits,int64,0,0.0,189
+Trials,overdue_visits,int64,0,0.0,70
+Trials,visit_completion_rate,float64,0,0.0,248
+Trials,adverse_events,int64,0,0.0,118
+Trials,trial_delay,int64,0,0.0,2
+Trials,recruitment_shortfall,int64,0,0.0,2
+Sites,site_id,str,0,0.0,1352
+Sites,trial_id,str,0,0.0,300
+Sites,hospital_name,str,0,0.0,6
+Sites,planned_participants,int64,0,0.0,31
+Sites,site_quality,float64,0,0.0,466
+Sites,activation_delay_days,int64,0,0.0,46
+Sites,protocol_deviations,int64,0,0.0,11
+Sites,enrolled_participants,int64,0,0.0,48
+Participants,participant_id,str,0,0.0,60647
+Participants,trial_id,str,0,0.0,300
+Participants,site_id,str,0,0.0,1352
+Participants,enrollment_date,datetime64[us],22002,36.28,359
+Participants,participant_status,str,0,0.0,4
+Participants,age,int64,0,0.0,58
+Participants,medical_history_score,int64,0,0.0,6
+Participants,current_medication_risk,int64,0,0.0,2
+Visits,visit_id,str,0,0.0,90404
+Visits,trial_id,str,0,0.0,300
+Visits,site_id,str,0,0.0,1352
+Visits,participant_id,str,0,0.0,32229
+Visits,visit_number,int64,0,0.0,4
+Visits,planned_visit_date,datetime64[us],0,0.0,330
+Visits,actual_visit_date,datetime64[us],15536,17.19,326
+Visits,visit_status,str,0,0.0,2
+Safety Events,event_id,str,0,0.0,30787
+Safety Events,trial_id,str,0,0.0,300
+Safety Events,site_id,str,0,0.0,1352
+Safety Events,participant_id,str,0,0.0,21189
+Safety Events,event_date,str,0,0.0,343
+Safety Events,event_type,str,0,0.0,6
+Safety Events,severity,str,0,0.0,3
+Safety Events,is_serious,bool,0,0.0,2

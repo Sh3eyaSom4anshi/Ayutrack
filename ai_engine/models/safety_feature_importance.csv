@@ -1,0 +1,8 @@
+Feature,Importance
+visit_missed_count,0.2142385578185273
+current_medication_risk,0.14040473557770766
+age,0.11890064989822867
+previous_adverse_events,0.10802761490000581
+medical_history_score,0.09946107367249565
+previous_serious_events,0.020727245893643744
+days_since_last_visit,0.0015948268362274505

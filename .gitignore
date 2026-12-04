@@ -1,0 +1,40 @@
+# Python virtual environments & bytecode
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Testing, Jupyter & IDE caches
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Environment variables & secrets (NEVER commit live .env files)
+.env
+.env.*
+!.env.example
+!ai_engine/.env.example
+
+# Local SQLite databases, logs & temporary archives
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.zip
+
+# Pre-edit code backups & legacy v1 duplicate CSV backup
+ai_engine/backups/
+ai_engine/data/synthetic_v1_backup/
+
+# Microsoft Office temporary lock files
+~$*.xlsx
+~$*.docx
+~$*.pptx
+~$*.pdf
+
+# OS files
+.DS_Store
+Thumbs.db

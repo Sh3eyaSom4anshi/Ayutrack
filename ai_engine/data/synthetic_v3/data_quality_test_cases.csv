@@ -1,0 +1,9 @@
+issue_id,table_name,record_id,issue_type,problem,severity
+DQ_001,patient_treatment_exposure,EXP_DQ_MISSING_DOSE,Missing Dose,actual_dose is NULL while exposure_status is Ongoing,Medium
+DQ_002,patient_treatment_exposure,EXP_DQ_INVALID_DATES,Invalid Exposure Dates,treatment_end_date (2026-02-01) precedes treatment_start_date (2026-03-10),Critical
+DQ_003,investigational_products,PROD_008,Missing Formulation Details,manufacturer='Unknown' and composition_summary='Not provided',Low
+DQ_004,adverse_events,AE_DQ_MISSING_ONSET,Missing Onset Date,onset_date is NULL for a reported Moderate adverse event,Critical
+DQ_005,adverse_events,AE_DQ_ORPHAN_PARTICIPANT,Missing Participant Linkage,participant_id 'UNKNOWN_P999' does not exist in participants table,Critical
+DQ_006,adverse_events,AE_DQ_DUPLICATE,Duplicate Event Record,Duplicate event_id submitted twice for same onset_date and event_term,High
+DQ_007,concomitant_medications,CM_DQ_MISSING_NAME,Missing Medicine Name,medication_name is NULL on concomitant medication record,Medium
+DQ_008,adverse_event_causality_assessments,CAUS_DQ_UNASSESSABLE,Unknown Causality,causality_category='Unassessable' due to missing exposure start date,Medium

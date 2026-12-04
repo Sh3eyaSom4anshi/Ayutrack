@@ -1,0 +1,21 @@
+ingredient_record_id,product_id,ingredient_name,botanical_or_chemical_name,part_used,ingredient_quantity,quantity_unit,is_active_constituent,is_synthetic
+ING_PROD_001_01,PROD_001,Fictional Botanical Powder A,Botanica synth-a,Rhizome,500.0,mg,True,True
+ING_PROD_001_02,PROD_001,Fictional Root Extract B,Radix synth-b,Root,250.0,mg,True,True
+ING_PROD_001_03,PROD_001,Excipients QS,Inert binder,N/A,50.0,mg,False,True
+ING_PROD_002_01,PROD_002,Fictional Leaf Extract C,Folium synth-c,Leaf,300.0,mg,True,True
+ING_PROD_002_02,PROD_002,Fictional Bark Extract D,Cortex synth-d,Bark,150.0,mg,True,True
+ING_PROD_003_01,PROD_003,Fictional Mineral-Herbal Complex E,Complex synth-e,Processed Mineral,200.0,mg,True,True
+ING_PROD_003_02,PROD_003,Fictional Adaptogen Extract F,Herba synth-f,Whole Plant,300.0,mg,True,True
+ING_PROD_004_01,PROD_004,Fictional Oleoresin Extract G,Resina synth-g,Exudate,400.0,mg,True,True
+ING_PROD_004_02,PROD_004,Fictional Fruit Extract H,Fructus synth-h,Fruit,100.0,mg,True,True
+ING_PROD_005_01,PROD_005,Fictional Berry Pulp I,Bacca synth-i,Fruit Pulp,1000.0,mg,True,True
+ING_PROD_005_02,PROD_005,Fictional Spice Blend J,Aroma synth-j,Seed/Bark,150.0,mg,True,True
+ING_PROD_005_03,PROD_005,Jaggery/Ghee Simulant Base K,Base synth-k,Carrier,,Unknown,False,True
+ING_PROD_006_01,PROD_006,Fictional Bitter Herb L,Herba synth-l,Root,250.0,mg,True,True
+ING_PROD_006_02,PROD_006,Clarified Lipid Carrier,Lipid synth-m,Base,5.0,mL,False,True
+ING_PROD_007_01,PROD_007,Fictional Bark Extract N,Cortex synth-n,Bark,350.0,mg,True,True
+ING_PROD_007_02,PROD_007,Fictional Bhasma Simulant O,Mineral synth-o,Calcined Mineral,50.0,mg,True,True
+ING_PROD_008_01,PROD_008,Fictional Whole-Plant Extract P,Herba synth-p,Whole Plant,300.0,mg,True,True
+ING_PROD_008_02,PROD_008,Blinded Constituent Q,Unknown,Unknown,,Unknown,True,True
+ING_PROD_COMP_09_01,PROD_COMP_09,Synthetic Comparator Compound,Comp synth-ref,Active,500.0,mg,True,True
+ING_PROD_PLAC_10_01,PROD_PLAC_10,Inert Starch/Cellulose Vehicle,Vehicle,Excipient,500.0,mg,False,True

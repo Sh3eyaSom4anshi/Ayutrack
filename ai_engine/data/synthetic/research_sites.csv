@@ -1,0 +1,16 @@
+site_id,site_name,tier,quality,active_investigators
+SITE_001,"All India Institute of Ayurveda (AIIA), New Delhi",Tier-1,0.92,8
+SITE_002,"AIIMS Department of Clinical Research, New Delhi",Tier-1,0.9,9
+SITE_003,"KEM Hospital Research Centre, Mumbai",Tier-1,0.88,7
+SITE_004,"Tata Memorial Centre Clinical Trials Unit, Mumbai",Tier-1,0.91,8
+SITE_005,"Post Graduate Institute of Medical Education & Research (PGIMER), Chandigarh",Tier-1,0.89,7
+SITE_006,"NIMHANS Clinical Research Facility, Bengaluru",Tier-1,0.87,6
+SITE_007,"National Institute of Ayurveda (NIA), Jaipur",Tier-2,0.82,5
+SITE_008,"King George's Medical University Clinical Trials Wing, Lucknow",Tier-2,0.79,5
+SITE_009,"Madras Medical College Clinical Research Unit, Chennai",Tier-2,0.8,6
+SITE_010,"Sree Chitra Tirunal Institute for Medical Sciences, Thiruvananthapuram",Tier-2,0.84,5
+SITE_011,"Institute of Post-Graduate Ayurvedic Education & Research, Kolkata",Tier-2,0.76,4
+SITE_012,"Government Ayurveda Medical College & Hospital, Mysuru",Tier-3,0.73,4
+SITE_013,"Banaras Hindu University Faculty of Ayurveda Research Centre, Varanasi",Tier-2,0.81,5
+SITE_014,"Gujarat Ayurved University Clinical Hospital, Jamnagar",Tier-2,0.78,4
+SITE_015,"Osmania General Hospital Clinical Research Centre, Hyderabad",Tier-3,0.72,4

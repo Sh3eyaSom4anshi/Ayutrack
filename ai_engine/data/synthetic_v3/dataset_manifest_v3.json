@@ -1,0 +1,39 @@
+{
+  "generator_version": "3.0.0",
+  "generated_at": "2026-12-01T17:26:31.930648+00:00",
+  "random_seed": 42,
+  "data_source": "AyuTrack Synthetic Clinical Engine v3.0",
+  "base_v2_source": "C:\\Users\\Administrator\\OneDrive\\Desktop\\2nd yr vit syllabus\\EDI\\Ayutrack\\ai_engine\\data\\synthetic",
+  "counts": {
+    "trials.csv": 300,
+    "research_sites.csv": 15,
+    "trial_sites.csv": 1371,
+    "participants.csv": 63358,
+    "visits.csv": 113451,
+    "investigational_products.csv": 10,
+    "formulation_ingredients.csv": 20,
+    "treatment_arms.csv": 600,
+    "patient_treatment_exposure.csv": 48429,
+    "concomitant_medications.csv": 32954,
+    "adverse_events_v3.csv": 46117,
+    "causality_assessments.csv": 46117,
+    "patient_risk_v3.csv": 40438,
+    "data_quality_test_cases.csv": 8
+  },
+  "patient_risk_v3_future_sae_rate": 0.0657797121519363,
+  "incomplete_exposure_rows": {
+    "missing_actual_dose": 471,
+    "unknown_route": 366,
+    "unknown_adherence": 297
+  },
+  "missing_conmed_names": 316,
+  "causality_distribution": {
+    "Unlikely related": 13547,
+    "Possibly related": 12083,
+    "Unrelated": 11641,
+    "Related": 3778,
+    "Not yet assessed": 2881,
+    "Unassessable": 2187
+  },
+  "disclaimer": "All datasets, medicines, exposures, adverse events, and causality labels are strictly synthetic for prototyping and expert review."
+}

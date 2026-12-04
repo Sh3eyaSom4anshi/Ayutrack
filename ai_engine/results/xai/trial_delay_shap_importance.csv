@@ -1,0 +1,7 @@
+Feature,Mean Absolute SHAP
+recruitment_rate,0.2855347541013757
+visit_completion_rate,0.1361965322117903
+overdue_visits,0.05074212970884501
+protocol_deviations,0.03561233913932958
+mean_site_activation_delay,0.006899955913141886
+number_of_sites,0.0034290269646932874

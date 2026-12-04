@@ -1,0 +1,17 @@
+{
+  "generator_version": "2.1.0",
+  "generated_at": "2026-11-18T15:29:17.622719+00:00",
+  "random_seed": 42,
+  "data_source": "AyuTrack CTMS Synthetic Engine",
+  "number_of_trials": 300,
+  "number_of_persistent_sites": 15,
+  "number_of_trial_sites": 1371,
+  "number_of_participants": 63358,
+  "number_of_visits": 113451,
+  "number_of_safety_events": 38820,
+  "number_of_patient_risk_records": 40438,
+  "trial_delay_rate": 0.4,
+  "recruitment_shortfall_rate": 0.35,
+  "patient_sae_rate": 0.05232701914041248,
+  "disclaimer": "All datasets and records are synthetic and intended for CTMS prototyping and expert review."
+}

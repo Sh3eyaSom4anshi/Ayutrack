@@ -1,0 +1,4 @@
+Model,Record Index,Explanation
+Trial Delay Prediction,0,Recruitment rate pushed the prediction towards a lower predicted risk. Visit completion rate pushed the prediction towards a lower predicted risk. Protocol deviations pushed the prediction towards a lower predicted risk.
+Recruitment Shortfall Prediction,0,Recruitment rate pushed the prediction towards a lower predicted risk. Average site activation delay pushed the prediction towards a lower predicted risk. Number of trial sites pushed the prediction towards a lower predicted risk.
+Safety Signal Detection,0,Missed visits pushed the prediction towards a lower predicted risk. Participant age pushed the prediction towards a lower predicted risk. Medication risk score pushed the prediction towards a lower predicted risk.

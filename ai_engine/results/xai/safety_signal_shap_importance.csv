@@ -1,0 +1,8 @@
+Feature,Mean Absolute SHAP
+visit_missed_count,0.046770784146021815
+current_medication_risk,0.03153980459047375
+age,0.0276424550745153
+previous_adverse_events,0.02667163093886251
+medical_history_score,0.020626558012995715
+previous_serious_events,0.0016189823154241824
+days_since_last_visit,0.00032012567890429106

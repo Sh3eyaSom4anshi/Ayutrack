@@ -1,0 +1,324 @@
+{
+  "split_strategy": {
+    "type": "Time-Aware + Participant-Disjoint + Trial-Disjoint",
+    "cutoff_date": "2026-10-16",
+    "train_rows": 32512,
+    "test_rows": 7926,
+    "train_positive_rate": 0.065,
+    "test_positive_rate": 0.0689,
+    "participant_overlap": 0,
+    "trial_overlap": 0
+  },
+  "feature_audit": [
+    {
+      "feature": "age",
+      "type": "numeric",
+      "missing_pct": 0.0,
+      "unique_values": 58,
+      "available_at_prediction_time": true
+    },
+    {
+      "feature": "medical_history_score",
+      "type": "numeric",
+      "missing_pct": 0.0,
+      "unique_values": 6,
+      "available_at_prediction_time": true
+    },
+    {
+      "feature": "previous_adverse_events",
+      "type": "numeric",
+      "missing_pct": 0.0,
+      "unique_values": 7,
+      "available_at_prediction_time": true
+    },
+    {
+      "feature": "previous_serious_events",
+      "type": "numeric",
+      "missing_pct": 0.0,
+      "unique_values": 4,
+      "available_at_prediction_time": true
+    },
+    {
+      "feature": "visit_missed_count",
+      "type": "numeric",
+      "missing_pct": 0.0,
+      "unique_values": 5,
+      "available_at_prediction_time": true
+    },
+    {
+      "feature": "days_since_last_visit",
+      "type": "numeric",
+      "missing_pct": 0.0,
+      "unique_values": 119,
+      "available_at_prediction_time": true
+    },
+    {
+      "feature": "current_medication_risk",
+      "type": "numeric",
+      "missing_pct": 0.0,
+      "unique_values": 2,
+      "available_at_prediction_time": true
+    },
+    {
+      "feature": "is_exposed_at_pred_date",
+      "type": "numeric",
+      "missing_pct": 0.0,
+      "unique_values": 2,
+      "available_at_prediction_time": true
+    },
+    {
+      "feature": "actual_dose",
+      "type": "numeric",
+      "missing_pct": 0.95,
+      "unique_values": 5,
+      "available_at_prediction_time": true
+    },
+    {
+      "feature": "exposure_duration_days",
+      "type": "numeric",
+      "missing_pct": 0.0,
+      "unique_values": 121,
+      "available_at_prediction_time": true
+    },
+    {
+      "feature": "prior_dose_modification",
+      "type": "numeric",
+      "missing_pct": 0.0,
+      "unique_values": 2,
+      "available_at_prediction_time": true
+    },
+    {
+      "feature": "prior_treatment_interruption",
+      "type": "numeric",
+      "missing_pct": 0.0,
+      "unique_values": 2,
+      "available_at_prediction_time": true
+    },
+    {
+      "feature": "concomitant_medication_count",
+      "type": "numeric",
+      "missing_pct": 0.0,
+      "unique_values": 5,
+      "available_at_prediction_time": true
+    },
+    {
+      "feature": "is_control_or_placebo",
+      "type": "numeric",
+      "missing_pct": 0.0,
+      "unique_values": 2,
+      "available_at_prediction_time": true
+    },
+    {
+      "feature": "product_category",
+      "type": "categorical",
+      "missing_pct": 0.0,
+      "unique_values": 6,
+      "available_at_prediction_time": true
+    },
+    {
+      "feature": "formulation_type",
+      "type": "categorical",
+      "missing_pct": 5.4,
+      "unique_values": 8,
+      "available_at_prediction_time": true
+    },
+    {
+      "feature": "administration_route",
+      "type": "categorical",
+      "missing_pct": 5.4,
+      "unique_values": 3,
+      "available_at_prediction_time": true
+    },
+    {
+      "feature": "frequency",
+      "type": "categorical",
+      "missing_pct": 5.4,
+      "unique_values": 1,
+      "available_at_prediction_time": true
+    }
+  ],
+  "selected_v3_model": "Enhanced LogisticRegression (Exposure-Aware, Balanced)",
+  "selected_v3_model_path": "C:\\Users\\Administrator\\OneDrive\\Desktop\\2nd yr vit syllabus\\EDI\\Ayutrack\\ai_engine\\models\\safety_signal_v3_model.pkl",
+  "comparisons": [
+    {
+      "model_label": "Existing v1 Model (7 Baseline Features)",
+      "test_samples": 7926,
+      "positive_cases": 546,
+      "positive_prevalence": 0.0689,
+      "accuracy": 0.5346,
+      "precision": 0.0917,
+      "recall": 0.6465,
+      "f1_score": 0.1606,
+      "roc_auc": 0.6189,
+      "pr_auc": 0.1042,
+      "brier_score": 0.2453,
+      "confusion_matrix": [
+        [
+          3884,
+          3496
+        ],
+        [
+          193,
+          353
+        ]
+      ]
+    },
+    {
+      "model_label": "Retrained Baseline LogisticRegression (7 Features, Balanced)",
+      "test_samples": 7926,
+      "positive_cases": 546,
+      "positive_prevalence": 0.0689,
+      "accuracy": 0.5568,
+      "precision": 0.0952,
+      "recall": 0.6392,
+      "f1_score": 0.1658,
+      "roc_auc": 0.6206,
+      "pr_auc": 0.109,
+      "brier_score": 0.2443,
+      "confusion_matrix": [
+        [
+          4064,
+          3316
+        ],
+        [
+          197,
+          349
+        ]
+      ]
+    },
+    {
+      "model_label": "Enhanced LogisticRegression (Exposure-Aware, Balanced)",
+      "test_samples": 7926,
+      "positive_cases": 546,
+      "positive_prevalence": 0.0689,
+      "accuracy": 0.5845,
+      "precision": 0.105,
+      "recall": 0.6685,
+      "f1_score": 0.1815,
+      "roc_auc": 0.6704,
+      "pr_auc": 0.137,
+      "brier_score": 0.2347,
+      "confusion_matrix": [
+        [
+          4268,
+          3112
+        ],
+        [
+          181,
+          365
+        ]
+      ]
+    },
+    {
+      "model_label": "Enhanced RandomForest (Exposure-Aware, Balanced)",
+      "test_samples": 7926,
+      "positive_cases": 546,
+      "positive_prevalence": 0.0689,
+      "accuracy": 0.6922,
+      "precision": 0.1194,
+      "recall": 0.544,
+      "f1_score": 0.1958,
+      "roc_auc": 0.6737,
+      "pr_auc": 0.1343,
+      "brier_score": 0.224,
+      "confusion_matrix": [
+        [
+          5189,
+          2191
+        ],
+        [
+          249,
+          297
+        ]
+      ]
+    },
+    {
+      "model_label": "Enhanced GradientBoosting (Exposure-Aware, Unweighted)",
+      "test_samples": 7926,
+      "positive_cases": 546,
+      "positive_prevalence": 0.0689,
+      "accuracy": 0.9311,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "roc_auc": 0.674,
+      "pr_auc": 0.1344,
+      "brier_score": 0.0624,
+      "confusion_matrix": [
+        [
+          7380,
+          0
+        ],
+        [
+          546,
+          0
+        ]
+      ]
+    },
+    {
+      "model_label": "Enhanced GradientBoosting (Exposure-Aware, Balanced)",
+      "test_samples": 7926,
+      "positive_cases": 546,
+      "positive_prevalence": 0.0689,
+      "accuracy": 0.6554,
+      "precision": 0.1138,
+      "recall": 0.5897,
+      "f1_score": 0.1908,
+      "roc_auc": 0.6701,
+      "pr_auc": 0.1368,
+      "brier_score": 0.2263,
+      "confusion_matrix": [
+        [
+          4873,
+          2507
+        ],
+        [
+          224,
+          322
+        ]
+      ]
+    }
+  ],
+  "top_shap_features": [
+    {
+      "Feature": "exposure_duration_days",
+      "Mean Absolute SHAP": 0.10424166458856965
+    },
+    {
+      "Feature": "current_medication_risk",
+      "Mean Absolute SHAP": 0.026460947127050126
+    },
+    {
+      "Feature": "concomitant_medication_count",
+      "Mean Absolute SHAP": 0.02379064624265312
+    },
+    {
+      "Feature": "age",
+      "Mean Absolute SHAP": 0.015926105489225264
+    },
+    {
+      "Feature": "visit_missed_count",
+      "Mean Absolute SHAP": 0.01511510392079477
+    },
+    {
+      "Feature": "is_exposed_at_pred_date",
+      "Mean Absolute SHAP": 0.014782322656794317
+    },
+    {
+      "Feature": "medical_history_score",
+      "Mean Absolute SHAP": 0.013393080201511283
+    },
+    {
+      "Feature": "days_since_last_visit",
+      "Mean Absolute SHAP": 0.012536686769527839
+    },
+    {
+      "Feature": "actual_dose",
+      "Mean Absolute SHAP": 0.012138464572527197
+    },
+    {
+      "Feature": "formulation_type",
+      "Mean Absolute SHAP": 0.011209013307520208
+    }
+  ]
+}

@@ -1,0 +1,601 @@
+treatment_arm_id,trial_id,arm_name,intervention_type,investigational_product_id,planned_dose,dose_unit,administration_route,frequency,planned_duration_days,control_or_comparator_indicator,is_synthetic
+ARM_TRIAL_0001_EXP,TRIAL_0001,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0001_CTRL,TRIAL_0001,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0002_EXP,TRIAL_0002,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0002_CTRL,TRIAL_0002,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0003_EXP,TRIAL_0003,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0003_CTRL,TRIAL_0003,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0004_EXP,TRIAL_0004,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0004_CTRL,TRIAL_0004,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0005_EXP,TRIAL_0005,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0005_CTRL,TRIAL_0005,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0006_EXP,TRIAL_0006,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0006_CTRL,TRIAL_0006,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0007_EXP,TRIAL_0007,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0007_CTRL,TRIAL_0007,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0008_EXP,TRIAL_0008,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0008_CTRL,TRIAL_0008,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0009_EXP,TRIAL_0009,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0009_CTRL,TRIAL_0009,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0010_EXP,TRIAL_0010,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0010_CTRL,TRIAL_0010,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0011_EXP,TRIAL_0011,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0011_CTRL,TRIAL_0011,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0012_EXP,TRIAL_0012,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0012_CTRL,TRIAL_0012,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0013_EXP,TRIAL_0013,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0013_CTRL,TRIAL_0013,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0014_EXP,TRIAL_0014,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0014_CTRL,TRIAL_0014,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0015_EXP,TRIAL_0015,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0015_CTRL,TRIAL_0015,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0016_EXP,TRIAL_0016,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0016_CTRL,TRIAL_0016,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0017_EXP,TRIAL_0017,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0017_CTRL,TRIAL_0017,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0018_EXP,TRIAL_0018,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0018_CTRL,TRIAL_0018,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0019_EXP,TRIAL_0019,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0019_CTRL,TRIAL_0019,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0020_EXP,TRIAL_0020,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0020_CTRL,TRIAL_0020,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0021_EXP,TRIAL_0021,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0021_CTRL,TRIAL_0021,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0022_EXP,TRIAL_0022,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0022_CTRL,TRIAL_0022,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0023_EXP,TRIAL_0023,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0023_CTRL,TRIAL_0023,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0024_EXP,TRIAL_0024,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0024_CTRL,TRIAL_0024,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0025_EXP,TRIAL_0025,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0025_CTRL,TRIAL_0025,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0026_EXP,TRIAL_0026,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0026_CTRL,TRIAL_0026,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0027_EXP,TRIAL_0027,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0027_CTRL,TRIAL_0027,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0028_EXP,TRIAL_0028,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0028_CTRL,TRIAL_0028,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0029_EXP,TRIAL_0029,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0029_CTRL,TRIAL_0029,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0030_EXP,TRIAL_0030,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0030_CTRL,TRIAL_0030,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0031_EXP,TRIAL_0031,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0031_CTRL,TRIAL_0031,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0032_EXP,TRIAL_0032,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0032_CTRL,TRIAL_0032,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0033_EXP,TRIAL_0033,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0033_CTRL,TRIAL_0033,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0034_EXP,TRIAL_0034,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0034_CTRL,TRIAL_0034,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0035_EXP,TRIAL_0035,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0035_CTRL,TRIAL_0035,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0036_EXP,TRIAL_0036,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0036_CTRL,TRIAL_0036,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0037_EXP,TRIAL_0037,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0037_CTRL,TRIAL_0037,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0038_EXP,TRIAL_0038,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0038_CTRL,TRIAL_0038,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0039_EXP,TRIAL_0039,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0039_CTRL,TRIAL_0039,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0040_EXP,TRIAL_0040,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0040_CTRL,TRIAL_0040,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0041_EXP,TRIAL_0041,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0041_CTRL,TRIAL_0041,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0042_EXP,TRIAL_0042,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0042_CTRL,TRIAL_0042,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0043_EXP,TRIAL_0043,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0043_CTRL,TRIAL_0043,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0044_EXP,TRIAL_0044,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0044_CTRL,TRIAL_0044,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0045_EXP,TRIAL_0045,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0045_CTRL,TRIAL_0045,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0046_EXP,TRIAL_0046,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0046_CTRL,TRIAL_0046,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0047_EXP,TRIAL_0047,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0047_CTRL,TRIAL_0047,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0048_EXP,TRIAL_0048,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0048_CTRL,TRIAL_0048,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0049_EXP,TRIAL_0049,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0049_CTRL,TRIAL_0049,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0050_EXP,TRIAL_0050,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0050_CTRL,TRIAL_0050,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0051_EXP,TRIAL_0051,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0051_CTRL,TRIAL_0051,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0052_EXP,TRIAL_0052,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0052_CTRL,TRIAL_0052,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0053_EXP,TRIAL_0053,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0053_CTRL,TRIAL_0053,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0054_EXP,TRIAL_0054,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0054_CTRL,TRIAL_0054,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0055_EXP,TRIAL_0055,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0055_CTRL,TRIAL_0055,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0056_EXP,TRIAL_0056,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0056_CTRL,TRIAL_0056,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0057_EXP,TRIAL_0057,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0057_CTRL,TRIAL_0057,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0058_EXP,TRIAL_0058,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0058_CTRL,TRIAL_0058,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0059_EXP,TRIAL_0059,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0059_CTRL,TRIAL_0059,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0060_EXP,TRIAL_0060,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0060_CTRL,TRIAL_0060,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0061_EXP,TRIAL_0061,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0061_CTRL,TRIAL_0061,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0062_EXP,TRIAL_0062,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0062_CTRL,TRIAL_0062,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0063_EXP,TRIAL_0063,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0063_CTRL,TRIAL_0063,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0064_EXP,TRIAL_0064,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0064_CTRL,TRIAL_0064,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0065_EXP,TRIAL_0065,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0065_CTRL,TRIAL_0065,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0066_EXP,TRIAL_0066,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0066_CTRL,TRIAL_0066,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0067_EXP,TRIAL_0067,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0067_CTRL,TRIAL_0067,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0068_EXP,TRIAL_0068,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0068_CTRL,TRIAL_0068,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0069_EXP,TRIAL_0069,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0069_CTRL,TRIAL_0069,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0070_EXP,TRIAL_0070,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0070_CTRL,TRIAL_0070,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0071_EXP,TRIAL_0071,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0071_CTRL,TRIAL_0071,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0072_EXP,TRIAL_0072,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0072_CTRL,TRIAL_0072,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0073_EXP,TRIAL_0073,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0073_CTRL,TRIAL_0073,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0074_EXP,TRIAL_0074,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0074_CTRL,TRIAL_0074,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0075_EXP,TRIAL_0075,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0075_CTRL,TRIAL_0075,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0076_EXP,TRIAL_0076,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0076_CTRL,TRIAL_0076,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0077_EXP,TRIAL_0077,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0077_CTRL,TRIAL_0077,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0078_EXP,TRIAL_0078,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0078_CTRL,TRIAL_0078,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0079_EXP,TRIAL_0079,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0079_CTRL,TRIAL_0079,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0080_EXP,TRIAL_0080,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0080_CTRL,TRIAL_0080,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0081_EXP,TRIAL_0081,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0081_CTRL,TRIAL_0081,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0082_EXP,TRIAL_0082,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0082_CTRL,TRIAL_0082,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0083_EXP,TRIAL_0083,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0083_CTRL,TRIAL_0083,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0084_EXP,TRIAL_0084,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0084_CTRL,TRIAL_0084,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0085_EXP,TRIAL_0085,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0085_CTRL,TRIAL_0085,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0086_EXP,TRIAL_0086,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0086_CTRL,TRIAL_0086,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0087_EXP,TRIAL_0087,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0087_CTRL,TRIAL_0087,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0088_EXP,TRIAL_0088,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0088_CTRL,TRIAL_0088,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0089_EXP,TRIAL_0089,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0089_CTRL,TRIAL_0089,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0090_EXP,TRIAL_0090,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0090_CTRL,TRIAL_0090,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0091_EXP,TRIAL_0091,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0091_CTRL,TRIAL_0091,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0092_EXP,TRIAL_0092,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0092_CTRL,TRIAL_0092,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0093_EXP,TRIAL_0093,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0093_CTRL,TRIAL_0093,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0094_EXP,TRIAL_0094,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0094_CTRL,TRIAL_0094,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0095_EXP,TRIAL_0095,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0095_CTRL,TRIAL_0095,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0096_EXP,TRIAL_0096,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0096_CTRL,TRIAL_0096,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0097_EXP,TRIAL_0097,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0097_CTRL,TRIAL_0097,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0098_EXP,TRIAL_0098,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0098_CTRL,TRIAL_0098,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0099_EXP,TRIAL_0099,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0099_CTRL,TRIAL_0099,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0100_EXP,TRIAL_0100,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0100_CTRL,TRIAL_0100,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0101_EXP,TRIAL_0101,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0101_CTRL,TRIAL_0101,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0102_EXP,TRIAL_0102,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0102_CTRL,TRIAL_0102,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0103_EXP,TRIAL_0103,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0103_CTRL,TRIAL_0103,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0104_EXP,TRIAL_0104,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0104_CTRL,TRIAL_0104,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0105_EXP,TRIAL_0105,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0105_CTRL,TRIAL_0105,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0106_EXP,TRIAL_0106,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0106_CTRL,TRIAL_0106,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0107_EXP,TRIAL_0107,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0107_CTRL,TRIAL_0107,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0108_EXP,TRIAL_0108,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0108_CTRL,TRIAL_0108,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0109_EXP,TRIAL_0109,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0109_CTRL,TRIAL_0109,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0110_EXP,TRIAL_0110,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0110_CTRL,TRIAL_0110,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0111_EXP,TRIAL_0111,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0111_CTRL,TRIAL_0111,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0112_EXP,TRIAL_0112,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0112_CTRL,TRIAL_0112,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0113_EXP,TRIAL_0113,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0113_CTRL,TRIAL_0113,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0114_EXP,TRIAL_0114,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0114_CTRL,TRIAL_0114,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0115_EXP,TRIAL_0115,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0115_CTRL,TRIAL_0115,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0116_EXP,TRIAL_0116,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0116_CTRL,TRIAL_0116,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0117_EXP,TRIAL_0117,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0117_CTRL,TRIAL_0117,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0118_EXP,TRIAL_0118,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0118_CTRL,TRIAL_0118,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0119_EXP,TRIAL_0119,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0119_CTRL,TRIAL_0119,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0120_EXP,TRIAL_0120,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0120_CTRL,TRIAL_0120,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0121_EXP,TRIAL_0121,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0121_CTRL,TRIAL_0121,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0122_EXP,TRIAL_0122,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0122_CTRL,TRIAL_0122,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0123_EXP,TRIAL_0123,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0123_CTRL,TRIAL_0123,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0124_EXP,TRIAL_0124,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0124_CTRL,TRIAL_0124,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0125_EXP,TRIAL_0125,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0125_CTRL,TRIAL_0125,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0126_EXP,TRIAL_0126,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0126_CTRL,TRIAL_0126,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0127_EXP,TRIAL_0127,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0127_CTRL,TRIAL_0127,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0128_EXP,TRIAL_0128,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0128_CTRL,TRIAL_0128,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0129_EXP,TRIAL_0129,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0129_CTRL,TRIAL_0129,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0130_EXP,TRIAL_0130,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0130_CTRL,TRIAL_0130,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0131_EXP,TRIAL_0131,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0131_CTRL,TRIAL_0131,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0132_EXP,TRIAL_0132,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0132_CTRL,TRIAL_0132,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0133_EXP,TRIAL_0133,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0133_CTRL,TRIAL_0133,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0134_EXP,TRIAL_0134,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0134_CTRL,TRIAL_0134,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0135_EXP,TRIAL_0135,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0135_CTRL,TRIAL_0135,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0136_EXP,TRIAL_0136,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0136_CTRL,TRIAL_0136,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0137_EXP,TRIAL_0137,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0137_CTRL,TRIAL_0137,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0138_EXP,TRIAL_0138,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0138_CTRL,TRIAL_0138,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0139_EXP,TRIAL_0139,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0139_CTRL,TRIAL_0139,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0140_EXP,TRIAL_0140,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0140_CTRL,TRIAL_0140,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0141_EXP,TRIAL_0141,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0141_CTRL,TRIAL_0141,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0142_EXP,TRIAL_0142,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0142_CTRL,TRIAL_0142,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0143_EXP,TRIAL_0143,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0143_CTRL,TRIAL_0143,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0144_EXP,TRIAL_0144,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0144_CTRL,TRIAL_0144,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0145_EXP,TRIAL_0145,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0145_CTRL,TRIAL_0145,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0146_EXP,TRIAL_0146,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0146_CTRL,TRIAL_0146,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0147_EXP,TRIAL_0147,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0147_CTRL,TRIAL_0147,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0148_EXP,TRIAL_0148,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0148_CTRL,TRIAL_0148,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0149_EXP,TRIAL_0149,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0149_CTRL,TRIAL_0149,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0150_EXP,TRIAL_0150,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0150_CTRL,TRIAL_0150,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0151_EXP,TRIAL_0151,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0151_CTRL,TRIAL_0151,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0152_EXP,TRIAL_0152,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0152_CTRL,TRIAL_0152,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0153_EXP,TRIAL_0153,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0153_CTRL,TRIAL_0153,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0154_EXP,TRIAL_0154,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0154_CTRL,TRIAL_0154,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0155_EXP,TRIAL_0155,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0155_CTRL,TRIAL_0155,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0156_EXP,TRIAL_0156,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0156_CTRL,TRIAL_0156,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0157_EXP,TRIAL_0157,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0157_CTRL,TRIAL_0157,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0158_EXP,TRIAL_0158,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0158_CTRL,TRIAL_0158,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0159_EXP,TRIAL_0159,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0159_CTRL,TRIAL_0159,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0160_EXP,TRIAL_0160,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0160_CTRL,TRIAL_0160,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0161_EXP,TRIAL_0161,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0161_CTRL,TRIAL_0161,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0162_EXP,TRIAL_0162,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0162_CTRL,TRIAL_0162,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0163_EXP,TRIAL_0163,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0163_CTRL,TRIAL_0163,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0164_EXP,TRIAL_0164,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0164_CTRL,TRIAL_0164,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0165_EXP,TRIAL_0165,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0165_CTRL,TRIAL_0165,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0166_EXP,TRIAL_0166,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0166_CTRL,TRIAL_0166,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0167_EXP,TRIAL_0167,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0167_CTRL,TRIAL_0167,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0168_EXP,TRIAL_0168,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0168_CTRL,TRIAL_0168,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0169_EXP,TRIAL_0169,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0169_CTRL,TRIAL_0169,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0170_EXP,TRIAL_0170,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0170_CTRL,TRIAL_0170,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0171_EXP,TRIAL_0171,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0171_CTRL,TRIAL_0171,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0172_EXP,TRIAL_0172,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0172_CTRL,TRIAL_0172,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0173_EXP,TRIAL_0173,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0173_CTRL,TRIAL_0173,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0174_EXP,TRIAL_0174,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0174_CTRL,TRIAL_0174,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0175_EXP,TRIAL_0175,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0175_CTRL,TRIAL_0175,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0176_EXP,TRIAL_0176,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0176_CTRL,TRIAL_0176,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0177_EXP,TRIAL_0177,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0177_CTRL,TRIAL_0177,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0178_EXP,TRIAL_0178,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0178_CTRL,TRIAL_0178,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0179_EXP,TRIAL_0179,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0179_CTRL,TRIAL_0179,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0180_EXP,TRIAL_0180,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0180_CTRL,TRIAL_0180,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0181_EXP,TRIAL_0181,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0181_CTRL,TRIAL_0181,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0182_EXP,TRIAL_0182,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0182_CTRL,TRIAL_0182,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0183_EXP,TRIAL_0183,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0183_CTRL,TRIAL_0183,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0184_EXP,TRIAL_0184,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0184_CTRL,TRIAL_0184,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0185_EXP,TRIAL_0185,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0185_CTRL,TRIAL_0185,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0186_EXP,TRIAL_0186,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0186_CTRL,TRIAL_0186,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0187_EXP,TRIAL_0187,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0187_CTRL,TRIAL_0187,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0188_EXP,TRIAL_0188,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0188_CTRL,TRIAL_0188,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0189_EXP,TRIAL_0189,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0189_CTRL,TRIAL_0189,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0190_EXP,TRIAL_0190,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0190_CTRL,TRIAL_0190,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0191_EXP,TRIAL_0191,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0191_CTRL,TRIAL_0191,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0192_EXP,TRIAL_0192,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0192_CTRL,TRIAL_0192,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0193_EXP,TRIAL_0193,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0193_CTRL,TRIAL_0193,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0194_EXP,TRIAL_0194,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0194_CTRL,TRIAL_0194,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0195_EXP,TRIAL_0195,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0195_CTRL,TRIAL_0195,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0196_EXP,TRIAL_0196,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0196_CTRL,TRIAL_0196,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0197_EXP,TRIAL_0197,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0197_CTRL,TRIAL_0197,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0198_EXP,TRIAL_0198,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0198_CTRL,TRIAL_0198,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0199_EXP,TRIAL_0199,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0199_CTRL,TRIAL_0199,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0200_EXP,TRIAL_0200,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0200_CTRL,TRIAL_0200,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0201_EXP,TRIAL_0201,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0201_CTRL,TRIAL_0201,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0202_EXP,TRIAL_0202,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0202_CTRL,TRIAL_0202,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0203_EXP,TRIAL_0203,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0203_CTRL,TRIAL_0203,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0204_EXP,TRIAL_0204,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0204_CTRL,TRIAL_0204,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0205_EXP,TRIAL_0205,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0205_CTRL,TRIAL_0205,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0206_EXP,TRIAL_0206,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0206_CTRL,TRIAL_0206,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0207_EXP,TRIAL_0207,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0207_CTRL,TRIAL_0207,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0208_EXP,TRIAL_0208,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0208_CTRL,TRIAL_0208,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0209_EXP,TRIAL_0209,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0209_CTRL,TRIAL_0209,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0210_EXP,TRIAL_0210,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0210_CTRL,TRIAL_0210,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0211_EXP,TRIAL_0211,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0211_CTRL,TRIAL_0211,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0212_EXP,TRIAL_0212,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0212_CTRL,TRIAL_0212,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0213_EXP,TRIAL_0213,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0213_CTRL,TRIAL_0213,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0214_EXP,TRIAL_0214,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0214_CTRL,TRIAL_0214,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0215_EXP,TRIAL_0215,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0215_CTRL,TRIAL_0215,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0216_EXP,TRIAL_0216,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0216_CTRL,TRIAL_0216,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0217_EXP,TRIAL_0217,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0217_CTRL,TRIAL_0217,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0218_EXP,TRIAL_0218,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0218_CTRL,TRIAL_0218,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0219_EXP,TRIAL_0219,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0219_CTRL,TRIAL_0219,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0220_EXP,TRIAL_0220,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0220_CTRL,TRIAL_0220,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0221_EXP,TRIAL_0221,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0221_CTRL,TRIAL_0221,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0222_EXP,TRIAL_0222,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0222_CTRL,TRIAL_0222,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0223_EXP,TRIAL_0223,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0223_CTRL,TRIAL_0223,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0224_EXP,TRIAL_0224,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0224_CTRL,TRIAL_0224,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0225_EXP,TRIAL_0225,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0225_CTRL,TRIAL_0225,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0226_EXP,TRIAL_0226,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0226_CTRL,TRIAL_0226,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0227_EXP,TRIAL_0227,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0227_CTRL,TRIAL_0227,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0228_EXP,TRIAL_0228,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0228_CTRL,TRIAL_0228,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0229_EXP,TRIAL_0229,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0229_CTRL,TRIAL_0229,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0230_EXP,TRIAL_0230,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0230_CTRL,TRIAL_0230,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0231_EXP,TRIAL_0231,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0231_CTRL,TRIAL_0231,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0232_EXP,TRIAL_0232,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0232_CTRL,TRIAL_0232,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0233_EXP,TRIAL_0233,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0233_CTRL,TRIAL_0233,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0234_EXP,TRIAL_0234,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0234_CTRL,TRIAL_0234,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0235_EXP,TRIAL_0235,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0235_CTRL,TRIAL_0235,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0236_EXP,TRIAL_0236,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0236_CTRL,TRIAL_0236,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0237_EXP,TRIAL_0237,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0237_CTRL,TRIAL_0237,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0238_EXP,TRIAL_0238,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0238_CTRL,TRIAL_0238,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0239_EXP,TRIAL_0239,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0239_CTRL,TRIAL_0239,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0240_EXP,TRIAL_0240,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0240_CTRL,TRIAL_0240,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0241_EXP,TRIAL_0241,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0241_CTRL,TRIAL_0241,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0242_EXP,TRIAL_0242,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0242_CTRL,TRIAL_0242,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0243_EXP,TRIAL_0243,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0243_CTRL,TRIAL_0243,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0244_EXP,TRIAL_0244,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0244_CTRL,TRIAL_0244,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0245_EXP,TRIAL_0245,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0245_CTRL,TRIAL_0245,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0246_EXP,TRIAL_0246,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0246_CTRL,TRIAL_0246,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0247_EXP,TRIAL_0247,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0247_CTRL,TRIAL_0247,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0248_EXP,TRIAL_0248,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0248_CTRL,TRIAL_0248,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0249_EXP,TRIAL_0249,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0249_CTRL,TRIAL_0249,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0250_EXP,TRIAL_0250,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0250_CTRL,TRIAL_0250,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0251_EXP,TRIAL_0251,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0251_CTRL,TRIAL_0251,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0252_EXP,TRIAL_0252,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0252_CTRL,TRIAL_0252,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0253_EXP,TRIAL_0253,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0253_CTRL,TRIAL_0253,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0254_EXP,TRIAL_0254,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0254_CTRL,TRIAL_0254,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0255_EXP,TRIAL_0255,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0255_CTRL,TRIAL_0255,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0256_EXP,TRIAL_0256,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0256_CTRL,TRIAL_0256,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0257_EXP,TRIAL_0257,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0257_CTRL,TRIAL_0257,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0258_EXP,TRIAL_0258,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0258_CTRL,TRIAL_0258,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0259_EXP,TRIAL_0259,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0259_CTRL,TRIAL_0259,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0260_EXP,TRIAL_0260,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0260_CTRL,TRIAL_0260,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0261_EXP,TRIAL_0261,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0261_CTRL,TRIAL_0261,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0262_EXP,TRIAL_0262,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0262_CTRL,TRIAL_0262,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0263_EXP,TRIAL_0263,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0263_CTRL,TRIAL_0263,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0264_EXP,TRIAL_0264,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0264_CTRL,TRIAL_0264,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0265_EXP,TRIAL_0265,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0265_CTRL,TRIAL_0265,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0266_EXP,TRIAL_0266,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0266_CTRL,TRIAL_0266,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0267_EXP,TRIAL_0267,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0267_CTRL,TRIAL_0267,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0268_EXP,TRIAL_0268,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0268_CTRL,TRIAL_0268,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0269_EXP,TRIAL_0269,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0269_CTRL,TRIAL_0269,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0270_EXP,TRIAL_0270,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0270_CTRL,TRIAL_0270,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0271_EXP,TRIAL_0271,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0271_CTRL,TRIAL_0271,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0272_EXP,TRIAL_0272,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0272_CTRL,TRIAL_0272,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0273_EXP,TRIAL_0273,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0273_CTRL,TRIAL_0273,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0274_EXP,TRIAL_0274,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0274_CTRL,TRIAL_0274,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0275_EXP,TRIAL_0275,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0275_CTRL,TRIAL_0275,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0276_EXP,TRIAL_0276,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0276_CTRL,TRIAL_0276,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0277_EXP,TRIAL_0277,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0277_CTRL,TRIAL_0277,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0278_EXP,TRIAL_0278,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0278_CTRL,TRIAL_0278,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0279_EXP,TRIAL_0279,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0279_CTRL,TRIAL_0279,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0280_EXP,TRIAL_0280,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0280_CTRL,TRIAL_0280,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0281_EXP,TRIAL_0281,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0281_CTRL,TRIAL_0281,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0282_EXP,TRIAL_0282,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0282_CTRL,TRIAL_0282,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0283_EXP,TRIAL_0283,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0283_CTRL,TRIAL_0283,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0284_EXP,TRIAL_0284,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0284_CTRL,TRIAL_0284,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0285_EXP,TRIAL_0285,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0285_CTRL,TRIAL_0285,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0286_EXP,TRIAL_0286,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0286_CTRL,TRIAL_0286,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0287_EXP,TRIAL_0287,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0287_CTRL,TRIAL_0287,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0288_EXP,TRIAL_0288,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0288_CTRL,TRIAL_0288,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0289_EXP,TRIAL_0289,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0289_CTRL,TRIAL_0289,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0290_EXP,TRIAL_0290,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0290_CTRL,TRIAL_0290,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0291_EXP,TRIAL_0291,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0291_CTRL,TRIAL_0291,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0292_EXP,TRIAL_0292,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0292_CTRL,TRIAL_0292,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0293_EXP,TRIAL_0293,Investigational Arm (AYU-SYNTH-GAST-06),Investigational_Product,PROD_006,30.0,mL,Oral,BID,120,False,True
+ARM_TRIAL_0293_CTRL,TRIAL_0293,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0294_EXP,TRIAL_0294,Investigational Arm (AYU-SYNTH-CARD-07),Investigational_Product,PROD_007,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0294_CTRL,TRIAL_0294,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0295_EXP,TRIAL_0295,Investigational Arm (AYU-SYNTH-NEUR-08),Investigational_Product,PROD_008,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0295_CTRL,TRIAL_0295,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0296_EXP,TRIAL_0296,Investigational Arm (AYU-SYNTH-MET-01),Investigational_Product,PROD_001,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0296_CTRL,TRIAL_0296,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0297_EXP,TRIAL_0297,Investigational Arm (AYU-SYNTH-RESP-02),Investigational_Product,PROD_002,30.0,mL,Oral_Decoction,BID,120,False,True
+ARM_TRIAL_0297_CTRL,TRIAL_0297,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0298_EXP,TRIAL_0298,Investigational Arm (AYU-SYNTH-ONC-03),Investigational_Product,PROD_003,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0298_CTRL,TRIAL_0298,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0299_EXP,TRIAL_0299,Investigational Arm (AYU-SYNTH-ORTH-04),Investigational_Product,PROD_004,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0299_CTRL,TRIAL_0299,Control Arm (Active Comparator),Active_Comparator,PROD_COMP_09,500.0,mg,Oral,BID,120,True,True
+ARM_TRIAL_0300_EXP,TRIAL_0300,Investigational Arm (AYU-SYNTH-IMM-05),Investigational_Product,PROD_005,500.0,mg,Oral,BID,120,False,True
+ARM_TRIAL_0300_CTRL,TRIAL_0300,Control Arm (Matched Placebo),Placebo,PROD_PLAC_10,500.0,mg,Oral,BID,120,True,True

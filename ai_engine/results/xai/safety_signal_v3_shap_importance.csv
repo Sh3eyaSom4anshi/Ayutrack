@@ -1,0 +1,19 @@
+Feature,Mean Absolute SHAP
+exposure_duration_days,0.10424166458856965
+current_medication_risk,0.026460947127050126
+concomitant_medication_count,0.02379064624265312
+age,0.015926105489225264
+visit_missed_count,0.01511510392079477
+is_exposed_at_pred_date,0.014782322656794317
+medical_history_score,0.013393080201511283
+days_since_last_visit,0.012536686769527839
+actual_dose,0.012138464572527197
+formulation_type,0.011209013307520208
+product_category,0.00829097894874579
+previous_adverse_events,0.007334359597159226
+is_control_or_placebo,0.005200626944169232
+previous_serious_events,0.0036465494794970994
+administration_route,0.002296158278627029
+prior_dose_modification,0.0003368368422051135
+prior_treatment_interruption,0.0003359828707351216
+frequency,2.437216530734258e-05

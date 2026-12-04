@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "dataset_counts": {
+    "trials.csv": 300,
+    "research_sites.csv": 15,
+    "trial_sites.csv": 1371,
+    "participants.csv": 63358,
+    "visits.csv": 113451,
+    "investigational_products.csv": 10,
+    "formulation_ingredients.csv": 20,
+    "treatment_arms.csv": 600,
+    "patient_treatment_exposure.csv": 48429,
+    "concomitant_medications.csv": 32954,
+    "adverse_events_v3.csv": 46117,
+    "causality_assessments.csv": 46117,
+    "patient_risk_v3.csv": 40438
+  },
+  "data_quality_quarantine_cases": 8,
+  "realistic_incomplete_counts": {
+    "exposure_missing_actual_dose": 471,
+    "exposure_unknown_route": 366,
+    "exposure_unknown_adherence": 297,
+    "conmed_missing_medication_name": 316,
+    "products_with_unknown_metadata": 1,
+    "causality_not_yet_assessed_or_unassessable": 5068,
+    "ae_ongoing_missing_end_date": 10154
+  },
+  "errors": [],
+  "warnings": [
+    "Intentional test missingness detected: 471 exposure rows missing actual_dose",
+    "Intentional test missingness detected: 316 conmed rows missing medication_name"
+  ]
+}
