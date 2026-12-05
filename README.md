@@ -1,188 +1,153 @@
-# AyuTrack AI Engine (`ayutrack-ai-engine`)
+# AyuTrack — Ayurveda Clinical Trial Management System (CTMS)
 
-AI/ML microservice and clinical research intelligence engine for **AyuTrack / AIIA Clinical Trial Management System (CTMS)**.
+AyuTrack is a modular Ayurveda Clinical Trial Management System (CTMS) combining a **Java Spring Boot** main CTMS backend, an **independent Python FastAPI** AI/ML inference service wrapping the preserved `ai_engine/`, and a **central MySQL 8** relational database.
 
 > **SYNTHETIC DATA & NON-CLINICAL DISCLAIMER**  
-> All datasets, hospital profiles, fictional product names (`AYU-SYNTH-*`), participant records, risk thresholds, and simulated causality labels in this repository are **synthetic** and intended solely for technical prototyping, software integration, and clinical expert review. They have **not** been clinically validated and must **not** be used for medical diagnosis, patient treatment, or autonomous regulatory decisions.
+> All datasets, hospital profiles, fictional product names (`AYU-SYNTH-*`), participant records, risk thresholds (`<40`, `40–<70`, `>=70`), and simulated causality labels in this repository are **synthetic** and intended solely for academic prototyping, software integration, and clinical expert review. They have **not** been clinically validated or granted regulatory/GCP approval and must **not** be used for medical diagnosis, patient treatment, or autonomous regulatory decisions.
 
 ---
 
-## 1. Objectives & Core Capabilities
+## 1. System Architecture
 
-1. **Trial Delay Risk Prediction** (`predict_trial_delay`): Evaluates operational trial indicators (`recruitment_rate`, `number_of_sites`, `mean_site_activation_delay`, `protocol_deviations`, `visit_completion_rate`, `overdue_visits`) to score study delay risk.
-2. **Recruitment Shortfall Prediction** (`predict_recruitment_shortfall`): Evaluates enrollment accrual velocity and site activation delays.
-3. **Patient Future 30-Day SAE Risk Estimation** (`predict_safety_signal_v3` + legacy `predict_safety_signal`): Uses strictly prediction-time (`<= prediction_date`) baseline factors, adverse-event history, visit adherence, investigational product exposure, dose/route/duration, prior dose modifications/interruptions, and concomitant medication counts to prioritize proactive safety monitoring. *Strictly separate from human investigator causality assessment.*
-4. **Explainable AI (SHAP)** (`ai_engine/src/explainability/explainer.py`): Generates positive/negative feature-attribution explanations aligned with each saved scikit-learn pipeline.
-5. **Operational Digital Twin & What-If Simulation** (`DigitalTwinEngine`): Computes live 0–100 composite Trial Health Scores, multi-site performance breakdowns, Day 30–180 milestone trajectories, and rescue scenario simulations.
-6. **Multi-Site Federated Learning Simulation** (`FederatedSimulationServer`): Local balanced FedAvg proof-of-concept simulation across 5 persistent fictional research sites (`SITE_001`–`SITE_005`) benchmarked against a pooled centralized baseline.
-7. **Synthetic Clinical Data Pipeline** (`ai_engine/src/data_generation/`): Reproducible v2.1 multi-site generator (`multi_site_generator.py`) and v3.0 clinical medicine/exposure/causality generator (`clinical_v3_generator.py`) with automated integrity validators (`validator.py`, `validator_v3.py`).
+```text
+Frontend (HTML/CSS/Bootstrap/JS/Chart.js or React)
+        │  HTTPS / REST / JSON + JWT Bearer Token
+        ▼
+Spring Boot Main Backend (`backend/spring-boot/`, Port 8080)
+  ├── Auth & RBAC (`ADMIN`, `INVESTIGATOR`, `RESEARCH_COORDINATOR`, `VIEWER`)
+  ├── Clinical Trials, Research Sites, Trial-Site Mapping
+  ├── Participants, Investigational Products, Ingredients, Treatment Arms
+  ├── Treatment Exposures, Concomitant Medications, Visits
+  ├── Adverse Events & Append-Only Investigator Causality Assessments
+  ├── AI Integration Client (`RestClient` + `X-Request-ID` + Internal Token)
+  ├── AI Prediction History Persistence & Immutable Audit Logs
+  └── Flyway Schema Management (`V1`..`V11`)
+        │                                       │
+        │ JDBC / JPA                            │ Internal REST / JSON
+        ▼                                       ▼
+Central MySQL 8 (`ayutrack`)            Independent FastAPI AI Service (`ai_service/`, Port 8000)
+  (Single Source of Truth)                ├── Model Registry (`/health`, `/ready`, `/api/v1/ai/models`)
+                                          ├── SAE Risk v3 (18-feature) & v1 (7-feature)
+                                          ├── Trial Delay & Recruitment Shortfall Predictions
+                                          ├── SHAP Explanations
+                                          ├── Operational Digital Twin & What-If Simulation
+                                          └── Federated Learning Simulation (FedAvg)
+                                                  │
+                                                  ▼
+                                          Preserved `ai_engine/` (`.pkl` models & synthetic data)
+```
 
 ---
 
 ## 2. Technology Stack
-
-- **Language**: Python 3.13+ (tested on Python 3.13.5)
-- **ML & XAI**: `scikit-learn==1.9.1`, `shap==0.54.1`, `joblib`, `numpy`, `pandas`
-- **API Microservice**: `fastapi`, `uvicorn`, `pydantic`
-- **Database Layer**: `SQLAlchemy`, `sqlite3` local fallback (MySQL 8.0+ compatible DDL in `ai_engine/config/schema.sql` and `schema_v3_clinical.sql`)
-- **Testing & Reporting**: `pytest`, `openpyxl`, `python-docx`, `reportlab`
+- **Main Backend**: Java 21 target (tested on Oracle JDK 27), Spring Boot 3.4.5, Spring Web, Spring Data JPA, Spring Security, JJWT 0.12.6, Spring Validation, Flyway, MySQL Connector/J, Spring Boot Actuator, Springdoc OpenAPI 2.8.6, JUnit 5, Mockito.
+- **AI Service**: Python 3.13/3.14, FastAPI 0.138.2, Uvicorn 0.49.0, Pydantic 2.14.1, scikit-learn 1.9.1, SHAP 0.54.1, Pandas, NumPy, Joblib, Pytest, HTTPX.
+- **Database**: MySQL 8.0+ (`ayutrack`), Flyway-managed schema (`ddl-auto=validate`).
 
 ---
 
-## 3. Repository Architecture
-
+## 3. Repository Structure
 ```text
-ayutrack-ai-engine/
-├── .env.example                                  # Safe environment variable template
-├── .gitignore                                    # Excludes .venv, secrets, caches, zips, local DBs
-├── README.md                                     # Project guide & Spring Boot integration overview
-├── ai_engine/
-│   ├── api/main.py                               # FastAPI REST microservice (v3.0.0)
-│   ├── config/
-│   │   ├── settings.py                           # Paths, feature lists, validation bounds, risk thresholds
-│   │   ├── schema.sql                            # Master 20-table DDL (MySQL / SQLite)
-│   │   ├── schema_v3_clinical.sql                # Additive v3 medicine, exposure & causality migration
-│   │   └── seed_data.sql                         # Demonstration seed records
-│   ├── data/
-│   │   ├── README.md                             # Synthetic dataset inventory & exclusion notes
-│   │   ├── synthetic/                            # v2.1 multi-site CSVs + dataset_manifest.json
-│   │   ├── synthetic_v3/                         # v3.0 medicine, exposure, AE & causality CSVs
-│   │   └── processed/                            # EDA & prediction exports
-│   ├── docs/                                     # Audit, evaluation, SAE audit & Spring Boot handover docs
-│   ├── models/                                   # Saved sklearn pipelines (.pkl) & evaluation CSVs
-│   ├── notebooks/                                # Jupyter notebooks (01_data_exploration to 05_explainable_ai)
-│   ├── results/                                  # Evaluation JSONs, SHAP CSVs & FedAvg experiment results
-│   ├── src/
-│   │   ├── data_generation/                      # Multi-site v2.1 & clinical v3 generators + validators
-│   │   ├── preprocessing/                        # Strict input schema & bounds validator
-│   │   ├── prediction/                           # Loader, trial_delay, recruitment, safety_signal (+ v3 trainer)
-│   │   ├── risk_scoring/                         # Standardized 0-100 risk score & Low/Medium/High tiers
-│   │   ├── explainability/                       # Cached SHAP explainer & human-readable text generator
-│   │   ├── digital_twin/                         # DigitalTwinEngine & What-If simulator
-│   │   ├── federated/                            # Balanced FedAvg local simulation
-│   │   ├── evaluation/                           # Multi-metric classifier evaluation helper
-│   │   └── database/                             # Dual-engine MySQL / SQLite fallback service
-│   ├── tests/test_suite.py                       # 24 automated unit, leakage & API tests
-│   ├── demonstrate.py                            # End-to-end terminal demonstration script
-│   └── requirements.txt                          # Pinned Python dependencies
-└── expert_validation/                            # Clinical review package (Excel workbooks, Word forms, docs)
+Ayutrack/
+├── backend/spring-boot/     # Main Java Spring Boot CTMS backend (built from scratch)
+│   ├── src/main/java/com/ayutrack/
+│   │   ├── aiintegration/   # RestClient, AI DTOs, internal token, timeout & error handling
+│   │   ├── adverseevent/    # Adverse events & SAE filtering
+│   │   ├── audit/           # Audit logs entity, service, controller
+│   │   ├── auth/            # Register, login, refresh token rotation, logout, /me
+│   │   ├── causality/       # Append-only investigator causality assessment history
+│   │   ├── clinicaltrial/   # Trial CRUD, search, pagination, soft delete
+│   │   ├── common/          # ApiResponse, PageResponse, RequestIdFilter
+│   │   ├── config/          # AppProperties, OpenAPI, BootstrapAdminRunner
+│   │   ├── exception/       # GlobalExceptionHandler & domain exceptions
+│   │   ├── investigationalproduct/ # Products, formulation ingredients, treatment arms
+│   │   ├── participant/     # Pseudonymous participant CRUD & validation
+│   │   ├── prediction/      # Temporal feature builder, prediction history & AI endpoints
+│   │   ├── researchsite/    # Research sites & trial-site associations
+│   │   ├── security/        # JWT provider, filter, Spring Security config
+│   │   ├── treatmentexposure/ # Exposures & concomitant medications
+│   │   ├── user/            # User & role administration
+│   │   └── visit/           # Visit tracking
+│   ├── src/main/resources/db/migration/ # Flyway V1..V11 MySQL migrations
+│   └── pom.xml
+├── ai_service/              # Independent FastAPI AI service (built from scratch)
+│   ├── app/                 # Core config, internal auth, model registry, routes, schemas, adapters
+│   ├── tests/               # Pytest unit, auth, validation & real-model inference tests
+│   ├── requirements.txt
+│   └── run.py
+├── ai_engine/               # Preserved ML models (.pkl), SHAP, Digital Twin, FedAvg & synthetic CSVs
+├── expert_validation/       # Preserved clinical validation workbooks & documentation
+├── scripts/
+│   ├── seed_mysql_from_csv.py  # Imports synthetic_v3 CSVs into MySQL `ayutrack`
+│   └── e2e_integration_test.py # Live end-to-end Spring Boot <-> FastAPI verification
+├── docs/                    # Architecture, Schema, API, Integration, Setup & Test Reports
+├── docker-compose.yml       # Optional containerized stack
+├── .env.example             # Environment variable template
+└── README.md
 ```
 
 ---
 
-## 4. Setup & Local Execution
+## 4. Service Responsibilities
+- **Spring Boot (`:8080`)**: Authentication, JWT/RBAC, clinical trial/site/participant/product/exposure/visit/AE/causality management, audit logging, temporal AI feature extraction (`<= predictionDate`), FastAPI client orchestration, and prediction persistence.
+- **FastAPI (`:8000`)**: Independent AI inference wrapper around preserved `ai_engine/` models (`safety_signal_v3_model.pkl`, `safety_signal_model.pkl`, `trial_delay_model.pkl`, `recruitment_shortfall_model.pkl`), SHAP explanations, Digital Twin health scoring & What-If simulation, and FedAvg simulation.
+- **Database Ownership**: MySQL 8 `ayutrack` is the single authoritative database. Spring Boot owns all schema migrations (Flyway) and clinical writes; FastAPI never writes to clinical tables.
 
-### 4.1 Environment Setup
+---
+
+## 5. Quick Start (Windows PowerShell)
+
+See [docs/LOCAL_SETUP_GUIDE.md](docs/LOCAL_SETUP_GUIDE.md) for complete step-by-step instructions.
+
+### 5.1 Configure `.env` and MySQL
 ```powershell
-python -m venv ai_engine\.venv
-.\ai_engine\.venv\Scripts\Activate.ps1
-pip install -r ai_engine\requirements.txt
 copy .env.example .env
+# Edit .env with your MySQL credentials, JWT_SECRET (>=32 chars), and AI_INTERNAL_SERVICE_TOKEN
+```
+Create the MySQL database:
+```sql
+CREATE DATABASE IF NOT EXISTS ayutrack CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-### 4.2 Run Synthetic Data Validation & Live CLI Demo
+### 5.2 Start Independent FastAPI AI Service (`http://localhost:8000`)
 ```powershell
 $env:PYTHONPATH="."
-python ai_engine/src/data_generation/validator.py
-python ai_engine/src/data_generation/validator_v3.py
-python ai_engine/demonstrate.py
+python ai_service\run.py
 ```
+Swagger UI: `http://localhost:8000/docs` | OpenAPI: `http://localhost:8000/openapi.json`
 
-### 4.3 Retrain / Evaluate v3 Patient SAE Model or Run Federated Simulation
+### 5.3 Build & Start Spring Boot Main Backend (`http://localhost:8080`)
 ```powershell
-$env:PYTHONPATH="."
-python ai_engine/src/prediction/train_safety_v3.py
-python ai_engine/src/federated/simulation.py
-```
-
-### 4.4 Run Automated Tests
-```powershell
-$env:PYTHONPATH="."
-pytest ai_engine/tests/test_suite.py -v
-```
-*(Close any open Excel windows locking `expert_validation/SAMPLE_CLINICAL_RECORDS.xlsx` before running all 24 tests.)*
-
----
-
-## 5. FastAPI Microservice & Endpoints
-
-Start the FastAPI service:
-```powershell
-$env:PYTHONPATH="."
-uvicorn ai_engine.api.main:app --host 127.0.0.1 --port 8000 --reload
-```
-Interactive OpenAPI / Swagger docs: `http://127.0.0.1:8000/docs`
-
-### Available Endpoints (Verified in `ai_engine/api/main.py`)
-| Method & Path | Purpose |
-|---|---|
-| `GET /health` | System health, version (`3.0.0`), active DB engine, disclaimer |
-| `GET /api/v1/trials` | List synthetic trials (`limit` 1–300) |
-| `GET /api/v1/trials/{trial_id}/digital-twin` | Live Digital Twin KPIs, site breakdown, Day 30–180 milestones |
-| `POST /api/v1/digital-twin/what-if` | Operational intervention simulation |
-| `POST /api/v1/predict/trial-delay` | Trial delay probability, risk score (0–100), category & SHAP |
-| `POST /api/v1/predict/recruitment-shortfall` | Recruitment shortfall risk score & SHAP |
-| `POST /api/v1/predict/safety-signal` | Legacy v1 7-feature patient SAE risk estimate |
-| `POST /api/v1/predict/safety-signal-v3` | Enhanced v3 18-feature exposure-aware SAE risk estimate & SHAP |
-| `GET /api/v1/products` | Synthetic investigational products & multi-ingredient compositions |
-| `GET /api/v1/trials/{trial_id}/treatment-arms` | Planned treatment arms for a trial |
-| `GET /api/v1/participants/{participant_id}/clinical-profile` | Participant exposures, conmeds, AEs & simulated causality |
-| `GET /api/v1/safety/deadlines` | Regulatory SAE reporting deadlines |
-| `GET /api/v1/federated/results` | Multi-site FedAvg simulation results |
-
-### Example Request & Response (`POST /api/v1/predict/safety-signal-v3`)
-**Request**:
-```json
-{
-  "record_id": "SITE_001_TRIAL_0002_P001",
-  "age": 21,
-  "medical_history_score": 5,
-  "previous_adverse_events": 0,
-  "previous_serious_events": 0,
-  "visit_missed_count": 0,
-  "days_since_last_visit": 3,
-  "current_medication_risk": 1,
-  "is_exposed_at_pred_date": 1,
-  "actual_dose": 500.0,
-  "exposure_duration_days": 38,
-  "prior_dose_modification": 0,
-  "prior_treatment_interruption": 0,
-  "concomitant_medication_count": 3,
-  "is_control_or_placebo": 0,
-  "product_category": "Herbo_Mineral",
-  "formulation_type": "Vati",
-  "administration_route": "Oral",
-  "frequency": "BID",
-  "include_explanation": true
+Get-Content .env | ForEach-Object {
+  if ($_ -match '^\s*([^#][^=]+)=(.*)$') {
+    [System.Environment]::SetEnvironmentVariable($matches[1].Trim(), $matches[2].Trim(), 'Process')
+  }
 }
+mvn -f backend\spring-boot\pom.xml clean package
+java -jar backend\spring-boot\target\ayutrack-ctms-backend-1.0.0.jar
 ```
-**Observed Response (`200 OK`)**:
-```json
-{
-  "record_id": "SITE_001_TRIAL_0002_P001",
-  "model_name": "safety_signal_v3",
-  "predicted_class": 1,
-  "predicted_probability": 0.7098,
-  "risk_score": 70.98,
-  "risk_category": "High",
-  "explanation": [
-    "Active concomitant medications count pushed the prediction towards a higher predicted risk.",
-    "Cumulative treatment exposure duration (days) pushed the prediction towards a higher predicted risk.",
-    "Medication regimen risk score pushed the prediction towards a higher predicted risk.",
-    "Participant age pushed the prediction towards a lower predicted risk.",
-    "Medical history risk score pushed the prediction towards a higher predicted risk."
-  ],
-  "disclaimer": "Statistical future SAE risk estimate for proactive monitoring only; not a medical diagnosis or causality determination.",
-  "timestamp": "2026-12-02T13:59:59.496773+00:00"
-}
+Swagger UI: `http://localhost:8080/swagger-ui.html` | OpenAPI: `http://localhost:8080/v3/api-docs`
+
+### 5.4 Seed Synthetic v3 Datasets (Optional)
+```powershell
+python scripts\seed_mysql_from_csv.py --limit-trials 20 --limit-participants 500
 ```
 
 ---
 
-## 6. Spring Boot Backend Integration Requirements
+## 6. Testing & Documentation
+- **API Reference**: [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md)
+- **Database Schema**: [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md)
+- **Backend Architecture**: [docs/BACKEND_ARCHITECTURE.md](docs/BACKEND_ARCHITECTURE.md)
+- **Spring Boot <-> FastAPI Integration**: [docs/SPRING_BOOT_FASTAPI_INTEGRATION.md](docs/SPRING_BOOT_FASTAPI_INTEGRATION.md)
+- **Existing AI Engine Audit**: [docs/EXISTING_AI_ENGINE_AUDIT.md](docs/EXISTING_AI_ENGINE_AUDIT.md)
+- **Test Execution Report**: [docs/TEST_EXECUTION_REPORT.md](docs/TEST_EXECUTION_REPORT.md)
+- **Final Implementation Report**: [docs/FINAL_BACKEND_IMPLEMENTATION_REPORT.md](docs/FINAL_BACKEND_IMPLEMENTATION_REPORT.md)
 
-See [ai_engine/docs/AI_BACKEND_HANDOVER_GUIDE.md](ai_engine/docs/AI_BACKEND_HANDOVER_GUIDE.md) for full integration contracts:
-1. Run FastAPI as an internal microservice behind Spring Boot (authentication, RBAC, and MySQL persistence stay in Spring Boot).
-2. Always filter treatment exposures, interruptions, and concomitant medications strictly `<= prediction_date` before calling `/api/v1/predict/safety-signal-v3`.
-3. Keep investigator causality (`adverse_event_causality_assessments`) strictly separate from ML predictions.
-4. Note that legacy v1 trial-level models (`trial_delay_model.pkl`, `recruitment_shortfall_model.pkl`) require retraining on v2.1+ or real CTMS data before production deployment (documented in [ai_engine/docs/ML_MODEL_EVALUATION_REPORT.md](ai_engine/docs/ML_MODEL_EVALUATION_REPORT.md)).
+---
+
+## 7. Known Limitations
+1. `trial_delay_model.pkl` and `recruitment_shortfall_model.pkl` were trained on v1 synthetic trials and show threshold shift on v2.1 data (documented in `docs/EXISTING_AI_ENGINE_AUDIT.md`).
+2. `safety_signal_v3_model.pkl` has high recall (`66.85%`) but low precision (`10.50%`) at `6.89%` SAE prevalence; intended only for proactive monitoring triage.
+3. No frontend directory exists in the repository; REST APIs + CORS + OpenAPI are ready for frontend connection.
+4. `FederatedSimulationServer` is a single-process synthetic FedAvg proof of concept without differential privacy or multi-node networking.

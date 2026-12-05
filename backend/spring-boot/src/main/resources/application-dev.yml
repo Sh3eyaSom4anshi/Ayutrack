@@ -1,0 +1,12 @@
+spring:
+  jpa:
+    show-sql: false
+  datasource:
+    hikari:
+      connection-timeout: 5000
+      maximum-pool-size: 10
+
+logging:
+  level:
+    com.ayutrack: INFO
+    org.flywaydb: INFO

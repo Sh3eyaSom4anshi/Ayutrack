@@ -2,15 +2,24 @@
 .venv/
 venv/
 env/
+ai_service/.venv/
 __pycache__/
 *.py[cod]
 *$py.class
+
+# Java / Maven build artifacts
+target/
+backend/spring-boot/target/
+*.jar
+*.war
+*.class
 
 # Testing, Jupyter & IDE caches
 .pytest_cache/
 .ipynb_checkpoints/
 .vscode/
 .idea/
+*.iml
 
 # Environment variables & secrets (NEVER commit live .env files)
 .env
@@ -38,3 +47,19 @@ ai_engine/data/synthetic_v1_backup/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Python virtual environments and cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Node dependencies and build files
+node_modules/
+dist/
+build/
+
+# IDE and editor files
+.idea/

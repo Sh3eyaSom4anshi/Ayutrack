@@ -1,0 +1,65 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ayutrack-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-ayutrack}
+      MYSQL_USER: ${MYSQL_USERNAME:-ayutrack_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ayutrack_dev_pass}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ayutrack_root_pass}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - ayutrack_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ai-service:
+    build:
+      context: .
+      dockerfile: ai_service/Dockerfile
+    container_name: ayutrack-ai-service
+    restart: unless-stopped
+    environment:
+      AI_SERVICE_HOST: 0.0.0.0
+      AI_SERVICE_PORT: 8000
+      AI_INTERNAL_SERVICE_TOKEN: ${AI_INTERNAL_SERVICE_TOKEN:-ayutrack-dev-internal-token-override}
+    ports:
+      - "${AI_SERVICE_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  spring-boot:
+    build:
+      context: ./backend/spring-boot
+      dockerfile: Dockerfile
+    container_name: ayutrack-spring-boot
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    environment:
+      SPRING_PORT: 8080
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-ayutrack}
+      MYSQL_USERNAME: ${MYSQL_USERNAME:-ayutrack_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ayutrack_dev_pass}
+      JWT_SECRET: ${JWT_SECRET:-ayutrack-dev-jwt-secret-key-please-override-in-env-1234567890}
+      AI_SERVICE_BASE_URL: http://ai-service:8000
+      AI_INTERNAL_SERVICE_TOKEN: ${AI_INTERNAL_SERVICE_TOKEN:-ayutrack-dev-internal-token-override}
+    ports:
+      - "${SPRING_PORT:-8080}:8080"
+
+volumes:
+  ayutrack_mysql_data:

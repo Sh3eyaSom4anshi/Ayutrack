@@ -1,0 +1,13 @@
+# AyuTrack Independent FastAPI AI Service Dependencies
+# Preserves exact ML/model versions from ai_engine/requirements.txt
+fastapi==0.138.2
+uvicorn==0.49.0
+pydantic==2.14.1
+pandas==2.3.3
+numpy==2.4.0
+scikit-learn==1.9.1
+joblib==1.6.0
+shap==0.54.1
+python-dotenv==1.2.2
+httpx==0.28.1
+pytest==9.2.0
