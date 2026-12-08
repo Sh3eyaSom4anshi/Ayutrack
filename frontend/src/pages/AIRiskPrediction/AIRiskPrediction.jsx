@@ -213,6 +213,13 @@ export default function AIRiskPrediction() {
     setResult(null);
     setError("");
     const meta = PREDICTION_CATEGORIES.find((c) => c.key === nextCat);
+    if (nextCat === "recruitment_shortfall") {
+      setTopN((prev) => Math.min(3, prev));
+    } else if (nextCat === "trial_delay") {
+      setTopN((prev) => Math.min(6, prev));
+    } else if (nextCat === "safety_signal") {
+      setTopN((prev) => Math.min(7, prev));
+    }
     if (meta?.scope === "trial") {
       const list = dataSource === "synthetic" ? syntheticTrials : liveTrials;
       if (list.length > 0) {
@@ -559,7 +566,7 @@ export default function AIRiskPrediction() {
                       onChange={(e) => setTopN(Number(e.target.value))}
                       disabled={predicting}
                     >
-                      {[3, 5, 7, 10, 15].map((n) => (
+                      {(category === "safety_signal" ? [3, 5, 7] : [3, 5, 7, 10, 15]).map((n) => (
                         <option key={n} value={n}>
                           Top {n} drivers
                         </option>

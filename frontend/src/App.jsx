@@ -86,39 +86,39 @@ function AppRoutes() {
 
           <Route
             path="/compliance"
-            element={<ModuleWorkspace moduleKey="compliance" />}
+            element={<ModuleWorkspace key="compliance" moduleKey="compliance" />}
           />
 
           <Route
             path="/data-quality"
-            element={<ModuleWorkspace moduleKey="data-quality" />}
+            element={<ModuleWorkspace key="data-quality" moduleKey="data-quality" />}
           />
 
           <Route
             path="/monitoring"
-            element={<ModuleWorkspace moduleKey="monitoring" />}
+            element={<ModuleWorkspace key="monitoring" moduleKey="monitoring" />}
           />
 
           <Route
             path="/documents"
-            element={<ModuleWorkspace moduleKey="documents" />}
+            element={<ModuleWorkspace key="documents" moduleKey="documents" />}
           />
 
           <Route path="/analytics" element={<Analytics />} />
 
           <Route
             path="/audit-trail"
-            element={<ModuleWorkspace moduleKey="audit-trail" />}
+            element={<ModuleWorkspace key="audit-trail" moduleKey="audit-trail" />}
           />
 
           <Route
             path="/integrations"
-            element={<ModuleWorkspace moduleKey="integrations" />}
+            element={<ModuleWorkspace key="integrations" moduleKey="integrations" />}
           />
 
           <Route
             path="/administration"
-            element={<ModuleWorkspace moduleKey="administration" />}
+            element={<ModuleWorkspace key="administration" moduleKey="administration" />}
           />
 
           {/* AI Intelligence Modules */}

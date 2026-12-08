@@ -164,7 +164,7 @@ export async function apiRequest(path, options = {}) {
   }
 
   const contentType = response.headers.get('content-type') || '';
-  const payload = contentType.includes('application/json')
+  const payload = contentType.includes('application/json') || contentType.includes('+json')
     ? await response.json().catch(() => null)
     : await response.text().catch(() => null);
 

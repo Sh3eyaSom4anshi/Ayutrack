@@ -164,7 +164,6 @@ public class PredictionController {
     }
 
     @GetMapping("/predictions/synthetic-trials")
-    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
     public ApiResponse<Map<String, Object>> getSyntheticTrials(
             HttpServletRequest request
     ) {
@@ -209,7 +208,6 @@ public class PredictionController {
     }
 
     @GetMapping("/predictions/synthetic-patients")
-    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
     public ApiResponse<Map<String, Object>> getSyntheticPatients(
             @RequestParam(required = false) String trialId,
             @RequestParam(required = false) Integer limit,

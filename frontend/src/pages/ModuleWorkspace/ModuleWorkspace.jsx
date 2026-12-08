@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Plus,
   Search,
@@ -9,7 +9,6 @@ import {
   Activity,
   Database,
   Eye,
-  BarChart3,
   History,
   Share2,
   Settings,
@@ -17,291 +16,80 @@ import {
 } from "lucide-react";
 
 import PageHeader from "../../components/common/PageHeader";
+import Loading from "../../components/common/Loading";
+import ErrorMessage from "../../components/feedback/ErrorMessage";
 import { useNotifications } from "../../context/NotificationContext";
+import { usePermissions } from "../../hooks/usePermissions";
+import { adminService } from "../../services/adminService";
+import { complianceService } from "../../services/complianceService";
+import { documentService } from "../../services/documentService";
+import { aiService } from "../../services/aiService";
+import { analyticsService } from "../../services/analyticsService";
+import { trialService } from "../../services/trialService";
+import { siteService } from "../../services/siteService";
+import { visitService } from "../../services/visitService";
+import { safetyService } from "../../services/safetyService";
+import { ROLES } from "../../utils/constants";
+import { formatDate, formatDateTime } from "../../utils/formatDate";
+import { extractApiErrorMessage } from "../../utils/validators";
 import "./ModuleWorkspace.css";
 
-const MODULES = {
+const MODULE_META = {
   compliance: {
     title: "Compliance Management",
     kicker: "REGULATORY GOVERNANCE",
     description:
-      "Monitor regulatory obligations, ethics approvals, GCP compliance and study documentation.",
+      "Live GCP & NDCT 2019 readiness derived from trial deviations, overdue visits, SAE deadlines, and causality reviews.",
     icon: ShieldCheck,
-    stats: [
-      ["Total requirements", "128"],
-      ["Compliant", "104"],
-      ["Under review", "16"],
-      ["Overdue", "8"],
-    ],
-    columns: ["Requirement ID", "Requirement", "Category", "Owner", "Status"],
-    rows: [
-      [
-        "CMP-001",
-        "Ethics committee approval",
-        "Ethics",
-        "Dr. Sharma",
-        "Compliant",
-      ],
-      [
-        "CMP-002",
-        "Clinical trial registration",
-        "Regulatory",
-        "Research Team",
-        "Under Review",
-      ],
-      [
-        "CMP-003",
-        "Investigator training records",
-        "GCP",
-        "Site Manager",
-        "Overdue",
-      ],
-      [
-        "CMP-004",
-        "Informed consent documentation",
-        "Ethics",
-        "Coordinator",
-        "Compliant",
-      ],
-    ],
-    formFields: ["Requirement", "Category", "Owner", "Status"],
+    columns: ["Check ID", "Area & Signal", "Category", "Owner / Scope", "Status"],
   },
-
   "data-quality": {
     title: "Data Quality Management",
     kicker: "DATA GOVERNANCE",
     description:
-      "Review data completeness, identify discrepancies and track resolution of clinical data queries.",
+      "Live clinical data completeness and operational discrepancy checks across trials, visits, and safety records.",
     icon: Database,
-    stats: [
-      ["Total records", "2,480"],
-      ["Validated", "2,210"],
-      ["Open queries", "184"],
-      ["Critical issues", "12"],
-    ],
-    columns: ["Query ID", "Description", "Study", "Assigned To", "Status"],
-    rows: [
-      [
-        "DQ-001",
-        "Missing participant assessment",
-        "AYU-2026-01",
-        "Coordinator",
-        "Open",
-      ],
-      [
-        "DQ-002",
-        "Inconsistent visit date",
-        "AYU-2026-02",
-        "Data Manager",
-        "In Review",
-      ],
-      [
-        "DQ-003",
-        "Incomplete laboratory result",
-        "AYU-2026-01",
-        "Investigator",
-        "Resolved",
-      ],
-    ],
-    formFields: ["Description", "Study", "Assigned To", "Status"],
+    columns: ["Query ID", "Finding", "Study", "Scope", "Status"],
   },
-
   monitoring: {
     title: "Clinical Monitoring",
     kicker: "SITE OVERSIGHT",
     description:
-      "Manage monitoring visits, site findings, corrective actions and monitoring progress.",
+      "Live site quality telemetry, investigator staffing, and protocol deviation oversight across registered research centers.",
     icon: Eye,
-    stats: [
-      ["Active sites", "24"],
-      ["Visits scheduled", "18"],
-      ["Open findings", "32"],
-      ["CAPA pending", "9"],
-    ],
-    columns: ["Monitoring ID", "Site", "Visit Type", "Monitor", "Status"],
-    rows: [
-      [
-        "MON-001",
-        "Pune Research Centre",
-        "On-site",
-        "A. Kulkarni",
-        "Scheduled",
-      ],
-      ["MON-002", "Mumbai Clinical Unit", "Remote", "R. Patil", "Completed"],
-      [
-        "MON-003",
-        "Nashik Ayurveda Centre",
-        "On-site",
-        "S. Joshi",
-        "In Progress",
-      ],
-    ],
-    formFields: ["Site", "Visit Type", "Monitor", "Status"],
+    columns: ["Site Code", "Research Site", "Quality Score", "Investigators", "Status"],
   },
-
   documents: {
     title: "Document Management",
     kicker: "ELECTRONIC TRIAL MASTER FILE",
     description:
-      "Organize clinical trial documents, track versions and monitor document review status.",
+      "Organize clinical trial documents, track versions, and monitor eTMF review status (stored locally in browser storage).",
     icon: FileText,
-    stats: [
-      ["Total documents", "856"],
-      ["Approved", "712"],
-      ["Under review", "96"],
-      ["Expiring soon", "48"],
-    ],
-    columns: ["Document ID", "Document Name", "Category", "Version", "Status"],
-    rows: [
-      ["DOC-001", "Study Protocol", "Protocol", "v2.0", "Approved"],
-      ["DOC-002", "Informed Consent Form", "Consent", "v1.2", "Under Review"],
-      ["DOC-003", "Investigator Brochure", "Reference", "v3.0", "Approved"],
-    ],
-    formFields: ["Document Name", "Category", "Version", "Status"],
+    columns: ["Document ID", "Document Name", "Trial", "Category / Version", "Status"],
   },
-
-  analytics: {
-    title: "Research Analytics",
-    kicker: "INTELLIGENCE & INSIGHTS",
-    description:
-      "Explore clinical trial performance, enrollment trends, safety indicators and research insights.",
-    icon: BarChart3,
-    stats: [
-      ["Active studies", "18"],
-      ["Participants enrolled", "1,240"],
-      ["Average enrollment", "78%"],
-      ["Risk indicators", "7"],
-    ],
-    columns: [
-      "Analysis ID",
-      "Analysis Name",
-      "Study",
-      "Generated On",
-      "Status",
-    ],
-    rows: [
-      [
-        "AN-001",
-        "Enrollment Forecast",
-        "AYU-2026-01",
-        "08 Dec 2026",
-        "Available",
-      ],
-      [
-        "AN-002",
-        "Trial Delay Prediction",
-        "AYU-2026-02",
-        "07 Dec 2026",
-        "Available",
-      ],
-      [
-        "AN-003",
-        "Safety Signal Analysis",
-        "AYU-2026-01",
-        "06 Dec 2026",
-        "Processing",
-      ],
-    ],
-    formFields: ["Analysis Name", "Study", "Status"],
-  },
-
   "audit-trail": {
     title: "Audit Trail",
     kicker: "SYSTEM TRACEABILITY",
     description:
-      "Review recorded system activities, user actions and security-related events.",
+      "Immutable backend audit log of authentication, clinical edits, causality entries, and AI predictions.",
     icon: History,
-    stats: [
-      ["Total events", "12,840"],
-      ["Today", "248"],
-      ["User activities", "196"],
-      ["Security events", "4"],
-    ],
-    columns: ["Event ID", "User", "Action", "Module", "Timestamp"],
-    rows: [
-      ["AUD-001", "admin", "User login", "Authentication", "08 Dec 2026 09:20"],
-      [
-        "AUD-002",
-        "investigator1",
-        "Updated study",
-        "Clinical Trials",
-        "08 Dec 2026 09:14",
-      ],
-      [
-        "AUD-003",
-        "coordinator1",
-        "Viewed participant",
-        "Participants",
-        "08 Dec 2026 08:55",
-      ],
-    ],
-    formFields: [],
+    columns: ["Event ID", "Actor", "Action", "Target Entity", "Outcome"],
   },
-
   integrations: {
     title: "System Integrations",
     kicker: "CONNECTED SERVICES",
     description:
-      "Monitor connections with external services, APIs and research infrastructure.",
+      "Live connectivity, readiness, and health status across Spring Boot, FastAPI AI service, ML model registry, and FedAvg.",
     icon: Share2,
-    stats: [
-      ["Total integrations", "8"],
-      ["Connected", "6"],
-      ["Disconnected", "1"],
-      ["Attention required", "1"],
-    ],
-    columns: ["Integration ID", "Service", "Type", "Last Sync", "Status"],
-    rows: [
-      ["INT-001", "Spring Boot API", "REST API", "08 Dec 2026", "Connected"],
-      ["INT-002", "AI Inference Engine", "FastAPI", "08 Dec 2026", "Connected"],
-      [
-        "INT-003",
-        "External Research API",
-        "REST API",
-        "07 Dec 2026",
-        "Disconnected",
-      ],
-    ],
-    formFields: ["Service", "Type", "Status"],
+    columns: ["Service ID", "Integration Endpoint", "Protocol", "Detail", "Status"],
   },
-
   administration: {
     title: "Administration",
     kicker: "SYSTEM CONFIGURATION",
     description:
-      "Manage user access, roles, system configuration and administrative settings.",
+      "Manage CTMS user accounts, role-based access control (RBAC), and account status via Spring Boot.",
     icon: Settings,
-    stats: [
-      ["Total users", "42"],
-      ["Active users", "38"],
-      ["Pending users", "3"],
-      ["Roles configured", "4"],
-    ],
-    columns: ["User ID", "Name", "Role", "Email", "Status"],
-    rows: [
-      [
-        "USR-001",
-        "System Administrator",
-        "ADMIN",
-        "admin@example.org",
-        "Active",
-      ],
-      [
-        "USR-002",
-        "Dr. Ananya Sharma",
-        "INVESTIGATOR",
-        "ananya@example.org",
-        "Active",
-      ],
-      [
-        "USR-003",
-        "Research Coordinator",
-        "RESEARCH_COORDINATOR",
-        "research@example.org",
-        "Pending",
-      ],
-    ],
-    formFields: ["Name", "Role", "Email", "Status"],
+    columns: ["User ID", "Full Name & Username", "Roles", "Email", "Status"],
   },
 };
 
@@ -325,18 +113,353 @@ function exportCSV(columns, rows, filename) {
 }
 
 export default function ModuleWorkspace({ moduleKey }) {
-  const config = MODULES[moduleKey];
+  const meta = MODULE_META[moduleKey];
   const { notify } = useNotifications();
+  const { isAdmin, canViewAuditTrail, canManageUsers } = usePermissions();
 
-  const [rows, setRows] = useState(() =>
-    config ? config.rows.map((row) => [...row]) : [],
-  );
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [stats, setStats] = useState([]);
+  const [rows, setRows] = useState([]);
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({});
+  const [submitting, setSubmitting] = useState(false);
 
-  const Icon = config?.icon || Activity;
+  const [docForm, setDocForm] = useState({
+    title: "",
+    trialCode: "TRIAL_0001",
+    category: "Protocol",
+    version: "v1.0",
+    status: "Current",
+    notes: "",
+  });
+
+  const [userForm, setUserForm] = useState({
+    username: "",
+    email: "",
+    fullName: "",
+    password: "",
+    role: "INVESTIGATOR",
+  });
+
+  const Icon = meta?.icon || Activity;
+
+  const loadModuleData = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    setNotice("");
+
+    try {
+      if (moduleKey === "compliance") {
+        const snap = await complianceService.fetchComplianceSnapshot({ isAdmin });
+        const openSaes = snap.adverseEvents.filter((ae) => ae.serious && ae.eventStatus !== "CLOSED");
+        const overdueVisits = snap.visits.filter(
+          (v) => v.visitStatus === "OVERDUE" || v.visitStatus === "MISSED",
+        );
+        const totalDeviations = snap.trials.reduce(
+          (acc, t) => acc + (Number(t.protocolDeviations) || 0),
+          0,
+        );
+
+        const nextRows = [
+          [
+            "CMP-TRIALS",
+            `${snap.trials.length} registered clinical studies`,
+            "Protocol Oversight",
+            "CTMS MySQL",
+            snap.trials.length > 0 ? "Compliant" : "Pending",
+          ],
+          [
+            "CMP-DEV",
+            `${totalDeviations} cumulative protocol deviations logged`,
+            "GCP Compliance",
+            "All Active Studies",
+            totalDeviations === 0 ? "Compliant" : totalDeviations <= 10 ? "Under Review" : "Overdue",
+          ],
+          [
+            "CMP-VISITS",
+            `${overdueVisits.length} overdue or missed participant visits`,
+            "Visit Adherence",
+            "Site Coordinators",
+            overdueVisits.length === 0 ? "Compliant" : "Overdue",
+          ],
+          [
+            "CMP-SAE",
+            `${openSaes.length} open Serious Adverse Events tracked`,
+            "Pharmacovigilance",
+            "Principal Investigators",
+            openSaes.length === 0 ? "Compliant" : "Under Review",
+          ],
+          [
+            "CMP-CAUS",
+            `${snap.causalityAssessments.length} append-only investigator causality records`,
+            "NDCT 2019",
+            "Investigators",
+            snap.causalityAssessments.length > 0 ? "Compliant" : "Pending",
+          ],
+        ];
+
+        setStats([
+          ["Active trials", String(snap.trials.length), "Registered in CTMS"],
+          ["Open SAEs", String(openSaes.length), "Expedited oversight"],
+          ["Overdue/Missed visits", String(overdueVisits.length), "Window adherence"],
+          ["Causality entries", String(snap.causalityAssessments.length), "Append-only trail"],
+        ]);
+        setRows(nextRows);
+        setNotice("Live compliance snapshot aggregated from Spring Boot CTMS APIs.");
+      } else if (moduleKey === "data-quality") {
+        const [trialsRes, partRes, visitsRes, aeRes] = await Promise.all([
+          trialService.list({ page: 0, size: 100 }),
+          participantService.list({ page: 0, size: 100 }),
+          visitService.list({ page: 0, size: 100 }),
+          safetyService.listAdverseEvents({ page: 0, size: 100 }),
+        ]);
+
+        const trials = trialsRes?.items || [];
+        const parts = partRes?.items || [];
+        const visits = visitsRes?.items || [];
+        const aes = aeRes?.items || [];
+
+        const missingVisitDates = visits.filter(
+          (v) => v.visitStatus === "COMPLETED" && !v.actualDate,
+        );
+        const missingSaeDeadlines = aes.filter((ae) => ae.serious && !ae.reportingDeadline);
+        const zeroSiteTrials = trials.filter((t) => (t.numberOfSites || 0) === 0);
+
+        const nextRows = [
+          [
+            "DQ-001",
+            `Completed visits missing actual date (${missingVisitDates.length})`,
+            "All Studies",
+            "Visits",
+            missingVisitDates.length === 0 ? "Resolved" : "Open",
+          ],
+          [
+            "DQ-002",
+            `Serious AEs missing regulatory reporting deadline (${missingSaeDeadlines.length})`,
+            "All Studies",
+            "Pharmacovigilance",
+            missingSaeDeadlines.length === 0 ? "Resolved" : "Open",
+          ],
+          [
+            "DQ-003",
+            `Trials with zero assigned sites (${zeroSiteTrials.length})`,
+            zeroSiteTrials[0]?.trialCode || "Portfolio",
+            "Trials & Sites",
+            zeroSiteTrials.length === 0 ? "Resolved" : "In Review",
+          ],
+          ...trials.slice(0, 8).map((t) => [
+            `DQ-T${t.id}`,
+            `${t.trialTitle} (${t.enrolledParticipants ?? 0}/${t.plannedParticipants ?? 0} enrolled)`,
+            t.trialCode,
+            `${t.overdueVisits ?? 0} overdue visits`,
+            (t.overdueVisits || 0) > 10 ? "In Review" : "Resolved",
+          ]),
+        ];
+
+        const openCount =
+          missingVisitDates.length + missingSaeDeadlines.length + zeroSiteTrials.length;
+        setStats([
+          ["Trials checked", String(trials.length), "Live CTMS studies"],
+          ["Participants", String(partRes?.totalElements ?? parts.length), "Pseudonymous records"],
+          ["Visits audited", String(visitsRes?.totalElements ?? visits.length), "Schedule completeness"],
+          ["Open data flags", String(openCount), "Computed from live records"],
+        ]);
+        setRows(nextRows);
+        setNotice("Live data quality checks computed from Spring Boot clinical endpoints.");
+      } else if (moduleKey === "monitoring") {
+        const [sitesRes, trialsRes, visitsRes] = await Promise.all([
+          siteService.list({ page: 0, size: 100 }),
+          trialService.list({ page: 0, size: 100 }),
+          visitService.list({ page: 0, size: 100 }),
+        ]);
+
+        const sites = sitesRes?.items || [];
+        const trials = trialsRes?.items || [];
+        const visits = visitsRes?.items || [];
+        const activeSites = sites.filter((s) => s.siteStatus === "ACTIVE");
+        const overdueVisits = visits.filter(
+          (v) => v.visitStatus === "OVERDUE" || v.visitStatus === "MISSED",
+        );
+
+        const nextRows = sites.map((s) => [
+          s.siteCode,
+          `${s.siteName}${s.city ? ` (${s.city})` : ""}`,
+          s.qualityScore != null ? Number(s.qualityScore).toFixed(2) : "—",
+          String(s.activeInvestigators ?? 0),
+          s.siteStatus === "ACTIVE" ? "Active" : s.siteStatus || "Pending",
+        ]);
+
+        setStats([
+          ["Registered sites", String(sitesRes?.totalElements ?? sites.length), "Research network"],
+          ["Active sites", String(activeSites.length), "Currently enrolling"],
+          ["Active studies", String(trialsRes?.totalElements ?? trials.length), "Portfolio scope"],
+          ["Overdue/Missed visits", String(overdueVisits.length), "Follow-up queue"],
+        ]);
+        setRows(nextRows);
+        setNotice("Live site oversight directory loaded from /api/sites, /api/trials, and /api/visits.");
+      } else if (moduleKey === "documents") {
+        const docs = await documentService.list();
+        const approved = docs.filter((d) => d.status === "Current" || d.status === "Approved").length;
+        const pending = docs.filter((d) => d.status !== "Current" && d.status !== "Approved").length;
+
+        setStats([
+          ["Total documents", String(docs.length), "eTMF repository"],
+          ["Current / Approved", String(approved), "Controlled versions"],
+          ["Pending / Draft", String(pending), "Awaiting sign-off"],
+          ["Storage mode", "Browser", "Local eTMF index"],
+        ]);
+        setRows(
+          docs.map((d) => [
+            d.id,
+            d.title,
+            d.trialCode,
+            `${d.category} • ${d.version}`,
+            d.status === "Current" ? "Approved" : d.status,
+          ]),
+        );
+        setNotice(
+          "eTMF documents are persisted in browser localStorage via documentService (no dedicated backend document table in V1–V11).",
+        );
+      } else if (moduleKey === "audit-trail") {
+        if (!canViewAuditTrail) {
+          setStats([
+            ["Access level", "Restricted", "ADMIN role required"],
+            ["Endpoint", "/api/audit-logs", "Spring Security RBAC"],
+            ["Audit retention", "Immutable", "MySQL audit_logs"],
+            ["Your status", "Blocked", "403 Forbidden"],
+          ]);
+          setRows([]);
+          setNotice("Audit logs require ADMIN privileges (`GET /api/audit-logs`). Sign in as an ADMIN user to inspect the immutable audit trail.");
+          return;
+        }
+
+        const auditPage = await adminService.listAuditLogs({ page: 0, size: 50 });
+        const items = auditPage?.items || [];
+        const successCount = items.filter((a) => a.outcome === "SUCCESS").length;
+        const failCount = items.filter((a) => a.outcome !== "SUCCESS").length;
+
+        setStats([
+          ["Total audit events", String(auditPage?.totalElements ?? items.length), "MySQL audit_logs"],
+          ["Loaded page", String(items.length), "Most recent 50 events"],
+          ["Success outcomes", String(successCount), "Completed actions"],
+          ["Failure outcomes", String(failCount), "Denied / failed calls"],
+        ]);
+        setRows(
+          items.map((log) => [
+            `AUD-${log.id}`,
+            log.actorUsername || "system",
+            log.action,
+            `${log.entityType || "System"}${log.entityId ? ` #${log.entityId}` : ""} • ${formatDateTime(log.timestamp || log.createdAt)}`,
+            log.outcome === "SUCCESS" ? "Completed" : "Open",
+          ]),
+        );
+        setNotice("Live immutable audit events retrieved from Spring Boot (`GET /api/audit-logs`).");
+      } else if (moduleKey === "integrations") {
+        const [sbHealth, aiHealth, aiReady, modelsRes] = await Promise.all([
+          analyticsService.getBackendHealth().catch((err) => ({ _err: extractApiErrorMessage(err) })),
+          aiService.health().catch((err) => ({ _err: extractApiErrorMessage(err) })),
+          aiService.readiness().catch((err) => ({ _err: extractApiErrorMessage(err) })),
+          aiService.getModels().catch((err) => ({ _err: extractApiErrorMessage(err) })),
+        ]);
+
+        const sbUp = sbHealth?.status === "UP";
+        const aiUp = aiHealth?.status === "UP";
+        const readyOk = Boolean(aiReady?.ready);
+        const modelCount = modelsRes?.models?.length ?? 0;
+
+        const nextRows = [
+          [
+            "INT-SB",
+            "Spring Boot CTMS Backend (:8080)",
+            "HTTP REST + JWT",
+            sbUp ? "Actuator UP" : sbHealth?._err || "Unavailable",
+            sbUp ? "Connected" : "Disconnected",
+          ],
+          [
+            "INT-AI-HEALTH",
+            "FastAPI AI Microservice (:8000 /health)",
+            "Spring -> FastAPI Token",
+            aiUp ? `${aiHealth.service} v${aiHealth.version}` : aiHealth?._err || "Unavailable",
+            aiUp ? "Connected" : "Disconnected",
+          ],
+          [
+            "INT-AI-READY",
+            "ML Model Registry & SHAP (/ready)",
+            "Joblib + SHAP",
+            readyOk
+              ? `${aiReady.models_loaded}/${aiReady.models_total} models • SHAP ${aiReady.shap_available ? "Ready" : "Off"}`
+              : aiReady?._err || "Not Ready",
+            readyOk ? "Connected" : "Disconnected",
+          ],
+          ...(modelsRes?.models || []).map((m) => [
+            `MODEL-${m.model_name.toUpperCase()}`,
+            `ML Pipeline: ${m.model_name} (${m.model_version})`,
+            `${m.feature_count} features`,
+            m.pipeline_type || "sklearn",
+            m.loaded ? "Active" : "Open",
+          ]),
+        ];
+
+        const connectedCount = [sbUp, aiUp, readyOk].filter(Boolean).length;
+        setStats([
+          ["Core services", "3", "Backend, AI Health, Ready"],
+          ["Connected", String(connectedCount), "Live verified probes"],
+          ["Loaded ML models", String(modelCount), "Preserved .pkl pipelines"],
+          ["SHAP explainer", aiReady?.shap_available ? "Ready" : "Off", "Feature attribution"],
+        ]);
+        setRows(nextRows);
+        setNotice("Live connectivity probed across Spring Boot Actuator and FastAPI AI endpoints.");
+      } else if (moduleKey === "administration") {
+        if (!canManageUsers) {
+          setStats([
+            ["Access level", "Restricted", "ADMIN role required"],
+            ["Endpoint", "/api/users", "Spring Security RBAC"],
+            ["Roles supported", "4", "ADMIN / PI / RC / VIEWER"],
+            ["Your status", "Read-only", "403 Forbidden"],
+          ]);
+          setRows([]);
+          setNotice("User & role administration requires ADMIN privileges (`GET /api/users`).");
+          return;
+        }
+
+        const usersPage = await adminService.listUsers({ page: 0, size: 50 });
+        const users = usersPage?.items || [];
+        const activeCount = users.filter((u) => u.status === "ACTIVE" && u.enabled).length;
+
+        setStats([
+          ["Total users", String(usersPage?.totalElements ?? users.length), "MySQL users table"],
+          ["Active users", String(activeCount), "Enabled accounts"],
+          ["Roles configured", "4", "ADMIN, PI, RC, VIEWER"],
+          ["Auth mode", "JWT", "HS256 + Refresh Rotation"],
+        ]);
+        setRows(
+          users.map((u) => [
+            `USR-${u.id}`,
+            `${u.fullName} (@${u.username})`,
+            Array.isArray(u.roles) ? u.roles.join(", ") : "VIEWER",
+            u.email,
+            u.status === "ACTIVE" ? "Active" : u.status || "Pending",
+          ]),
+        );
+        setNotice("Live CTMS users loaded from Spring Boot (`GET /api/users`).");
+      }
+    } catch (err) {
+      setError(extractApiErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  }, [moduleKey, isAdmin, canViewAuditTrail, canManageUsers]);
+
+  useEffect(() => {
+    setSearch("");
+    setStatusFilter("All");
+    setShowForm(false);
+    loadModuleData();
+  }, [loadModuleData]);
 
   const filteredRows = useMemo(() => {
     return rows.filter((row) => {
@@ -345,182 +468,218 @@ export default function ModuleWorkspace({ moduleKey }) {
       );
 
       const statusColumn = row[row.length - 1];
-      const matchesStatus =
-        statusFilter === "All" || statusColumn === statusFilter;
+      const matchesStatus = statusFilter === "All" || statusColumn === statusFilter;
 
       return matchesSearch && matchesStatus;
     });
   }, [rows, search, statusFilter]);
 
-  if (!config) {
+  if (!meta) {
     return <div className="card">Module configuration not found.</div>;
   }
 
-  const handleSubmit = (event) => {
+  const handleCreateRecord = async (event) => {
     event.preventDefault();
-
-    const newRow = config.formFields.map(
-      (field) => form[field] || "Not specified",
-    );
-
-    const record = [
-      `${moduleKey.toUpperCase().slice(0, 3)}-${String(rows.length + 1).padStart(3, "0")}`,
-      ...newRow,
-    ];
-
-    setRows((previous) => [...previous, record]);
-    setForm({});
-    setShowForm(false);
-
-    notify.success(
-      "Draft record added",
-      "This record is currently stored in local page state only.",
-    );
+    setSubmitting(true);
+    try {
+      if (moduleKey === "documents") {
+        await documentService.upload(docForm);
+        notify.success("Document saved", `${docForm.title} added to eTMF index`);
+        setDocForm({
+          title: "",
+          trialCode: "TRIAL_0001",
+          category: "Protocol",
+          version: "v1.0",
+          status: "Current",
+          notes: "",
+        });
+      } else if (moduleKey === "administration") {
+        await adminService.createUser({
+          username: userForm.username.trim(),
+          email: userForm.email.trim(),
+          fullName: userForm.fullName.trim(),
+          password: userForm.password,
+          roles: [userForm.role],
+        });
+        notify.success("User created", `${userForm.username} provisioned as ${userForm.role}`);
+        setUserForm({
+          username: "",
+          email: "",
+          fullName: "",
+          password: "",
+          role: "INVESTIGATOR",
+        });
+      }
+      setShowForm(false);
+      await loadModuleData();
+    } catch (err) {
+      notify.error("Save failed", extractApiErrorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  const canAdd =
+    moduleKey === "documents" || (moduleKey === "administration" && canManageUsers);
 
   return (
     <div className="module-workspace">
       <PageHeader
-        kicker={config.kicker}
-        title={config.title}
-        subtitle={config.description}
+        kicker={meta.kicker}
+        title={meta.title}
+        subtitle={meta.description}
         actions={
           <>
-            {config.formFields.length > 0 && (
+            {canAdd && (
               <button
+                type="button"
                 className="btn btn-primary"
                 onClick={() => setShowForm(true)}
               >
                 <Plus size={15} />
-                Add record
+                <span>{moduleKey === "administration" ? "Create user" : "Add document"}</span>
               </button>
             )}
 
             <button
+              type="button"
               className="btn btn-secondary"
-              onClick={() => exportCSV(config.columns, filteredRows, moduleKey)}
+              onClick={loadModuleData}
+              disabled={loading}
+            >
+              <RefreshCw size={15} />
+              <span>Refresh</span>
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => exportCSV(meta.columns, filteredRows, moduleKey)}
+              disabled={filteredRows.length === 0}
             >
               <Download size={15} />
-              Export CSV
+              <span>Export CSV</span>
             </button>
           </>
         }
       />
 
-      <div className="module-demo-notice">
-        <Activity size={16} />
-        <span>
-          Demonstration workspace: displayed sample data and newly added records
-          are not yet connected to the backend.
-        </span>
-      </div>
+      {notice && (
+        <div className="module-demo-notice">
+          <Activity size={16} />
+          <span>{notice}</span>
+        </div>
+      )}
+
+      <ErrorMessage message={error} onRetry={loadModuleData} />
 
       <div className="module-stat-grid">
-        {config.stats.map(([label, value], index) => (
+        {stats.map(([label, value, caption]) => (
           <div className="module-stat-card" key={label}>
             <div className="module-stat-top">
               <span>{label}</span>
               <Icon size={18} />
             </div>
             <strong>{value}</strong>
-            <small>
-              {index === 0 ? "Workspace overview" : "Illustrative sample"}
-            </small>
+            <small>{caption}</small>
           </div>
         ))}
       </div>
 
-      <section className="card module-table-card">
-        <div className="module-table-heading">
-          <div>
-            <h3>{config.title} Records</h3>
-            <p>Review and manage available workspace records.</p>
+      {loading ? (
+        <Loading text={`Loading ${meta.title}...`} />
+      ) : (
+        <section className="card module-table-card">
+          <div className="module-table-heading">
+            <div>
+              <h3>{meta.title} Records</h3>
+              <p>Live operational records synced on {formatDate(new Date().toISOString())}.</p>
+            </div>
+
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                setSearch("");
+                setStatusFilter("All");
+              }}
+            >
+              <RefreshCw size={14} />
+              Reset filters
+            </button>
           </div>
 
-          <button
-            className="btn btn-ghost btn-sm"
-            onClick={() => {
-              setSearch("");
-              setStatusFilter("All");
-            }}
-          >
-            <RefreshCw size={14} />
-            Reset filters
-          </button>
-        </div>
+          <div className="module-toolbar">
+            <div className="module-search">
+              <Search size={16} />
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search records..."
+              />
+            </div>
 
-        <div className="module-toolbar">
-          <div className="module-search">
-            <Search size={16} />
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search records..."
-            />
-          </div>
-
-          <select
-            className="form-select module-status-filter"
-            value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
-          >
-            <option value="All">All statuses</option>
-            {[...new Set(rows.map((row) => row[row.length - 1]))]
-              .filter(Boolean)
-              .map((status) => (
-                <option value={status} key={status}>
-                  {status}
-                </option>
-              ))}
-          </select>
-        </div>
-
-        <div className="module-table-scroll">
-          <table className="module-table">
-            <thead>
-              <tr>
-                {config.columns.map((column) => (
-                  <th key={column}>{column}</th>
+            <select
+              className="form-select module-status-filter"
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+            >
+              <option value="All">All statuses</option>
+              {[...new Set(rows.map((row) => row[row.length - 1]))]
+                .filter(Boolean)
+                .map((status) => (
+                  <option value={status} key={status}>
+                    {status}
+                  </option>
                 ))}
-              </tr>
-            </thead>
+            </select>
+          </div>
 
-            <tbody>
-              {filteredRows.length > 0 ? (
-                filteredRows.map((row, index) => (
-                  <tr key={`${row[0]}-${index}`}>
-                    {row.map((value, cellIndex) => (
-                      <td key={cellIndex}>
-                        {cellIndex === row.length - 1 ? (
-                          <span
-                            className={`module-status ${String(value).toLowerCase().replaceAll(" ", "-")}`}
-                          >
-                            {value}
-                          </span>
-                        ) : (
-                          value
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))
-              ) : (
+          <div className="module-table-scroll">
+            <table className="module-table">
+              <thead>
                 <tr>
-                  <td colSpan={config.columns.length}>
-                    <div className="module-empty">
-                      No matching records found.
-                    </div>
-                  </td>
+                  {meta.columns.map((column) => (
+                    <th key={column}>{column}</th>
+                  ))}
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+              </thead>
 
-        <div className="module-table-footer">
-          Showing {filteredRows.length} of {rows.length} records
-        </div>
-      </section>
+              <tbody>
+                {filteredRows.length > 0 ? (
+                  filteredRows.map((row, index) => (
+                    <tr key={`${row[0]}-${index}`}>
+                      {row.map((value, cellIndex) => (
+                        <td key={cellIndex}>
+                          {cellIndex === row.length - 1 ? (
+                            <span
+                              className={`module-status ${String(value).toLowerCase().replaceAll(" ", "-")}`}
+                            >
+                              {value}
+                            </span>
+                          ) : (
+                            value
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={meta.columns.length}>
+                      <div className="module-empty">No matching records found.</div>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="module-table-footer">
+            Showing {filteredRows.length} of {rows.length} records
+          </div>
+        </section>
+      )}
 
       {showForm && (
         <div
@@ -532,10 +691,11 @@ export default function ModuleWorkspace({ moduleKey }) {
           <div className="module-modal">
             <div className="module-modal-header">
               <div>
-                <h3>Add new record</h3>
-                <p>{config.title}</p>
+                <h3>{moduleKey === "administration" ? "Provision CTMS User" : "Add eTMF Document"}</h3>
+                <p>{meta.title}</p>
               </div>
               <button
+                type="button"
                 className="module-close-button"
                 onClick={() => setShowForm(false)}
                 aria-label="Close form"
@@ -544,45 +704,119 @@ export default function ModuleWorkspace({ moduleKey }) {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit}>
-              {config.formFields.map((field) => (
-                <div className="form-field" key={field}>
-                  <label className="form-label">{field}</label>
-
-                  {field === "Status" ? (
-                    <select
-                      className="form-select"
+            <form onSubmit={handleCreateRecord}>
+              {moduleKey === "administration" ? (
+                <>
+                  <div className="form-field">
+                    <label className="form-label">Username</label>
+                    <input
+                      className="form-input mono"
                       required
-                      value={form[field] || ""}
-                      onChange={(event) =>
-                        setForm((previous) => ({
-                          ...previous,
-                          [field]: event.target.value,
-                        }))
-                      }
-                    >
-                      <option value="">Select status</option>
-                      <option>Active</option>
-                      <option>Pending</option>
-                      <option>Under Review</option>
-                      <option>Completed</option>
-                      <option>Open</option>
-                    </select>
-                  ) : (
+                      minLength={3}
+                      value={userForm.username}
+                      onChange={(e) => setUserForm((p) => ({ ...p, username: e.target.value }))}
+                      placeholder="investigator2"
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label className="form-label">Full Name</label>
                     <input
                       className="form-input"
                       required
-                      value={form[field] || ""}
-                      onChange={(event) =>
-                        setForm((previous) => ({
-                          ...previous,
-                          [field]: event.target.value,
-                        }))
-                      }
+                      value={userForm.fullName}
+                      onChange={(e) => setUserForm((p) => ({ ...p, fullName: e.target.value }))}
+                      placeholder="Dr. Meera Kulkarni"
                     />
-                  )}
-                </div>
-              ))}
+                  </div>
+                  <div className="form-field">
+                    <label className="form-label">Email</label>
+                    <input
+                      type="email"
+                      className="form-input"
+                      required
+                      value={userForm.email}
+                      onChange={(e) => setUserForm((p) => ({ ...p, email: e.target.value }))}
+                      placeholder="meera@ayutrack.org"
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label className="form-label">Password (min 8 chars)</label>
+                    <input
+                      type="password"
+                      className="form-input"
+                      required
+                      minLength={8}
+                      value={userForm.password}
+                      onChange={(e) => setUserForm((p) => ({ ...p, password: e.target.value }))}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label className="form-label">Role</label>
+                    <select
+                      className="form-select"
+                      value={userForm.role}
+                      onChange={(e) => setUserForm((p) => ({ ...p, role: e.target.value }))}
+                    >
+                      {ROLES.map((r) => (
+                        <option key={r} value={r}>
+                          {r}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="form-field">
+                    <label className="form-label">Document Title</label>
+                    <input
+                      className="form-input"
+                      required
+                      value={docForm.title}
+                      onChange={(e) => setDocForm((p) => ({ ...p, title: e.target.value }))}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label className="form-label">Trial Code</label>
+                    <input
+                      className="form-input mono"
+                      required
+                      value={docForm.trialCode}
+                      onChange={(e) => setDocForm((p) => ({ ...p, trialCode: e.target.value }))}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label className="form-label">Category</label>
+                    <input
+                      className="form-input"
+                      required
+                      value={docForm.category}
+                      onChange={(e) => setDocForm((p) => ({ ...p, category: e.target.value }))}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label className="form-label">Version</label>
+                    <input
+                      className="form-input mono"
+                      required
+                      value={docForm.version}
+                      onChange={(e) => setDocForm((p) => ({ ...p, version: e.target.value }))}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label className="form-label">Status</label>
+                    <select
+                      className="form-select"
+                      value={docForm.status}
+                      onChange={(e) => setDocForm((p) => ({ ...p, status: e.target.value }))}
+                    >
+                      <option value="Current">Current</option>
+                      <option value="Pending signature">Pending signature</option>
+                      <option value="Draft">Draft</option>
+                    </select>
+                  </div>
+                </>
+              )}
 
               <div className="module-modal-actions">
                 <button
@@ -593,8 +827,8 @@ export default function ModuleWorkspace({ moduleKey }) {
                   Cancel
                 </button>
 
-                <button type="submit" className="btn btn-primary">
-                  Save draft record
+                <button type="submit" className="btn btn-primary" disabled={submitting}>
+                  {submitting ? "Saving..." : "Save"}
                 </button>
               </div>
             </form>
