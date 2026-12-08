@@ -6,6 +6,7 @@ Phase 11.4 clinical + AI + failure-handling workflow over HTTP, and cleans up bo
 
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -31,6 +32,17 @@ def wait_for_http(url: str, timeout_s: int = 45) -> None:
             pass
         time.sleep(0.5)
     raise TimeoutError(f"Service did not become healthy at {url} within {timeout_s}s")
+
+
+def resolve_maven_cmd() -> str:
+    for candidate in ("mvn.cmd", "mvn"):
+        found = shutil.which(candidate)
+        if found:
+            return found
+    wrapper = REPO_ROOT / "backend" / "spring-boot" / ("mvnw.cmd" if os.name == "nt" else "mvnw")
+    if wrapper.exists():
+        return str(wrapper)
+    raise FileNotFoundError("Neither 'mvn' on PATH nor Maven Wrapper in backend/spring-boot was found.")
 
 
 def main() -> int:
@@ -71,9 +83,10 @@ def main() -> int:
         print("[E2E] FastAPI /ready == 200 OK")
 
         print(f"[E2E] Starting Spring Boot (test profile) on 127.0.0.1:{SB_PORT}...")
+        maven_cmd = resolve_maven_cmd()
         sb_proc = subprocess.Popen(
             [
-                "mvn.cmd",
+                maven_cmd,
                 "-f",
                 str(REPO_ROOT / "backend" / "spring-boot" / "pom.xml"),
                 "spring-boot:run",
@@ -94,9 +107,15 @@ def main() -> int:
 
         base = f"http://127.0.0.1:{SB_PORT}"
         with httpx.Client(base_url=base, timeout=30.0) as client:
-            # 1. Login as bootstrapped ADMIN
-            login = client.post("/api/auth/login", json={"username": "e2e_admin", "password": "E2eAdminPass123!"})
-            assert login.status_code == 200, login.text
+            # 1. Login as bootstrapped ADMIN (retry briefly in case CommandLineRunner is still finishing)
+            login = None
+            deadline = time.time() + 15
+            while time.time() < deadline:
+                login = client.post("/api/auth/login", json={"username": "e2e_admin", "password": "E2eAdminPass123!"})
+                if login.status_code == 200:
+                    break
+                time.sleep(0.5)
+            assert login is not None and login.status_code == 200, login.text if login is not None else "No login response"
             token = login.json()["data"]["accessToken"]
             headers = {"Authorization": f"Bearer {token}", "X-Request-ID": "e2e-flow-001"}
 
@@ -253,6 +272,26 @@ def main() -> int:
             fed_res = client.get("/api/ai/federated-learning/results", headers=headers)
             assert fed_res.status_code == 200, fed_res.text
 
+            ai_health = client.get("/api/ai/health", headers=headers)
+            assert ai_health.status_code == 200, ai_health.text
+            assert ai_health.json()["data"]["status"] == "UP"
+
+            ai_ready = client.get("/api/ai/readiness", headers=headers)
+            assert ai_ready.status_code == 200, ai_ready.text
+            assert ai_ready.json()["data"]["ready"] is True
+
+            syn_trials = client.get("/api/predictions/synthetic-trials", headers=headers)
+            assert syn_trials.status_code == 200, syn_trials.text
+            assert syn_trials.json()["data"]["total"] >= 1
+
+            syn_delay = client.post("/api/predictions/synthetic-trials/TRIAL_0001/trial-delay/predict", headers=headers)
+            assert syn_delay.status_code == 200, syn_delay.text
+            assert syn_delay.json()["data"]["model_name"] == "trial_delay"
+
+            syn_pats = client.get("/api/predictions/synthetic-patients?limit=5", headers=headers)
+            assert syn_pats.status_code == 200, syn_pats.text
+            assert syn_pats.json()["data"]["returned"] == 5
+
             # 8. Verify Prediction History persisted in DB
             hist_res = client.get(f"/api/participants/{participant_id}/predictions", headers=headers)
             assert hist_res.status_code == 200, hist_res.text
@@ -283,6 +322,12 @@ def main() -> int:
 
         print("[E2E] ALL END-TO-END INTEGRATION CHECKS PASSED!")
         return 0
+    except Exception:
+        sb_log_file.flush()
+        if sb_log_path.exists():
+            lines = sb_log_path.read_text(encoding="utf-8", errors="replace").splitlines()
+            print("[E2E] Spring Boot log (last 60 lines):\n" + "\n".join(lines[-60:]))
+        raise
     finally:
         if sb_proc is not None and sb_proc.poll() is None:
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(sb_proc.pid)], capture_output=True)

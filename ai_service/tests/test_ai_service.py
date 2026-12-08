@@ -269,3 +269,52 @@ def test_validation_error_and_model_unavailable_handling(client, auth_headers):
     finally:
         model_registry.pipelines["safety_signal_v3"] = saved_pipe
         model_registry.metadata["safety_signal_v3"].loaded = saved_meta_loaded
+
+
+def test_synthetic_dataset_listing_and_predictions(client, auth_headers):
+    trials_resp = client.get("/api/v1/ai/synthetic-trials", headers=auth_headers)
+    assert trials_resp.status_code == 200
+    trials_data = trials_resp.json()
+    assert trials_data["total"] >= 1
+    first_trial_id = trials_data["items"][0]["trial_id"]
+
+    delay_resp = client.post(
+        f"/api/v1/ai/synthetic-trials/{first_trial_id}/trial-delay/predict?include_explanation=true&top_n_explanations=3",
+        headers=auth_headers,
+    )
+    assert delay_resp.status_code == 200
+    assert delay_resp.json()["model_name"] == "trial_delay"
+    assert len(delay_resp.json()["feature_contributions"]) == 3
+
+    rec_resp = client.post(
+        f"/api/v1/ai/synthetic-trials/{first_trial_id}/recruitment/predict?include_explanation=true&top_n_explanations=3",
+        headers=auth_headers,
+    )
+    assert rec_resp.status_code == 200
+    assert rec_resp.json()["model_name"] == "recruitment_shortfall"
+
+    missing_trial = client.post(
+        "/api/v1/ai/synthetic-trials/TRIAL_DOES_NOT_EXIST/trial-delay/predict",
+        headers=auth_headers,
+    )
+    assert missing_trial.status_code == 404
+
+    patients_resp = client.get("/api/v1/ai/synthetic-patients?limit=5", headers=auth_headers)
+    assert patients_resp.status_code == 200
+    patients_data = patients_resp.json()
+    assert patients_data["returned"] == 5
+    first_pid = patients_data["items"][0]["participant_id"]
+
+    sae_resp = client.post(
+        f"/api/v1/ai/synthetic-patients/{first_pid}/sae-risk/predict?model_name=safety_signal_v3&include_explanation=true&top_n_explanations=5",
+        headers=auth_headers,
+    )
+    assert sae_resp.status_code == 200
+    assert sae_resp.json()["model_name"] == "safety_signal_v3"
+    assert len(sae_resp.json()["feature_contributions"]) == 5
+
+    missing_pat = client.post(
+        "/api/v1/ai/synthetic-patients/PATIENT_DOES_NOT_EXIST/sae-risk/predict",
+        headers=auth_headers,
+    )
+    assert missing_pat.status_code == 404

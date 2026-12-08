@@ -1,0 +1,29 @@
+.filter-dropdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  font-size: 13px;
+}
+
+.filter-dropdown-label {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.filter-dropdown-select {
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-weight: 500;
+  cursor: pointer;
+  padding-right: 4px;
+}
+
+.filter-dropdown-select:focus {
+  outline: none;
+}

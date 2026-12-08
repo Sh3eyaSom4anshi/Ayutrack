@@ -1,0 +1,33 @@
+.loading-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 36px 16px;
+}
+
+.loading-box.fullscreen {
+  min-height: 100vh;
+  background: var(--bg-workspace);
+}
+
+.loading-spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--color-teal);
+  border-radius: var(--radius-full);
+  animation: ayuSpin 0.7s linear infinite;
+}
+
+.loading-text {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+@keyframes ayuSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -88,6 +88,58 @@ class AiIntegrationAndFailureTest {
                 os.write(bytes);
             }
         });
+        mockAiServer.createContext("/health", exchange -> {
+            byte[] bytes = "{\"status\":\"UP\",\"service\":\"AyuTrack FastAPI AI Service\",\"version\":\"1.0.0\"}"
+                    .getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(bytes);
+            }
+        });
+        mockAiServer.createContext("/ready", exchange -> {
+            byte[] bytes = "{\"ready\":true,\"models_loaded\":4,\"models_total\":4,\"shap_available\":true}"
+                    .getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(bytes);
+            }
+        });
+        mockAiServer.createContext("/api/v1/ai/synthetic-trials", exchange -> {
+            lastAuthHeader.set(exchange.getRequestHeaders().getFirst("Authorization"));
+            byte[] bytes = "{\"total\":1,\"items\":[{\"trial_id\":\"TRIAL_0001\",\"trial_title\":\"Synthetic Trial\"}]}"
+                    .getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(bytes);
+            }
+        });
+        mockAiServer.createContext("/api/v1/ai/synthetic-patients/P_SYN_01/sae-risk/predict", exchange -> {
+            lastAuthHeader.set(exchange.getRequestHeaders().getFirst("Authorization"));
+            byte[] bytes = """
+                    {
+                      "request_id": "req-syn-01",
+                      "record_id": "P_SYN_01",
+                      "model_name": "safety_signal_v3",
+                      "model_version": "v3.0.0",
+                      "prediction_type": "SAE_RISK_V3",
+                      "predicted_class": 0,
+                      "predicted_probability": 0.25,
+                      "risk_score": 25.0,
+                      "risk_category": "Low",
+                      "shap_available": true,
+                      "explanation": ["Sample synthetic explanation"],
+                      "feature_contributions": []
+                    }
+                    """.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(bytes);
+            }
+        });
         mockAiServer.start();
     }
 
@@ -331,5 +383,29 @@ class AiIntegrationAndFailureTest {
         mockMvc.perform(get("/api/participants/" + participantId)
                         .header("Authorization", "Bearer " + investigatorToken))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void aiHealthReadinessAndSyntheticProxyEndpointsWork() throws Exception {
+        mockMvc.perform(get("/api/ai/health")
+                        .header("Authorization", "Bearer " + investigatorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("UP"));
+
+        mockMvc.perform(get("/api/ai/readiness")
+                        .header("Authorization", "Bearer " + investigatorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.ready").value(true));
+
+        mockMvc.perform(get("/api/predictions/synthetic-trials")
+                        .header("Authorization", "Bearer " + investigatorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(1));
+
+        mockMvc.perform(post("/api/predictions/synthetic-patients/P_SYN_01/sae-risk/predict")
+                        .header("Authorization", "Bearer " + investigatorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.record_id").value("P_SYN_01"))
+                .andExpect(jsonPath("$.data.risk_category").value("Low"));
     }
 }

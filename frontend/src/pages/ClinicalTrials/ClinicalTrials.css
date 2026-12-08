@@ -1,0 +1,45 @@
+.clinical-trials-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.trial-details-tabs {
+  margin-bottom: 16px;
+}
+
+.trial-ai-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.trial-ai-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.trial-prediction-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+}
+
+.trial-prediction-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.trial-explanation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  padding-left: 16px;
+  list-style: disc;
+}
