@@ -1,0 +1,34 @@
+.error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  background: var(--color-danger-bg);
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-md);
+  color: var(--color-danger);
+}
+
+.error-banner-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.error-banner-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.error-banner-title {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.error-banner-msg {
+  font-size: 12.5px;
+  color: #991b1b;
+  margin-top: 2px;
+}

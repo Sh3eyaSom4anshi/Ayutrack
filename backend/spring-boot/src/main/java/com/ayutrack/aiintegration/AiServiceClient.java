@@ -63,6 +63,70 @@ public class AiServiceClient {
     public Map<String, Object> getModelsCatalog(String requestId) {
         return getMap("/api/v1/ai/models", requestId, true);
     }
+    public Map<String, Object> getSyntheticTrials(String requestId) {
+    return getMap("/api/v1/ai/synthetic-trials", requestId, true);
+}
+
+public Map<String, Object> predictSyntheticTrial(
+        String trialId,
+        boolean includeExplanation,
+        int topN,
+        String requestId
+) {
+    String uri = "/api/v1/ai/synthetic-trials/"
+            + org.springframework.web.util.UriUtils.encodePathSegment(
+                    trialId, java.nio.charset.StandardCharsets.UTF_8)
+            + "/trial-delay/predict"
+            + "?include_explanation=" + includeExplanation
+            + "&top_n_explanations=" + topN;
+
+        return postMap(uri, Map.of(), requestId);
+    }
+
+    public Map<String, Object> predictSyntheticRecruitment(
+            String trialId,
+            boolean includeExplanation,
+            int topN,
+            String requestId
+    ) {
+        String uri = "/api/v1/ai/synthetic-trials/"
+                + org.springframework.web.util.UriUtils.encodePathSegment(
+                        trialId, java.nio.charset.StandardCharsets.UTF_8)
+                + "/recruitment/predict"
+                + "?include_explanation=" + includeExplanation
+                + "&top_n_explanations=" + topN;
+
+        return postMap(uri, Map.of(), requestId);
+    }
+
+    public Map<String, Object> getSyntheticPatients(String trialId, int limit, String requestId) {
+        StringBuilder uri = new StringBuilder("/api/v1/ai/synthetic-patients?limit=").append(limit);
+        if (trialId != null && !trialId.isBlank()) {
+            uri.append("&trial_id=").append(org.springframework.web.util.UriUtils.encodeQueryParam(
+                    trialId, java.nio.charset.StandardCharsets.UTF_8));
+        }
+        return getMap(uri.toString(), requestId, true);
+    }
+
+    public Map<String, Object> predictSyntheticSaeRisk(
+            String participantId,
+            String modelName,
+            boolean includeExplanation,
+            int topN,
+            String requestId
+    ) {
+        String uri = "/api/v1/ai/synthetic-patients/"
+                + org.springframework.web.util.UriUtils.encodePathSegment(
+                        participantId, java.nio.charset.StandardCharsets.UTF_8)
+                + "/sae-risk/predict"
+                + "?model_name=" + org.springframework.web.util.UriUtils.encodeQueryParam(
+                        modelName != null && !modelName.isBlank() ? modelName : "safety_signal_v3",
+                        java.nio.charset.StandardCharsets.UTF_8)
+                + "&include_explanation=" + includeExplanation
+                + "&top_n_explanations=" + topN;
+
+        return postMap(uri, Map.of(), requestId);
+    }
 
     public Map<String, Object> getAiHealth(String requestId) {
         return getMap("/health", requestId, false);

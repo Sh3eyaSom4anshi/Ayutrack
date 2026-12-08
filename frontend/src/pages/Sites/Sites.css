@@ -1,0 +1,8 @@
+.sites-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.sites-layout-grid {
+  margin-bottom: 20px;
+}
