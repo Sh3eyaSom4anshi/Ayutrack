@@ -274,6 +274,14 @@ public class PredictionService {
         return aiServiceClient.getModelsCatalog(resolveRequestId());
     }
 
+    public Map<String, Object> getAiHealth() {
+        return aiServiceClient.getAiHealth(resolveRequestId());
+    }
+
+    public Map<String, Object> getAiReadiness() {
+        return aiServiceClient.getAiReadiness(resolveRequestId());
+    }
+
     @Transactional(readOnly = true)
     public PageResponse<PredictionDtos.PredictionResponse> listHistory(
             Long participantId, Long trialId, PredictionType type, PredictionStatus status, Pageable pageable
@@ -534,5 +542,57 @@ public class PredictionService {
         } catch (JsonProcessingException e) {
             return null;
         }
+    }
+
+    public Map<String, Object> getSyntheticTrials() {
+        return aiServiceClient.getSyntheticTrials(resolveRequestId());
+    }
+
+    public Map<String, Object> predictSyntheticTrial(
+            String trialId,
+            Boolean includeExplanation,
+            Integer topN
+    ) {
+        return aiServiceClient.predictSyntheticTrial(
+                trialId,
+                includeExplanation == null || includeExplanation,
+                topN != null ? Math.max(1, Math.min(topN, 6)) : 3,
+                resolveRequestId()
+        );
+    }
+
+    public Map<String, Object> predictSyntheticRecruitment(
+            String trialId,
+            Boolean includeExplanation,
+            Integer topN
+    ) {
+        return aiServiceClient.predictSyntheticRecruitment(
+                trialId,
+                includeExplanation == null || includeExplanation,
+                topN != null ? Math.max(1, Math.min(topN, 3)) : 3,
+                resolveRequestId()
+        );
+    }
+
+    public Map<String, Object> getSyntheticPatients(String trialId, Integer limit) {
+        int safeLimit = limit != null ? Math.max(1, Math.min(limit, 200)) : 50;
+        return aiServiceClient.getSyntheticPatients(trialId, safeLimit, resolveRequestId());
+    }
+
+    public Map<String, Object> predictSyntheticSaeRisk(
+            String participantId,
+            String modelName,
+            Boolean includeExplanation,
+            Integer topN
+    ) {
+        int maxTopN = "safety_signal".equals(modelName) ? 7 : 18;
+        int safeTopN = topN != null ? Math.max(1, Math.min(topN, maxTopN)) : 5;
+        return aiServiceClient.predictSyntheticSaeRisk(
+                participantId,
+                modelName,
+                includeExplanation == null || includeExplanation,
+                safeTopN,
+                resolveRequestId()
+        );
     }
 }

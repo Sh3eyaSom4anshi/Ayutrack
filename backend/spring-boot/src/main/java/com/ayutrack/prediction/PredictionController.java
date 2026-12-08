@@ -120,6 +120,16 @@ public class PredictionController {
         return ApiResponse.ok(predictionService.getModelsCatalog(), RequestIdFilter.currentRequestId(request));
     }
 
+    @GetMapping("/ai/health")
+    public ApiResponse<Map<String, Object>> getAiHealth(HttpServletRequest request) {
+        return ApiResponse.ok(predictionService.getAiHealth(), RequestIdFilter.currentRequestId(request));
+    }
+
+    @GetMapping("/ai/readiness")
+    public ApiResponse<Map<String, Object>> getAiReadiness(HttpServletRequest request) {
+        return ApiResponse.ok(predictionService.getAiReadiness(), RequestIdFilter.currentRequestId(request));
+    }
+
     @GetMapping("/ai/digital-twin/trials/{trialId}")
     public ApiResponse<Map<String, Object>> computeLiveDigitalTwin(@PathVariable Long trialId, HttpServletRequest request) {
         return ApiResponse.ok(predictionService.computeLiveDigitalTwin(trialId), RequestIdFilter.currentRequestId(request));
@@ -151,5 +161,81 @@ public class PredictionController {
     @GetMapping("/ai/federated-learning/results")
     public ApiResponse<Map<String, Object>> getFederatedResults(HttpServletRequest request) {
         return ApiResponse.ok(predictionService.getFederatedResults(), RequestIdFilter.currentRequestId(request));
+    }
+
+    @GetMapping("/predictions/synthetic-trials")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
+    public ApiResponse<Map<String, Object>> getSyntheticTrials(
+            HttpServletRequest request
+    ) {
+        return ApiResponse.ok(
+                predictionService.getSyntheticTrials(),
+                RequestIdFilter.currentRequestId(request)
+        );
+    }
+
+    @PostMapping("/predictions/synthetic-trials/{trialId}/trial-delay/predict")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
+    public ApiResponse<Map<String, Object>> predictSyntheticTrial(
+            @PathVariable String trialId,
+            @RequestParam(required = false) Boolean includeExplanation,
+            @RequestParam(required = false) Integer topN,
+            HttpServletRequest request
+    ) {
+        return ApiResponse.ok(
+                predictionService.predictSyntheticTrial(
+                        trialId, includeExplanation, topN
+                ),
+                "Synthetic trial delay prediction completed",
+                RequestIdFilter.currentRequestId(request)
+        );
+    }
+
+    @PostMapping("/predictions/synthetic-trials/{trialId}/recruitment/predict")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
+    public ApiResponse<Map<String, Object>> predictSyntheticRecruitment(
+            @PathVariable String trialId,
+            @RequestParam(required = false) Boolean includeExplanation,
+            @RequestParam(required = false) Integer topN,
+            HttpServletRequest request
+    ) {
+        return ApiResponse.ok(
+                predictionService.predictSyntheticRecruitment(
+                        trialId, includeExplanation, topN
+                ),
+                "Synthetic recruitment shortfall prediction completed",
+                RequestIdFilter.currentRequestId(request)
+        );
+    }
+
+    @GetMapping("/predictions/synthetic-patients")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
+    public ApiResponse<Map<String, Object>> getSyntheticPatients(
+            @RequestParam(required = false) String trialId,
+            @RequestParam(required = false) Integer limit,
+            HttpServletRequest request
+    ) {
+        return ApiResponse.ok(
+                predictionService.getSyntheticPatients(trialId, limit),
+                RequestIdFilter.currentRequestId(request)
+        );
+    }
+
+    @PostMapping("/predictions/synthetic-patients/{participantId}/sae-risk/predict")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
+    public ApiResponse<Map<String, Object>> predictSyntheticSaeRisk(
+            @PathVariable String participantId,
+            @RequestParam(required = false, defaultValue = "safety_signal_v3") String modelName,
+            @RequestParam(required = false) Boolean includeExplanation,
+            @RequestParam(required = false) Integer topN,
+            HttpServletRequest request
+    ) {
+        return ApiResponse.ok(
+                predictionService.predictSyntheticSaeRisk(
+                        participantId, modelName, includeExplanation, topN
+                ),
+                "Synthetic SAE risk prediction completed",
+                RequestIdFilter.currentRequestId(request)
+        );
     }
 }

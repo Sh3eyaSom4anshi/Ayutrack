@@ -1,96 +1,84 @@
 {
-  "experiment_id": "EXP_FED_20261205_191803",
+  "experiment_id": "EXP_FED_20261208_182917",
   "task": "Patient SAE Safety Signal Detection",
   "algorithm": "Balanced Federated Averaging (FedAvg)",
-  "communication_rounds": 2,
-  "participating_sites_count": 5,
-  "total_local_samples": 12452,
-  "held_out_test_samples": 3112,
+  "communication_rounds": 3,
+  "participating_sites_count": 3,
+  "total_local_samples": 7502,
+  "held_out_test_samples": 1875,
   "client_breakdown": [
     {
       "site_id": "SITE_001",
       "site_name": "All India Institute of Ayurveda (AIIA), New Delhi",
       "sample_count": 2531,
-      "dataset_fraction": 0.2033
+      "dataset_fraction": 0.3374
     },
     {
       "site_id": "SITE_002",
       "site_name": "AIIMS Department of Clinical Research, New Delhi",
       "sample_count": 2506,
-      "dataset_fraction": 0.2013
+      "dataset_fraction": 0.334
     },
     {
       "site_id": "SITE_003",
       "site_name": "KEM Hospital Research Centre, Mumbai",
       "sample_count": 2465,
-      "dataset_fraction": 0.198
-    },
-    {
-      "site_id": "SITE_004",
-      "site_name": "Tata Memorial Centre Clinical Trials Unit, Mumbai",
-      "sample_count": 2680,
-      "dataset_fraction": 0.2152
-    },
-    {
-      "site_id": "SITE_005",
-      "site_name": "Post Graduate Institute of Medical Education & Research (PGIMER), Chandigarh",
-      "sample_count": 2270,
-      "dataset_fraction": 0.1823
+      "dataset_fraction": 0.3286
     }
   ],
   "baseline_comparison": {
-    "centralized_pooled_auc": 0.5561,
-    "centralized_pooled_pr_auc": 0.0615,
-    "centralized_pooled_accuracy": 0.4981,
-    "centralized_pooled_precision": 0.0578,
-    "centralized_pooled_recall": 0.5974,
-    "centralized_pooled_f1": 0.1054,
+    "centralized_pooled_auc": 0.5929,
+    "centralized_pooled_pr_auc": 0.0657,
+    "centralized_pooled_accuracy": 0.528,
+    "centralized_pooled_precision": 0.0669,
+    "centralized_pooled_recall": 0.6421,
+    "centralized_pooled_f1": 0.1212,
     "centralized_confusion_matrix": [
       [
-        1458,
-        1500
+        929,
+        851
       ],
       [
-        62,
-        92
+        34,
+        61
       ]
     ],
-    "federated_global_auc": 0.5536,
-    "federated_global_pr_auc": 0.0627,
-    "federated_global_accuracy": 0.535,
-    "federated_global_precision": 0.0587,
-    "federated_global_recall": 0.5584,
-    "federated_global_f1": 0.1062,
+    "federated_global_auc": 0.5936,
+    "federated_global_pr_auc": 0.0659,
+    "federated_global_accuracy": 0.616,
+    "federated_global_precision": 0.0702,
+    "federated_global_recall": 0.5368,
+    "federated_global_f1": 0.1241,
     "federated_confusion_matrix": [
       [
-        1579,
-        1379
+        1104,
+        676
       ],
       [
-        68,
-        86
+        44,
+        51
       ]
     ],
-    "auc_retention_pct": 99.55
+    "auc_retention_pct": 100.12
   },
   "rounds_history": [
     {
       "round": 1,
-      "global_auc": 0.5536,
-      "global_pr_auc": 0.0627,
-      "global_accuracy": 0.535,
-      "global_precision": 0.0587,
-      "global_recall": 0.5584,
-      "global_f1": 0.1062,
-      "global_log_loss": 0.678,
+      "global_auc": 0.5936,
+      "global_pr_auc": 0.0659,
+      "global_accuracy": 0.616,
+      "global_precision": 0.0702,
+      "global_recall": 0.5368,
+      "global_f1": 0.1241,
+      "global_log_loss": 0.6539,
       "confusion_matrix": [
         [
-          1579,
-          1379
+          1104,
+          676
         ],
         [
-          68,
-          86
+          44,
+          51
         ]
       ],
       "client_metrics": [
@@ -98,56 +86,42 @@
           "site_id": "SITE_001",
           "site_name": "All India Institute of Ayurveda (AIIA), New Delhi",
           "sample_count": 2531,
-          "local_loss": 0.694,
-          "local_accuracy": 0.5369
+          "local_loss": 0.6932,
+          "local_accuracy": 0.5385
         },
         {
           "site_id": "SITE_002",
           "site_name": "AIIMS Department of Clinical Research, New Delhi",
           "sample_count": 2506,
-          "local_loss": 0.686,
-          "local_accuracy": 0.5076
+          "local_loss": 0.6867,
+          "local_accuracy": 0.5064
         },
         {
           "site_id": "SITE_003",
           "site_name": "KEM Hospital Research Centre, Mumbai",
           "sample_count": 2465,
-          "local_loss": 0.636,
-          "local_accuracy": 0.6434
-        },
-        {
-          "site_id": "SITE_004",
-          "site_name": "Tata Memorial Centre Clinical Trials Unit, Mumbai",
-          "sample_count": 2680,
-          "local_loss": 0.7233,
-          "local_accuracy": 0.4302
-        },
-        {
-          "site_id": "SITE_005",
-          "site_name": "Post Graduate Institute of Medical Education & Research (PGIMER), Chandigarh",
-          "sample_count": 2270,
-          "local_loss": 0.7078,
-          "local_accuracy": 0.4026
+          "local_loss": 0.6358,
+          "local_accuracy": 0.6438
         }
       ]
     },
     {
       "round": 2,
-      "global_auc": 0.5536,
-      "global_pr_auc": 0.0627,
-      "global_accuracy": 0.535,
-      "global_precision": 0.0587,
-      "global_recall": 0.5584,
-      "global_f1": 0.1062,
-      "global_log_loss": 0.678,
+      "global_auc": 0.5936,
+      "global_pr_auc": 0.0659,
+      "global_accuracy": 0.616,
+      "global_precision": 0.0702,
+      "global_recall": 0.5368,
+      "global_f1": 0.1241,
+      "global_log_loss": 0.6539,
       "confusion_matrix": [
         [
-          1579,
-          1379
+          1104,
+          676
         ],
         [
-          68,
-          86
+          44,
+          51
         ]
       ],
       "client_metrics": [
@@ -155,40 +129,69 @@
           "site_id": "SITE_001",
           "site_name": "All India Institute of Ayurveda (AIIA), New Delhi",
           "sample_count": 2531,
-          "local_loss": 0.694,
-          "local_accuracy": 0.5369
+          "local_loss": 0.6932,
+          "local_accuracy": 0.5385
         },
         {
           "site_id": "SITE_002",
           "site_name": "AIIMS Department of Clinical Research, New Delhi",
           "sample_count": 2506,
-          "local_loss": 0.686,
-          "local_accuracy": 0.5076
+          "local_loss": 0.6867,
+          "local_accuracy": 0.5064
         },
         {
           "site_id": "SITE_003",
           "site_name": "KEM Hospital Research Centre, Mumbai",
           "sample_count": 2465,
-          "local_loss": 0.636,
+          "local_loss": 0.6358,
           "local_accuracy": 0.6434
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "global_auc": 0.5936,
+      "global_pr_auc": 0.0659,
+      "global_accuracy": 0.616,
+      "global_precision": 0.0702,
+      "global_recall": 0.5368,
+      "global_f1": 0.1241,
+      "global_log_loss": 0.6539,
+      "confusion_matrix": [
+        [
+          1104,
+          676
+        ],
+        [
+          44,
+          51
+        ]
+      ],
+      "client_metrics": [
+        {
+          "site_id": "SITE_001",
+          "site_name": "All India Institute of Ayurveda (AIIA), New Delhi",
+          "sample_count": 2531,
+          "local_loss": 0.6932,
+          "local_accuracy": 0.5385
         },
         {
-          "site_id": "SITE_004",
-          "site_name": "Tata Memorial Centre Clinical Trials Unit, Mumbai",
-          "sample_count": 2680,
-          "local_loss": 0.7233,
-          "local_accuracy": 0.4302
+          "site_id": "SITE_002",
+          "site_name": "AIIMS Department of Clinical Research, New Delhi",
+          "sample_count": 2506,
+          "local_loss": 0.6867,
+          "local_accuracy": 0.5064
         },
         {
-          "site_id": "SITE_005",
-          "site_name": "Post Graduate Institute of Medical Education & Research (PGIMER), Chandigarh",
-          "sample_count": 2270,
-          "local_loss": 0.7078,
-          "local_accuracy": 0.4018
+          "site_id": "SITE_003",
+          "site_name": "KEM Hospital Research Centre, Mumbai",
+          "sample_count": 2465,
+          "local_loss": 0.6358,
+          "local_accuracy": 0.6434
         }
       ]
     }
   ],
-  "simulated_at": "2026-12-05T13:48:03.623886+00:00",
+  "simulated_at": "2026-12-08T12:59:17.939055+00:00",
   "disclaimer": "Simulated local federated learning proof-of-concept using synthetic data. No actual hospital data transfer was performed."
 }

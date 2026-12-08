@@ -1,0 +1,33 @@
+.pv-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.causality-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.causality-entry {
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.causality-entry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.causality-append-box {
+  padding: 16px;
+  border: 1px solid var(--color-teal-border);
+  border-radius: var(--radius-md);
+  background: var(--color-teal-soft);
+}
