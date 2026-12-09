@@ -65,6 +65,7 @@ def main() -> int:
     sb_env["AYUTRACK_BOOTSTRAP_ADMIN_USERNAME"] = "e2e_admin"
     sb_env["AYUTRACK_BOOTSTRAP_ADMIN_EMAIL"] = "e2e_admin@ayutrack.test"
     sb_env["AYUTRACK_BOOTSTRAP_ADMIN_PASSWORD"] = "E2eAdminPass123!"
+    sb_env["AYUTRACK_SEED_SYNTHETIC_ON_EMPTY"] = "false"
 
     ai_proc = None
     sb_proc = None

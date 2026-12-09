@@ -56,3 +56,8 @@ app:
     internal-token: ${AI_INTERNAL_SERVICE_TOKEN:ayutrack-dev-internal-token-override}
     connect-timeout-ms: ${AI_SERVICE_CONNECT_TIMEOUT_MS:5000}
     read-timeout-ms: ${AI_SERVICE_TIMEOUT_MS:15000}
+  seed:
+    synthetic-on-empty: ${AYUTRACK_SEED_SYNTHETIC_ON_EMPTY:true}
+    data-dir: ${AYUTRACK_SYNTHETIC_DATA_DIR:ai_engine/data/synthetic_v3}
+    limit-trials: ${AYUTRACK_SEED_LIMIT_TRIALS:20}
+    limit-participants: ${AYUTRACK_SEED_LIMIT_PARTICIPANTS:500}

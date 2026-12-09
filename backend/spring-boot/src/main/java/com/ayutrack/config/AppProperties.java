@@ -9,6 +9,7 @@ public class AppProperties {
 
     private final Security security = new Security();
     private final Ai ai = new Ai();
+    private final Seed seed = new Seed();
 
     public Security getSecurity() {
         return security;
@@ -16,6 +17,10 @@ public class AppProperties {
 
     public Ai getAi() {
         return ai;
+    }
+
+    public Seed getSeed() {
+        return seed;
     }
 
     public static class Security {
@@ -153,6 +158,45 @@ public class AppProperties {
 
         public void setReadTimeoutMs(int readTimeoutMs) {
             this.readTimeoutMs = readTimeoutMs;
+        }
+    }
+
+    public static class Seed {
+        private boolean syntheticOnEmpty = true;
+        private String dataDir = "ai_engine/data/synthetic_v3";
+        private int limitTrials = 20;
+        private int limitParticipants = 500;
+
+        public boolean isSyntheticOnEmpty() {
+            return syntheticOnEmpty;
+        }
+
+        public void setSyntheticOnEmpty(boolean syntheticOnEmpty) {
+            this.syntheticOnEmpty = syntheticOnEmpty;
+        }
+
+        public String getDataDir() {
+            return dataDir;
+        }
+
+        public void setDataDir(String dataDir) {
+            this.dataDir = dataDir;
+        }
+
+        public int getLimitTrials() {
+            return limitTrials;
+        }
+
+        public void setLimitTrials(int limitTrials) {
+            this.limitTrials = limitTrials;
+        }
+
+        public int getLimitParticipants() {
+            return limitParticipants;
+        }
+
+        public void setLimitParticipants(int limitParticipants) {
+            this.limitParticipants = limitParticipants;
         }
     }
 }
