@@ -33,6 +33,7 @@ public class ClinicalTrialController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'ETHICS_COMMITTEE', 'PHARMACOVIGILANCE', 'REGULATOR', 'VIEWER')")
     public ApiResponse<PageResponse<ClinicalTrialDtos.TrialResponse>> list(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) TrialStatus status,
@@ -48,6 +49,7 @@ public class ClinicalTrialController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'ETHICS_COMMITTEE', 'PHARMACOVIGILANCE', 'REGULATOR', 'VIEWER')")
     public ApiResponse<ClinicalTrialDtos.TrialResponse> get(@PathVariable Long id, HttpServletRequest request) {
         return ApiResponse.ok(trialService.get(id), RequestIdFilter.currentRequestId(request));
     }

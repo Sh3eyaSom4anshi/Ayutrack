@@ -17,9 +17,11 @@ public class CustomUserDetailsService implements UserDetailsService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+    public UserDetails loadUserByUsername(String identifier) throws UsernameNotFoundException {
+        String trimmed = identifier == null ? "" : identifier.trim();
+        User user = userRepository.findByUsername(trimmed)
+                .or(() -> userRepository.findByEmail(trimmed.toLowerCase()))
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + identifier));
         return new CustomUserDetails(user);
     }
 }

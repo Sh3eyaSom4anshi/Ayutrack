@@ -24,7 +24,7 @@ public class PredictionController {
     }
 
     @PostMapping("/predictions/sae-risk")
-    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'PHARMACOVIGILANCE')")
     public ApiResponse<PredictionDtos.PredictionResponse> predictSaeRiskV3(
             @Valid @RequestBody PredictionDtos.SaeRiskPredictionRequest req,
             HttpServletRequest request
@@ -34,7 +34,7 @@ public class PredictionController {
     }
 
     @PostMapping("/predictions/sae-risk/v1")
-    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'PHARMACOVIGILANCE')")
     public ApiResponse<PredictionDtos.PredictionResponse> predictSaeRiskV1(
             @Valid @RequestBody PredictionDtos.SaeRiskPredictionRequest req,
             HttpServletRequest request
@@ -64,7 +64,7 @@ public class PredictionController {
     }
 
     @PostMapping("/predictions/shap/explain")
-    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'PHARMACOVIGILANCE')")
     public ApiResponse<AiClientDtos.ShapExplainClientResponse> explainWithShap(
             @Valid @RequestBody PredictionDtos.ShapExplainRequest req,
             HttpServletRequest request
@@ -74,6 +74,7 @@ public class PredictionController {
     }
 
     @GetMapping("/predictions")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'PHARMACOVIGILANCE', 'REGULATOR')")
     public ApiResponse<PageResponse<PredictionDtos.PredictionResponse>> listHistory(
             @RequestParam(required = false) Long participantId,
             @RequestParam(required = false) Long trialId,
@@ -89,11 +90,13 @@ public class PredictionController {
     }
 
     @GetMapping("/predictions/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'PHARMACOVIGILANCE', 'REGULATOR')")
     public ApiResponse<PredictionDtos.PredictionResponse> get(@PathVariable Long id, HttpServletRequest request) {
         return ApiResponse.ok(predictionService.getById(id), RequestIdFilter.currentRequestId(request));
     }
 
     @GetMapping("/participants/{id}/predictions")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'PHARMACOVIGILANCE', 'REGULATOR')")
     public ApiResponse<PageResponse<PredictionDtos.PredictionResponse>> listForParticipant(
             @PathVariable Long id,
             @RequestParam(defaultValue = "0") int page,
@@ -105,6 +108,7 @@ public class PredictionController {
     }
 
     @GetMapping("/trials/{id}/predictions")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'PHARMACOVIGILANCE', 'REGULATOR')")
     public ApiResponse<PageResponse<PredictionDtos.PredictionResponse>> listForTrial(
             @PathVariable Long id,
             @RequestParam(defaultValue = "0") int page,
@@ -116,6 +120,7 @@ public class PredictionController {
     }
 
     @GetMapping("/ai/models")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'PHARMACOVIGILANCE', 'REGULATOR')")
     public ApiResponse<Map<String, Object>> getModels(HttpServletRequest request) {
         return ApiResponse.ok(predictionService.getModelsCatalog(), RequestIdFilter.currentRequestId(request));
     }
@@ -131,11 +136,13 @@ public class PredictionController {
     }
 
     @GetMapping("/ai/digital-twin/trials/{trialId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'REGULATOR')")
     public ApiResponse<Map<String, Object>> computeLiveDigitalTwin(@PathVariable Long trialId, HttpServletRequest request) {
         return ApiResponse.ok(predictionService.computeLiveDigitalTwin(trialId), RequestIdFilter.currentRequestId(request));
     }
 
     @GetMapping("/ai/digital-twin/synthetic/{trialCode}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'REGULATOR')")
     public ApiResponse<Map<String, Object>> getSyntheticDigitalTwin(@PathVariable String trialCode, HttpServletRequest request) {
         return ApiResponse.ok(predictionService.getSyntheticDigitalTwin(trialCode), RequestIdFilter.currentRequestId(request));
     }
@@ -159,6 +166,7 @@ public class PredictionController {
     }
 
     @GetMapping("/ai/federated-learning/results")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'PHARMACOVIGILANCE', 'REGULATOR')")
     public ApiResponse<Map<String, Object>> getFederatedResults(HttpServletRequest request) {
         return ApiResponse.ok(predictionService.getFederatedResults(), RequestIdFilter.currentRequestId(request));
     }
@@ -208,6 +216,7 @@ public class PredictionController {
     }
 
     @GetMapping("/predictions/synthetic-patients")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'PHARMACOVIGILANCE')")
     public ApiResponse<Map<String, Object>> getSyntheticPatients(
             @RequestParam(required = false) String trialId,
             @RequestParam(required = false) Integer limit,
@@ -220,7 +229,7 @@ public class PredictionController {
     }
 
     @PostMapping("/predictions/synthetic-patients/{participantId}/sae-risk/predict")
-    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'PHARMACOVIGILANCE')")
     public ApiResponse<Map<String, Object>> predictSyntheticSaeRisk(
             @PathVariable String participantId,
             @RequestParam(required = false, defaultValue = "safety_signal_v3") String modelName,

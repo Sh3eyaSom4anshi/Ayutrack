@@ -33,6 +33,7 @@ public class ParticipantController {
     }
 
     @GetMapping("/participants")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'PHARMACOVIGILANCE')")
     public ApiResponse<PageResponse<ParticipantDtos.ParticipantResponse>> list(
             @RequestParam(required = false) Long trialId,
             @RequestParam(required = false) Long siteId,
@@ -48,6 +49,7 @@ public class ParticipantController {
     }
 
     @GetMapping("/participants/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'PHARMACOVIGILANCE')")
     public ApiResponse<ParticipantDtos.ParticipantResponse> get(@PathVariable Long id, HttpServletRequest request) {
         return ApiResponse.ok(participantService.get(id), RequestIdFilter.currentRequestId(request));
     }
@@ -73,6 +75,7 @@ public class ParticipantController {
     }
 
     @GetMapping("/trials/{trialId}/participants")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'PHARMACOVIGILANCE')")
     public ApiResponse<PageResponse<ParticipantDtos.ParticipantResponse>> listForTrial(
             @PathVariable Long trialId,
             @RequestParam(defaultValue = "0") int page,

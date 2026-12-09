@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Plus,
   Search,
@@ -12,6 +13,7 @@ import {
   History,
   Share2,
   Settings,
+  UserCheck,
   X,
 } from "lucide-react";
 
@@ -29,9 +31,10 @@ import { trialService } from "../../services/trialService";
 import { siteService } from "../../services/siteService";
 import { visitService } from "../../services/visitService";
 import { safetyService } from "../../services/safetyService";
-import { ROLES } from "../../utils/constants";
+import { ROLES, ROLE_LABELS } from "../../utils/constants";
 import { formatDate, formatDateTime } from "../../utils/formatDate";
 import { extractApiErrorMessage } from "../../utils/validators";
+import { participantService } from "../../services/participantService";
 import "./ModuleWorkspace.css";
 
 const MODULE_META = {
@@ -41,7 +44,13 @@ const MODULE_META = {
     description:
       "Live GCP & NDCT 2019 readiness derived from trial deviations, overdue visits, SAE deadlines, and causality reviews.",
     icon: ShieldCheck,
-    columns: ["Check ID", "Area & Signal", "Category", "Owner / Scope", "Status"],
+    columns: [
+      "Check ID",
+      "Area & Signal",
+      "Category",
+      "Owner / Scope",
+      "Status",
+    ],
   },
   "data-quality": {
     title: "Data Quality Management",
@@ -57,7 +66,13 @@ const MODULE_META = {
     description:
       "Live site quality telemetry, investigator staffing, and protocol deviation oversight across registered research centers.",
     icon: Eye,
-    columns: ["Site Code", "Research Site", "Quality Score", "Investigators", "Status"],
+    columns: [
+      "Site Code",
+      "Research Site",
+      "Quality Score",
+      "Investigators",
+      "Status",
+    ],
   },
   documents: {
     title: "Document Management",
@@ -65,7 +80,13 @@ const MODULE_META = {
     description:
       "Organize clinical trial documents, track versions, and monitor eTMF review status (stored locally in browser storage).",
     icon: FileText,
-    columns: ["Document ID", "Document Name", "Trial", "Category / Version", "Status"],
+    columns: [
+      "Document ID",
+      "Document Name",
+      "Trial",
+      "Category / Version",
+      "Status",
+    ],
   },
   "audit-trail": {
     title: "Audit Trail",
@@ -81,7 +102,13 @@ const MODULE_META = {
     description:
       "Live connectivity, readiness, and health status across Spring Boot, FastAPI AI service, ML model registry, and FedAvg.",
     icon: Share2,
-    columns: ["Service ID", "Integration Endpoint", "Protocol", "Detail", "Status"],
+    columns: [
+      "Service ID",
+      "Integration Endpoint",
+      "Protocol",
+      "Detail",
+      "Status",
+    ],
   },
   administration: {
     title: "Administration",
@@ -115,7 +142,14 @@ function exportCSV(columns, rows, filename) {
 export default function ModuleWorkspace({ moduleKey }) {
   const meta = MODULE_META[moduleKey];
   const { notify } = useNotifications();
-  const { isAdmin, canViewAuditTrail, canManageUsers } = usePermissions();
+  const {
+    isAdmin,
+    canViewAuditTrail,
+    canManageUsers,
+    canViewVisits,
+    canViewCausality,
+    canManageDocuments,
+  } = usePermissions();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -154,8 +188,14 @@ export default function ModuleWorkspace({ moduleKey }) {
 
     try {
       if (moduleKey === "compliance") {
-        const snap = await complianceService.fetchComplianceSnapshot({ isAdmin });
-        const openSaes = snap.adverseEvents.filter((ae) => ae.serious && ae.eventStatus !== "CLOSED");
+        const snap = await complianceService.fetchComplianceSnapshot({
+          canViewVisits,
+          canViewCausality,
+          canViewAuditTrail,
+        });
+        const openSaes = snap.adverseEvents.filter(
+          (ae) => ae.serious && ae.eventStatus !== "CLOSED",
+        );
         const overdueVisits = snap.visits.filter(
           (v) => v.visitStatus === "OVERDUE" || v.visitStatus === "MISSED",
         );
@@ -177,7 +217,11 @@ export default function ModuleWorkspace({ moduleKey }) {
             `${totalDeviations} cumulative protocol deviations logged`,
             "GCP Compliance",
             "All Active Studies",
-            totalDeviations === 0 ? "Compliant" : totalDeviations <= 10 ? "Under Review" : "Overdue",
+            totalDeviations === 0
+              ? "Compliant"
+              : totalDeviations <= 10
+                ? "Under Review"
+                : "Overdue",
           ],
           [
             "CMP-VISITS",
@@ -205,11 +249,21 @@ export default function ModuleWorkspace({ moduleKey }) {
         setStats([
           ["Active trials", String(snap.trials.length), "Registered in CTMS"],
           ["Open SAEs", String(openSaes.length), "Expedited oversight"],
-          ["Overdue/Missed visits", String(overdueVisits.length), "Window adherence"],
-          ["Causality entries", String(snap.causalityAssessments.length), "Append-only trail"],
+          [
+            "Overdue/Missed visits",
+            String(overdueVisits.length),
+            "Window adherence",
+          ],
+          [
+            "Causality entries",
+            String(snap.causalityAssessments.length),
+            "Append-only trail",
+          ],
         ]);
         setRows(nextRows);
-        setNotice("Live compliance snapshot aggregated from Spring Boot CTMS APIs.");
+        setNotice(
+          "Live compliance snapshot aggregated from Spring Boot CTMS APIs.",
+        );
       } else if (moduleKey === "data-quality") {
         const [trialsRes, partRes, visitsRes, aeRes] = await Promise.all([
           trialService.list({ page: 0, size: 100 }),
@@ -226,8 +280,12 @@ export default function ModuleWorkspace({ moduleKey }) {
         const missingVisitDates = visits.filter(
           (v) => v.visitStatus === "COMPLETED" && !v.actualDate,
         );
-        const missingSaeDeadlines = aes.filter((ae) => ae.serious && !ae.reportingDeadline);
-        const zeroSiteTrials = trials.filter((t) => (t.numberOfSites || 0) === 0);
+        const missingSaeDeadlines = aes.filter(
+          (ae) => ae.serious && !ae.reportingDeadline,
+        );
+        const zeroSiteTrials = trials.filter(
+          (t) => (t.numberOfSites || 0) === 0,
+        );
 
         const nextRows = [
           [
@@ -251,25 +309,39 @@ export default function ModuleWorkspace({ moduleKey }) {
             "Trials & Sites",
             zeroSiteTrials.length === 0 ? "Resolved" : "In Review",
           ],
-          ...trials.slice(0, 8).map((t) => [
-            `DQ-T${t.id}`,
-            `${t.trialTitle} (${t.enrolledParticipants ?? 0}/${t.plannedParticipants ?? 0} enrolled)`,
-            t.trialCode,
-            `${t.overdueVisits ?? 0} overdue visits`,
-            (t.overdueVisits || 0) > 10 ? "In Review" : "Resolved",
-          ]),
+          ...trials
+            .slice(0, 8)
+            .map((t) => [
+              `DQ-T${t.id}`,
+              `${t.trialTitle} (${t.enrolledParticipants ?? 0}/${t.plannedParticipants ?? 0} enrolled)`,
+              t.trialCode,
+              `${t.overdueVisits ?? 0} overdue visits`,
+              (t.overdueVisits || 0) > 10 ? "In Review" : "Resolved",
+            ]),
         ];
 
         const openCount =
-          missingVisitDates.length + missingSaeDeadlines.length + zeroSiteTrials.length;
+          missingVisitDates.length +
+          missingSaeDeadlines.length +
+          zeroSiteTrials.length;
         setStats([
           ["Trials checked", String(trials.length), "Live CTMS studies"],
-          ["Participants", String(partRes?.totalElements ?? parts.length), "Pseudonymous records"],
-          ["Visits audited", String(visitsRes?.totalElements ?? visits.length), "Schedule completeness"],
+          [
+            "Participants",
+            String(partRes?.totalElements ?? parts.length),
+            "Pseudonymous records",
+          ],
+          [
+            "Visits audited",
+            String(visitsRes?.totalElements ?? visits.length),
+            "Schedule completeness",
+          ],
           ["Open data flags", String(openCount), "Computed from live records"],
         ]);
         setRows(nextRows);
-        setNotice("Live data quality checks computed from Spring Boot clinical endpoints.");
+        setNotice(
+          "Live data quality checks computed from Spring Boot clinical endpoints.",
+        );
       } else if (moduleKey === "monitoring") {
         const [sitesRes, trialsRes, visitsRes] = await Promise.all([
           siteService.list({ page: 0, size: 100 }),
@@ -294,17 +366,35 @@ export default function ModuleWorkspace({ moduleKey }) {
         ]);
 
         setStats([
-          ["Registered sites", String(sitesRes?.totalElements ?? sites.length), "Research network"],
+          [
+            "Registered sites",
+            String(sitesRes?.totalElements ?? sites.length),
+            "Research network",
+          ],
           ["Active sites", String(activeSites.length), "Currently enrolling"],
-          ["Active studies", String(trialsRes?.totalElements ?? trials.length), "Portfolio scope"],
-          ["Overdue/Missed visits", String(overdueVisits.length), "Follow-up queue"],
+          [
+            "Active studies",
+            String(trialsRes?.totalElements ?? trials.length),
+            "Portfolio scope",
+          ],
+          [
+            "Overdue/Missed visits",
+            String(overdueVisits.length),
+            "Follow-up queue",
+          ],
         ]);
         setRows(nextRows);
-        setNotice("Live site oversight directory loaded from /api/sites, /api/trials, and /api/visits.");
+        setNotice(
+          "Live site oversight directory loaded from /api/sites, /api/trials, and /api/visits.",
+        );
       } else if (moduleKey === "documents") {
         const docs = await documentService.list();
-        const approved = docs.filter((d) => d.status === "Current" || d.status === "Approved").length;
-        const pending = docs.filter((d) => d.status !== "Current" && d.status !== "Approved").length;
+        const approved = docs.filter(
+          (d) => d.status === "Current" || d.status === "Approved",
+        ).length;
+        const pending = docs.filter(
+          (d) => d.status !== "Current" && d.status !== "Approved",
+        ).length;
 
         setStats([
           ["Total documents", String(docs.length), "eTMF repository"],
@@ -333,17 +423,28 @@ export default function ModuleWorkspace({ moduleKey }) {
             ["Your status", "Blocked", "403 Forbidden"],
           ]);
           setRows([]);
-          setNotice("Audit logs require ADMIN privileges (`GET /api/audit-logs`). Sign in as an ADMIN user to inspect the immutable audit trail.");
+          setNotice(
+            "Audit logs require ADMIN privileges (`GET /api/audit-logs`). Sign in as an ADMIN user to inspect the immutable audit trail.",
+          );
           return;
         }
 
-        const auditPage = await adminService.listAuditLogs({ page: 0, size: 50 });
+        const auditPage = await adminService.listAuditLogs({
+          page: 0,
+          size: 50,
+        });
         const items = auditPage?.items || [];
-        const successCount = items.filter((a) => a.outcome === "SUCCESS").length;
+        const successCount = items.filter(
+          (a) => a.outcome === "SUCCESS",
+        ).length;
         const failCount = items.filter((a) => a.outcome !== "SUCCESS").length;
 
         setStats([
-          ["Total audit events", String(auditPage?.totalElements ?? items.length), "MySQL audit_logs"],
+          [
+            "Total audit events",
+            String(auditPage?.totalElements ?? items.length),
+            "MySQL audit_logs",
+          ],
           ["Loaded page", String(items.length), "Most recent 50 events"],
           ["Success outcomes", String(successCount), "Completed actions"],
           ["Failure outcomes", String(failCount), "Denied / failed calls"],
@@ -357,13 +458,23 @@ export default function ModuleWorkspace({ moduleKey }) {
             log.outcome === "SUCCESS" ? "Completed" : "Open",
           ]),
         );
-        setNotice("Live immutable audit events retrieved from Spring Boot (`GET /api/audit-logs`).");
+        setNotice(
+          "Live immutable audit events retrieved from Spring Boot (`GET /api/audit-logs`).",
+        );
       } else if (moduleKey === "integrations") {
         const [sbHealth, aiHealth, aiReady, modelsRes] = await Promise.all([
-          analyticsService.getBackendHealth().catch((err) => ({ _err: extractApiErrorMessage(err) })),
-          aiService.health().catch((err) => ({ _err: extractApiErrorMessage(err) })),
-          aiService.readiness().catch((err) => ({ _err: extractApiErrorMessage(err) })),
-          aiService.getModels().catch((err) => ({ _err: extractApiErrorMessage(err) })),
+          analyticsService
+            .getBackendHealth()
+            .catch((err) => ({ _err: extractApiErrorMessage(err) })),
+          aiService
+            .health()
+            .catch((err) => ({ _err: extractApiErrorMessage(err) })),
+          aiService
+            .readiness()
+            .catch((err) => ({ _err: extractApiErrorMessage(err) })),
+          aiService
+            .getModels()
+            .catch((err) => ({ _err: extractApiErrorMessage(err) })),
         ]);
 
         const sbUp = sbHealth?.status === "UP";
@@ -383,7 +494,9 @@ export default function ModuleWorkspace({ moduleKey }) {
             "INT-AI-HEALTH",
             "FastAPI AI Microservice (:8000 /health)",
             "Spring -> FastAPI Token",
-            aiUp ? `${aiHealth.service} v${aiHealth.version}` : aiHealth?._err || "Unavailable",
+            aiUp
+              ? `${aiHealth.service} v${aiHealth.version}`
+              : aiHealth?._err || "Unavailable",
             aiUp ? "Connected" : "Disconnected",
           ],
           [
@@ -409,10 +522,16 @@ export default function ModuleWorkspace({ moduleKey }) {
           ["Core services", "3", "Backend, AI Health, Ready"],
           ["Connected", String(connectedCount), "Live verified probes"],
           ["Loaded ML models", String(modelCount), "Preserved .pkl pipelines"],
-          ["SHAP explainer", aiReady?.shap_available ? "Ready" : "Off", "Feature attribution"],
+          [
+            "SHAP explainer",
+            aiReady?.shap_available ? "Ready" : "Off",
+            "Feature attribution",
+          ],
         ]);
         setRows(nextRows);
-        setNotice("Live connectivity probed across Spring Boot Actuator and FastAPI AI endpoints.");
+        setNotice(
+          "Live connectivity probed across Spring Boot Actuator and FastAPI AI endpoints.",
+        );
       } else if (moduleKey === "administration") {
         if (!canManageUsers) {
           setStats([
@@ -422,18 +541,26 @@ export default function ModuleWorkspace({ moduleKey }) {
             ["Your status", "Read-only", "403 Forbidden"],
           ]);
           setRows([]);
-          setNotice("User & role administration requires ADMIN privileges (`GET /api/users`).");
+          setNotice(
+            "User & role administration requires ADMIN privileges (`GET /api/users`).",
+          );
           return;
         }
 
         const usersPage = await adminService.listUsers({ page: 0, size: 50 });
         const users = usersPage?.items || [];
-        const activeCount = users.filter((u) => u.status === "ACTIVE" && u.enabled).length;
+        const activeCount = users.filter(
+          (u) => u.status === "ACTIVE" && u.enabled,
+        ).length;
 
         setStats([
-          ["Total users", String(usersPage?.totalElements ?? users.length), "MySQL users table"],
+          [
+            "Total users",
+            String(usersPage?.totalElements ?? users.length),
+            "MySQL users table",
+          ],
           ["Active users", String(activeCount), "Enabled accounts"],
-          ["Roles configured", "4", "ADMIN, PI, RC, VIEWER"],
+          ["Roles configured", String(ROLES.length), "Full 8-role RBAC"],
           ["Auth mode", "JWT", "HS256 + Refresh Rotation"],
         ]);
         setRows(
@@ -445,14 +572,23 @@ export default function ModuleWorkspace({ moduleKey }) {
             u.status === "ACTIVE" ? "Active" : u.status || "Pending",
           ]),
         );
-        setNotice("Live CTMS users loaded from Spring Boot (`GET /api/users`).");
+        setNotice(
+          "Live CTMS users loaded from Spring Boot (`GET /api/users`).",
+        );
       }
     } catch (err) {
       setError(extractApiErrorMessage(err));
     } finally {
       setLoading(false);
     }
-  }, [moduleKey, isAdmin, canViewAuditTrail, canManageUsers]);
+  }, [
+    moduleKey,
+    isAdmin,
+    canViewAuditTrail,
+    canManageUsers,
+    canViewVisits,
+    canViewCausality,
+  ]);
 
   useEffect(() => {
     setSearch("");
@@ -468,7 +604,8 @@ export default function ModuleWorkspace({ moduleKey }) {
       );
 
       const statusColumn = row[row.length - 1];
-      const matchesStatus = statusFilter === "All" || statusColumn === statusFilter;
+      const matchesStatus =
+        statusFilter === "All" || statusColumn === statusFilter;
 
       return matchesSearch && matchesStatus;
     });
@@ -484,7 +621,10 @@ export default function ModuleWorkspace({ moduleKey }) {
     try {
       if (moduleKey === "documents") {
         await documentService.upload(docForm);
-        notify.success("Document saved", `${docForm.title} added to eTMF index`);
+        notify.success(
+          "Document saved",
+          `${docForm.title} added to eTMF index`,
+        );
         setDocForm({
           title: "",
           trialCode: "TRIAL_0001",
@@ -501,7 +641,10 @@ export default function ModuleWorkspace({ moduleKey }) {
           password: userForm.password,
           roles: [userForm.role],
         });
-        notify.success("User created", `${userForm.username} provisioned as ${userForm.role}`);
+        notify.success(
+          "User created",
+          `${userForm.username} provisioned as ${userForm.role}`,
+        );
         setUserForm({
           username: "",
           email: "",
@@ -520,7 +663,8 @@ export default function ModuleWorkspace({ moduleKey }) {
   };
 
   const canAdd =
-    moduleKey === "documents" || (moduleKey === "administration" && canManageUsers);
+    (moduleKey === "documents" && canManageDocuments) ||
+    (moduleKey === "administration" && canManageUsers);
 
   return (
     <div className="module-workspace">
@@ -530,6 +674,12 @@ export default function ModuleWorkspace({ moduleKey }) {
         subtitle={meta.description}
         actions={
           <>
+            {moduleKey === "administration" && canManageUsers && (
+              <Link to="/role-management" className="btn btn-teal">
+                <UserCheck size={15} />
+                <span>Role Approvals</span>
+              </Link>
+            )}
             {canAdd && (
               <button
                 type="button"
@@ -537,7 +687,11 @@ export default function ModuleWorkspace({ moduleKey }) {
                 onClick={() => setShowForm(true)}
               >
                 <Plus size={15} />
-                <span>{moduleKey === "administration" ? "Create user" : "Add document"}</span>
+                <span>
+                  {moduleKey === "administration"
+                    ? "Create user"
+                    : "Add document"}
+                </span>
               </button>
             )}
 
@@ -593,7 +747,10 @@ export default function ModuleWorkspace({ moduleKey }) {
           <div className="module-table-heading">
             <div>
               <h3>{meta.title} Records</h3>
-              <p>Live operational records synced on {formatDate(new Date().toISOString())}.</p>
+              <p>
+                Live operational records synced on{" "}
+                {formatDate(new Date().toISOString())}.
+              </p>
             </div>
 
             <button
@@ -667,7 +824,9 @@ export default function ModuleWorkspace({ moduleKey }) {
                 ) : (
                   <tr>
                     <td colSpan={meta.columns.length}>
-                      <div className="module-empty">No matching records found.</div>
+                      <div className="module-empty">
+                        No matching records found.
+                      </div>
                     </td>
                   </tr>
                 )}
@@ -691,7 +850,11 @@ export default function ModuleWorkspace({ moduleKey }) {
           <div className="module-modal">
             <div className="module-modal-header">
               <div>
-                <h3>{moduleKey === "administration" ? "Provision CTMS User" : "Add eTMF Document"}</h3>
+                <h3>
+                  {moduleKey === "administration"
+                    ? "Provision CTMS User"
+                    : "Add eTMF Document"}
+                </h3>
                 <p>{meta.title}</p>
               </div>
               <button
@@ -714,7 +877,9 @@ export default function ModuleWorkspace({ moduleKey }) {
                       required
                       minLength={3}
                       value={userForm.username}
-                      onChange={(e) => setUserForm((p) => ({ ...p, username: e.target.value }))}
+                      onChange={(e) =>
+                        setUserForm((p) => ({ ...p, username: e.target.value }))
+                      }
                       placeholder="investigator2"
                     />
                   </div>
@@ -724,7 +889,9 @@ export default function ModuleWorkspace({ moduleKey }) {
                       className="form-input"
                       required
                       value={userForm.fullName}
-                      onChange={(e) => setUserForm((p) => ({ ...p, fullName: e.target.value }))}
+                      onChange={(e) =>
+                        setUserForm((p) => ({ ...p, fullName: e.target.value }))
+                      }
                       placeholder="Dr. Meera Kulkarni"
                     />
                   </div>
@@ -735,7 +902,9 @@ export default function ModuleWorkspace({ moduleKey }) {
                       className="form-input"
                       required
                       value={userForm.email}
-                      onChange={(e) => setUserForm((p) => ({ ...p, email: e.target.value }))}
+                      onChange={(e) =>
+                        setUserForm((p) => ({ ...p, email: e.target.value }))
+                      }
                       placeholder="meera@ayutrack.org"
                     />
                   </div>
@@ -747,7 +916,9 @@ export default function ModuleWorkspace({ moduleKey }) {
                       required
                       minLength={8}
                       value={userForm.password}
-                      onChange={(e) => setUserForm((p) => ({ ...p, password: e.target.value }))}
+                      onChange={(e) =>
+                        setUserForm((p) => ({ ...p, password: e.target.value }))
+                      }
                     />
                   </div>
                   <div className="form-field">
@@ -755,11 +926,13 @@ export default function ModuleWorkspace({ moduleKey }) {
                     <select
                       className="form-select"
                       value={userForm.role}
-                      onChange={(e) => setUserForm((p) => ({ ...p, role: e.target.value }))}
+                      onChange={(e) =>
+                        setUserForm((p) => ({ ...p, role: e.target.value }))
+                      }
                     >
                       {ROLES.map((r) => (
                         <option key={r} value={r}>
-                          {r}
+                          {ROLE_LABELS[r] || r} ({r})
                         </option>
                       ))}
                     </select>
@@ -773,7 +946,9 @@ export default function ModuleWorkspace({ moduleKey }) {
                       className="form-input"
                       required
                       value={docForm.title}
-                      onChange={(e) => setDocForm((p) => ({ ...p, title: e.target.value }))}
+                      onChange={(e) =>
+                        setDocForm((p) => ({ ...p, title: e.target.value }))
+                      }
                     />
                   </div>
                   <div className="form-field">
@@ -782,7 +957,9 @@ export default function ModuleWorkspace({ moduleKey }) {
                       className="form-input mono"
                       required
                       value={docForm.trialCode}
-                      onChange={(e) => setDocForm((p) => ({ ...p, trialCode: e.target.value }))}
+                      onChange={(e) =>
+                        setDocForm((p) => ({ ...p, trialCode: e.target.value }))
+                      }
                     />
                   </div>
                   <div className="form-field">
@@ -791,7 +968,9 @@ export default function ModuleWorkspace({ moduleKey }) {
                       className="form-input"
                       required
                       value={docForm.category}
-                      onChange={(e) => setDocForm((p) => ({ ...p, category: e.target.value }))}
+                      onChange={(e) =>
+                        setDocForm((p) => ({ ...p, category: e.target.value }))
+                      }
                     />
                   </div>
                   <div className="form-field">
@@ -800,7 +979,9 @@ export default function ModuleWorkspace({ moduleKey }) {
                       className="form-input mono"
                       required
                       value={docForm.version}
-                      onChange={(e) => setDocForm((p) => ({ ...p, version: e.target.value }))}
+                      onChange={(e) =>
+                        setDocForm((p) => ({ ...p, version: e.target.value }))
+                      }
                     />
                   </div>
                   <div className="form-field">
@@ -808,10 +989,14 @@ export default function ModuleWorkspace({ moduleKey }) {
                     <select
                       className="form-select"
                       value={docForm.status}
-                      onChange={(e) => setDocForm((p) => ({ ...p, status: e.target.value }))}
+                      onChange={(e) =>
+                        setDocForm((p) => ({ ...p, status: e.target.value }))
+                      }
                     >
                       <option value="Current">Current</option>
-                      <option value="Pending signature">Pending signature</option>
+                      <option value="Pending signature">
+                        Pending signature
+                      </option>
                       <option value="Draft">Draft</option>
                     </select>
                   </div>
@@ -827,7 +1012,11 @@ export default function ModuleWorkspace({ moduleKey }) {
                   Cancel
                 </button>
 
-                <button type="submit" className="btn btn-primary" disabled={submitting}>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={submitting}
+                >
                   {submitting ? "Saving..." : "Save"}
                 </button>
               </div>

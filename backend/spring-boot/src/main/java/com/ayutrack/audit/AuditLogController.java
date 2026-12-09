@@ -20,7 +20,7 @@ public class AuditLogController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'REGULATOR')")
     public ApiResponse<PageResponse<AuditLogResponse>> list(
             @RequestParam(required = false) String action,
             @RequestParam(required = false) String entityType,

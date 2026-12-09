@@ -35,6 +35,7 @@ public class TreatmentExposureController {
     }
 
     @GetMapping("/treatment-exposures")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'PHARMACOVIGILANCE')")
     public ApiResponse<PageResponse<TreatmentExposureDtos.ExposureResponse>> list(
             @RequestParam(required = false) Long trialId,
             @RequestParam(required = false) Long participantId,
@@ -47,6 +48,7 @@ public class TreatmentExposureController {
     }
 
     @GetMapping("/treatment-exposures/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'PHARMACOVIGILANCE')")
     public ApiResponse<TreatmentExposureDtos.ExposureResponse> get(@PathVariable Long id, HttpServletRequest request) {
         return ApiResponse.ok(exposureService.get(id), RequestIdFilter.currentRequestId(request));
     }
@@ -62,6 +64,7 @@ public class TreatmentExposureController {
     }
 
     @GetMapping("/participants/{id}/treatment-exposures")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'PHARMACOVIGILANCE')")
     public ApiResponse<List<TreatmentExposureDtos.ExposureResponse>> listForParticipant(
             @PathVariable Long id,
             HttpServletRequest request
@@ -81,6 +84,7 @@ public class TreatmentExposureController {
     }
 
     @GetMapping("/participants/{id}/concomitant-medications")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'PHARMACOVIGILANCE')")
     public ApiResponse<List<TreatmentExposureDtos.ConcomitantMedicationResponse>> listConMeds(
             @PathVariable Long id,
             HttpServletRequest request

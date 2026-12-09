@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Brain, RotateCcw, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
 import PageHeader from "../../components/common/PageHeader";
 import StatusBadge from "../../components/common/StatusBadge";
+import { usePermissions } from "../../hooks/usePermissions";
 import { aiService } from "../../services/aiService";
 import { normalizeShapResult } from "../../utils/aiNormalizers";
 import { extractApiErrorMessage } from "../../utils/validators";
@@ -81,12 +82,23 @@ const SUPPORTED_MODELS = [
 ];
 
 export default function SHAPExplainability() {
-  const [modelName, setModelName] = useState("trial_delay");
-  const [recordId, setRecordId] = useState("TRIAL_0001");
-  const [featuresText, setFeaturesText] = useState(
-    JSON.stringify(SUPPORTED_MODELS[0].defaults, null, 2),
+  const { canRunTrialPredictions } = usePermissions();
+  const availableModels = useMemo(
+    () =>
+      canRunTrialPredictions
+        ? SUPPORTED_MODELS
+        : SUPPORTED_MODELS.filter((m) => m.scope === "patient"),
+    [canRunTrialPredictions],
   );
-  const [topN, setTopN] = useState(6);
+  const initialModel = availableModels[0] || SUPPORTED_MODELS[0];
+  const [modelName, setModelName] = useState(initialModel.value);
+  const [recordId, setRecordId] = useState(
+    initialModel.scope === "trial" ? "TRIAL_0001" : "PART_00001",
+  );
+  const [featuresText, setFeaturesText] = useState(
+    JSON.stringify(initialModel.defaults, null, 2),
+  );
+  const [topN, setTopN] = useState(Math.min(6, initialModel.maxTopN));
 
   const [syntheticTrials, setSyntheticTrials] = useState([]);
   const [syntheticPatients, setSyntheticPatients] = useState([]);
@@ -269,7 +281,7 @@ export default function SHAPExplainability() {
       />
 
       <div className="shap-model-pills">
-        {SUPPORTED_MODELS.map((m) => (
+        {availableModels.map((m) => (
           <button
             key={m.value}
             type="button"

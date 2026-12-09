@@ -1,15 +1,15 @@
 import { apiClient, tokenStorage } from './apiClient';
 
 export const authService = {
-  async login(credentials) {
+  async login(credentials, { rememberMe = true } = {}) {
     const data = await apiClient.post('/api/auth/login', credentials, { skipAuth: true });
-    tokenStorage.setSession(data);
+    tokenStorage.setSession(data, { rememberMe });
     return data;
   },
 
   async register(payload) {
     const data = await apiClient.post('/api/auth/register', payload, { skipAuth: true });
-    tokenStorage.setSession(data);
+    tokenStorage.setSession(data, { rememberMe: true });
     return data;
   },
 

@@ -35,6 +35,7 @@ public class VisitController {
     }
 
     @GetMapping("/visits")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR')")
     public ApiResponse<PageResponse<VisitDtos.VisitResponse>> list(
             @RequestParam(required = false) Long trialId,
             @RequestParam(required = false) Long participantId,
@@ -48,6 +49,7 @@ public class VisitController {
     }
 
     @GetMapping("/visits/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR')")
     public ApiResponse<VisitDtos.VisitResponse> get(@PathVariable Long id, HttpServletRequest request) {
         return ApiResponse.ok(visitService.get(id), RequestIdFilter.currentRequestId(request));
     }
@@ -63,6 +65,7 @@ public class VisitController {
     }
 
     @GetMapping("/participants/{id}/visits")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR')")
     public ApiResponse<List<VisitDtos.VisitResponse>> listForParticipant(
             @PathVariable Long id,
             HttpServletRequest request

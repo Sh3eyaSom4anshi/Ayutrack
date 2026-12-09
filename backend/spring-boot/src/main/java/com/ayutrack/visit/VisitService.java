@@ -6,6 +6,7 @@ import com.ayutrack.exception.ConflictException;
 import com.ayutrack.exception.ResourceNotFoundException;
 import com.ayutrack.participant.Participant;
 import com.ayutrack.participant.ParticipantService;
+import com.ayutrack.security.AccessScopeService;
 import com.ayutrack.security.SecurityUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,15 +22,18 @@ public class VisitService {
     private final VisitRepository visitRepository;
     private final ParticipantService participantService;
     private final AuditLogService auditLogService;
+    private final AccessScopeService accessScopeService;
 
     public VisitService(
             VisitRepository visitRepository,
             ParticipantService participantService,
-            AuditLogService auditLogService
+            AuditLogService auditLogService,
+            AccessScopeService accessScopeService
     ) {
         this.visitRepository = visitRepository;
         this.participantService = participantService;
         this.auditLogService = auditLogService;
+        this.accessScopeService = accessScopeService;
     }
 
     @Transactional
@@ -38,6 +42,9 @@ public class VisitService {
             throw new ConflictException("Visit code already exists: " + req.visitCode());
         }
         Participant participant = participantService.findEntity(req.participantId());
+        accessScopeService.assertCanAccessTrialAndSite(
+                participant.getTrial().getId(), participant.getTrial().getCreatedByUserId(), participant.getSite().getId()
+        );
         Visit v = new Visit();
         applyFields(v, req, participant);
         Visit saved = visitRepository.save(v);
@@ -49,31 +56,43 @@ public class VisitService {
 
     @Transactional(readOnly = true)
     public PageResponse<VisitDtos.VisitResponse> list(Long trialId, Long participantId, VisitStatus status, Pageable pageable) {
-        Page<Visit> page;
-        if (participantId != null) {
-            page = visitRepository.findByParticipantId(participantId, pageable);
-        } else if (trialId != null) {
-            page = visitRepository.findByTrialId(trialId, pageable);
-        } else if (status != null) {
-            page = visitRepository.findByVisitStatus(status, pageable);
-        } else {
-            page = visitRepository.findAll(pageable);
-        }
+        AccessScopeService.EffectiveScope scope = accessScopeService.currentScope();
+        Page<Visit> page = visitRepository.searchVisits(
+                trialId,
+                participantId,
+                status,
+                scope.isTrialScoped(),
+                scope.safeTrialIds(),
+                scope.userId(),
+                scope.isSiteScoped(),
+                scope.safeSiteIds(),
+                pageable
+        );
         return PageResponse.from(page.map(VisitDtos.VisitResponse::from));
     }
 
     @Transactional(readOnly = true)
     public VisitDtos.VisitResponse get(Long id) {
-        return VisitDtos.VisitResponse.from(findEntity(id));
+        Visit v = findEntity(id);
+        accessScopeService.assertCanAccessTrialAndSite(
+                v.getTrial().getId(), v.getTrial().getCreatedByUserId(), v.getSite().getId()
+        );
+        return VisitDtos.VisitResponse.from(v);
     }
 
     @Transactional
     public VisitDtos.VisitResponse update(Long id, VisitDtos.VisitRequest req) {
         Visit v = findEntity(id);
+        accessScopeService.assertCanAccessTrialAndSite(
+                v.getTrial().getId(), v.getTrial().getCreatedByUserId(), v.getSite().getId()
+        );
         if (!v.getVisitCode().equals(req.visitCode().trim()) && visitRepository.existsByVisitCode(req.visitCode().trim())) {
             throw new ConflictException("Visit code already exists: " + req.visitCode());
         }
         Participant participant = participantService.findEntity(req.participantId());
+        accessScopeService.assertCanAccessTrialAndSite(
+                participant.getTrial().getId(), participant.getTrial().getCreatedByUserId(), participant.getSite().getId()
+        );
         applyFields(v, req, participant);
         Visit saved = visitRepository.save(v);
         auditLogService.record(SecurityUtils.currentUserId(), SecurityUtils.currentUsername(),
@@ -84,7 +103,10 @@ public class VisitService {
 
     @Transactional(readOnly = true)
     public List<VisitDtos.VisitResponse> listForParticipant(Long participantId) {
-        participantService.findEntity(participantId);
+        Participant participant = participantService.findEntity(participantId);
+        accessScopeService.assertCanAccessTrialAndSite(
+                participant.getTrial().getId(), participant.getTrial().getCreatedByUserId(), participant.getSite().getId()
+        );
         return visitRepository.findByParticipantIdOrderByScheduledDateAsc(participantId).stream()
                 .map(VisitDtos.VisitResponse::from)
                 .toList();

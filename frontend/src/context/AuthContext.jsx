@@ -41,8 +41,8 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('ayutrack:auth-expired', handleExpired);
   }, []);
 
-  const login = useCallback(async (username, password) => {
-    const authRes = await authService.login({ username, password });
+  const login = useCallback(async (username, password, rememberMe = true) => {
+    const authRes = await authService.login({ username, password }, { rememberMe });
     setUser(authRes.user);
     return authRes;
   }, []);

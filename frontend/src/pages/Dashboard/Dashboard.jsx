@@ -21,6 +21,7 @@ import { analyticsService } from "../../services/analyticsService";
 import { adminService } from "../../services/adminService";
 import { aiService } from "../../services/aiService";
 import { useNotifications } from "../../context/NotificationContext";
+import { usePermissions } from "../../hooks/usePermissions";
 import { extractApiErrorMessage } from "../../utils/validators";
 import "./Dashboard.css";
 
@@ -67,6 +68,15 @@ export default function Dashboard() {
     twin: null,
   });
   const { updateAlerts } = useNotifications();
+  const {
+    canViewSites,
+    canViewParticipants,
+    canViewVisits,
+    canViewSafetyEvents,
+    canViewPredictions,
+    canViewAuditTrail,
+    canManageTrials,
+  } = usePermissions();
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
@@ -82,24 +92,38 @@ export default function Dashboard() {
         synTrialsRes,
         auditPage,
       ] = await Promise.all([
-        trialService.list({ page: 0, size: 100 }),
-        participantService.list({ page: 0, size: 100 }),
-        visitService.list({ page: 0, size: 100 }),
-        siteService.list({ page: 0, size: 50 }).catch(() => ({ items: [] })),
-        safetyService.listAdverseEvents({ page: 0, size: 100 }),
-        analyticsService.listPredictions({ page: 0, size: 30 }).catch(() => ({ items: [] })),
+        trialService.list({ page: 0, size: 100 }).catch(() => ({ items: [], totalElements: 0 })),
+        canViewParticipants
+          ? participantService.list({ page: 0, size: 100 }).catch(() => ({ items: [], totalElements: 0 }))
+          : Promise.resolve({ items: [], totalElements: 0 }),
+        canViewVisits
+          ? visitService.list({ page: 0, size: 100 }).catch(() => ({ items: [] }))
+          : Promise.resolve({ items: [] }),
+        canViewSites
+          ? siteService.list({ page: 0, size: 50 }).catch(() => ({ items: [] }))
+          : Promise.resolve({ items: [] }),
+        canViewSafetyEvents
+          ? safetyService.listAdverseEvents({ page: 0, size: 100 }).catch(() => ({ items: [] }))
+          : Promise.resolve({ items: [] }),
+        canViewPredictions
+          ? analyticsService.listPredictions({ page: 0, size: 30 }).catch(() => ({ items: [] }))
+          : Promise.resolve({ items: [] }),
         aiService.getSyntheticTrials().catch(() => ({ items: [], total: 0 })),
-        adminService.listAuditLogs({ page: 0, size: 8 }).catch(() => ({ items: [] })),
+        canViewAuditTrail
+          ? adminService.listAuditLogs({ page: 0, size: 8 }).catch(() => ({ items: [] }))
+          : Promise.resolve({ items: [] }),
       ]);
 
       const liveTrials = trialsPage?.items || [];
       const syntheticTrials = normalizeSyntheticTrials(synTrialsRes?.items || []);
 
       let twin = null;
-      if (liveTrials.length > 0) {
-        twin = await analyticsService.getLiveDigitalTwin(liveTrials[0].id).catch(() => null);
-      } else if (syntheticTrials.length > 0) {
-        twin = await aiService.getDigitalTwin(syntheticTrials[0].trialCode).catch(() => null);
+      if (canViewPredictions) {
+        if (liveTrials.length > 0) {
+          twin = await analyticsService.getLiveDigitalTwin(liveTrials[0].id).catch(() => null);
+        } else if (syntheticTrials.length > 0) {
+          twin = await aiService.getDigitalTwin(syntheticTrials[0].trialCode).catch(() => null);
+        }
       }
 
       setData({
@@ -121,7 +145,14 @@ export default function Dashboard() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [
+    canViewSites,
+    canViewParticipants,
+    canViewVisits,
+    canViewSafetyEvents,
+    canViewPredictions,
+    canViewAuditTrail,
+  ]);
 
   useEffect(() => {
     loadDashboard();
@@ -337,10 +368,12 @@ export default function Dashboard() {
             records from <code>trials.csv</code> via Spring Boot &rarr; FastAPI) because the MySQL
             CTMS registry currently contains 0 live trials.
           </span>
-          <Link to="/trials" className="dashboard-all-link">
-            <span>Register a Live Trial</span>
-            <ArrowRight size={13} />
-          </Link>
+          {canManageTrials && (
+            <Link to="/trials" className="dashboard-all-link">
+              <span>Register a Live Trial</span>
+              <ArrowRight size={13} />
+            </Link>
+          )}
         </div>
       )}
 

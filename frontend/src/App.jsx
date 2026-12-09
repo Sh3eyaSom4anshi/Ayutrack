@@ -11,9 +11,11 @@ import {
 import { AuthProvider } from "./context/AuthContext";
 import { NotificationProvider } from "./context/NotificationContext";
 import { useAuth } from "./hooks/useAuth";
+import { usePermissions } from "./hooks/usePermissions";
 
 import MainLayout from "./layouts/MainLayout";
 import Login from "./pages/Login/Login";
+import Unauthorized from "./pages/Unauthorized/Unauthorized";
 
 import Dashboard from "./pages/Dashboard/Dashboard";
 import ClinicalTrials from "./pages/ClinicalTrials/ClinicalTrials";
@@ -21,6 +23,7 @@ import Sites from "./pages/Sites/Sites";
 import Participants from "./pages/Participants/Participants";
 import Visits from "./pages/Visits/Visits";
 import Pharmacovigilance from "./pages/Pharmacovigilance/Pharmacovigilance";
+import RoleManagement from "./pages/RoleManagement/RoleManagement";
 
 import ModuleWorkspace from "./pages/ModuleWorkspace/ModuleWorkspace";
 
@@ -57,6 +60,16 @@ function ProtectedRoute() {
   return <Outlet />;
 }
 
+function RoleProtectedRoute({ routePath, children }) {
+  const { canAccessRoute } = usePermissions();
+
+  if (!canAccessRoute(routePath)) {
+    return <Unauthorized attemptedPath={routePath} />;
+  }
+
+  return children;
+}
+
 function AppRoutes() {
   return (
     <Routes>
@@ -67,67 +80,172 @@ function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<MainLayout />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
+          <Route path="/unauthorized" element={<Unauthorized />} />
 
           {/* Core CTMS Modules */}
-
-          <Route path="/dashboard" element={<Dashboard />} />
-
-          <Route path="/trials" element={<ClinicalTrials />} />
-
-          <Route path="/sites" element={<Sites />} />
-
-          <Route path="/participants" element={<Participants />} />
-
-          <Route path="/visits" element={<Visits />} />
-
-          <Route path="/pharmacovigilance" element={<Pharmacovigilance />} />
-
-          {/* Compliance and Management Modules */}
+          <Route
+            path="/dashboard"
+            element={
+              <RoleProtectedRoute routePath="/dashboard">
+                <Dashboard />
+              </RoleProtectedRoute>
+            }
+          />
 
           <Route
+            path="/trials"
+            element={
+              <RoleProtectedRoute routePath="/trials">
+                <ClinicalTrials />
+              </RoleProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/sites"
+            element={
+              <RoleProtectedRoute routePath="/sites">
+                <Sites />
+              </RoleProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/participants"
+            element={
+              <RoleProtectedRoute routePath="/participants">
+                <Participants />
+              </RoleProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/visits"
+            element={
+              <RoleProtectedRoute routePath="/visits">
+                <Visits />
+              </RoleProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/pharmacovigilance"
+            element={
+              <RoleProtectedRoute routePath="/pharmacovigilance">
+                <Pharmacovigilance />
+              </RoleProtectedRoute>
+            }
+          />
+
+          {/* Compliance and Management Modules */}
+          <Route
             path="/compliance"
-            element={<ModuleWorkspace key="compliance" moduleKey="compliance" />}
+            element={
+              <RoleProtectedRoute routePath="/compliance">
+                <ModuleWorkspace key="compliance" moduleKey="compliance" />
+              </RoleProtectedRoute>
+            }
           />
 
           <Route
             path="/data-quality"
-            element={<ModuleWorkspace key="data-quality" moduleKey="data-quality" />}
+            element={
+              <RoleProtectedRoute routePath="/data-quality">
+                <ModuleWorkspace key="data-quality" moduleKey="data-quality" />
+              </RoleProtectedRoute>
+            }
           />
 
           <Route
             path="/monitoring"
-            element={<ModuleWorkspace key="monitoring" moduleKey="monitoring" />}
+            element={
+              <RoleProtectedRoute routePath="/monitoring">
+                <ModuleWorkspace key="monitoring" moduleKey="monitoring" />
+              </RoleProtectedRoute>
+            }
           />
 
           <Route
             path="/documents"
-            element={<ModuleWorkspace key="documents" moduleKey="documents" />}
+            element={
+              <RoleProtectedRoute routePath="/documents">
+                <ModuleWorkspace key="documents" moduleKey="documents" />
+              </RoleProtectedRoute>
+            }
           />
 
-          <Route path="/analytics" element={<Analytics />} />
+          <Route
+            path="/analytics"
+            element={
+              <RoleProtectedRoute routePath="/analytics">
+                <Analytics />
+              </RoleProtectedRoute>
+            }
+          />
 
           <Route
             path="/audit-trail"
-            element={<ModuleWorkspace key="audit-trail" moduleKey="audit-trail" />}
+            element={
+              <RoleProtectedRoute routePath="/audit-trail">
+                <ModuleWorkspace key="audit-trail" moduleKey="audit-trail" />
+              </RoleProtectedRoute>
+            }
           />
 
           <Route
             path="/integrations"
-            element={<ModuleWorkspace key="integrations" moduleKey="integrations" />}
+            element={
+              <RoleProtectedRoute routePath="/integrations">
+                <ModuleWorkspace key="integrations" moduleKey="integrations" />
+              </RoleProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/role-management"
+            element={
+              <RoleProtectedRoute routePath="/role-management">
+                <RoleManagement />
+              </RoleProtectedRoute>
+            }
           />
 
           <Route
             path="/administration"
-            element={<ModuleWorkspace key="administration" moduleKey="administration" />}
+            element={
+              <RoleProtectedRoute routePath="/administration">
+                <ModuleWorkspace key="administration" moduleKey="administration" />
+              </RoleProtectedRoute>
+            }
           />
 
           {/* AI Intelligence Modules */}
+          <Route
+            path="/ai-risk-prediction"
+            element={
+              <RoleProtectedRoute routePath="/ai-risk-prediction">
+                <AIRiskPrediction />
+              </RoleProtectedRoute>
+            }
+          />
 
-          <Route path="/ai-risk-prediction" element={<AIRiskPrediction />} />
+          <Route
+            path="/shap-explainability"
+            element={
+              <RoleProtectedRoute routePath="/shap-explainability">
+                <SHAPExplainability />
+              </RoleProtectedRoute>
+            }
+          />
 
-          <Route path="/shap-explainability" element={<SHAPExplainability />} />
-
-          <Route path="/digital-twin" element={<DigitalTwin />} />
+          <Route
+            path="/digital-twin"
+            element={
+              <RoleProtectedRoute routePath="/digital-twin">
+                <DigitalTwin />
+              </RoleProtectedRoute>
+            }
+          />
         </Route>
       </Route>
 

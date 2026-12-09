@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, HelpCircle, Menu, Search } from 'lucide-react';
 import { useNotifications } from '../../context/NotificationContext';
+import { usePermissions } from '../../hooks/usePermissions';
 import NotificationPanel from '../feedback/NotificationPanel';
 import UserProfile from './UserProfile';
 import './Header.css';
@@ -22,6 +23,7 @@ const QUICK_ROUTES = [
   { label: 'Digital Twin', keywords: 'digital twin simulation what-if health', path: '/digital-twin' },
   { label: 'Audit Trail', keywords: 'audit log security immutable', path: '/audit-trail' },
   { label: 'System Integrations', keywords: 'integration fhir api model', path: '/integrations' },
+  { label: 'Role Management & Approvals', keywords: 'role approval request pending admin', path: '/role-management' },
   { label: 'User & Role Administration', keywords: 'admin user role alert rule', path: '/administration' },
 ];
 
@@ -30,6 +32,7 @@ export default function Header({ onOpenMobileMenu, onOpenAbout }) {
   const [showSearchDrop, setShowSearchDrop] = useState(false);
   const [showNotifPanel, setShowNotifPanel] = useState(false);
   const { unreadCount } = useNotifications();
+  const { canAccessRoute } = usePermissions();
   const navigate = useNavigate();
   const notifRef = useRef(null);
   const searchRef = useRef(null);
@@ -50,8 +53,9 @@ export default function Header({ onOpenMobileMenu, onOpenAbout }) {
   const matches = query.trim()
     ? QUICK_ROUTES.filter(
         (r) =>
-          r.label.toLowerCase().includes(query.toLowerCase()) ||
-          r.keywords.toLowerCase().includes(query.toLowerCase())
+          canAccessRoute(r.path) &&
+          (r.label.toLowerCase().includes(query.toLowerCase()) ||
+            r.keywords.toLowerCase().includes(query.toLowerCase()))
       ).slice(0, 6)
     : [];
 

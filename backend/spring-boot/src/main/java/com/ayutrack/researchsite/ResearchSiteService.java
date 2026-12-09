@@ -6,6 +6,7 @@ import com.ayutrack.clinicaltrial.ClinicalTrialService;
 import com.ayutrack.common.PageResponse;
 import com.ayutrack.exception.ConflictException;
 import com.ayutrack.exception.ResourceNotFoundException;
+import com.ayutrack.security.AccessScopeService;
 import com.ayutrack.security.SecurityUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,17 +24,20 @@ public class ResearchSiteService {
     private final TrialSiteRepository trialSiteRepository;
     private final ClinicalTrialService trialService;
     private final AuditLogService auditLogService;
+    private final AccessScopeService accessScopeService;
 
     public ResearchSiteService(
             ResearchSiteRepository siteRepository,
             TrialSiteRepository trialSiteRepository,
             ClinicalTrialService trialService,
-            AuditLogService auditLogService
+            AuditLogService auditLogService,
+            AccessScopeService accessScopeService
     ) {
         this.siteRepository = siteRepository;
         this.trialSiteRepository = trialSiteRepository;
         this.trialService = trialService;
         this.auditLogService = auditLogService;
+        this.accessScopeService = accessScopeService;
     }
 
     @Transactional
@@ -52,24 +56,23 @@ public class ResearchSiteService {
 
     @Transactional(readOnly = true)
     public PageResponse<ResearchSiteDtos.SiteResponse> list(String search, Pageable pageable) {
-        Page<ResearchSite> page;
-        if (search != null && !search.isBlank()) {
-            String q = search.trim();
-            page = siteRepository.findBySiteNameContainingIgnoreCaseOrSiteCodeContainingIgnoreCase(q, q, pageable);
-        } else {
-            page = siteRepository.findAll(pageable);
-        }
+        String q = (search != null && !search.isBlank()) ? search.trim() : null;
+        AccessScopeService.EffectiveScope scope = accessScopeService.currentScope();
+        Page<ResearchSite> page = siteRepository.searchSites(q, scope.isSiteScoped(), scope.safeSiteIds(), pageable);
         return PageResponse.from(page.map(ResearchSiteDtos.SiteResponse::from));
     }
 
     @Transactional(readOnly = true)
     public ResearchSiteDtos.SiteResponse get(Long id) {
-        return ResearchSiteDtos.SiteResponse.from(findEntity(id));
+        ResearchSite site = findEntity(id);
+        accessScopeService.assertCanAccessSite(site.getId());
+        return ResearchSiteDtos.SiteResponse.from(site);
     }
 
     @Transactional
     public ResearchSiteDtos.SiteResponse update(Long id, ResearchSiteDtos.SiteRequest req) {
         ResearchSite site = findEntity(id);
+        accessScopeService.assertCanAccessSite(site.getId());
         if (!site.getSiteCode().equals(req.siteCode().trim()) && siteRepository.existsBySiteCode(req.siteCode().trim())) {
             throw new ConflictException("Site code already exists: " + req.siteCode());
         }
@@ -97,6 +100,7 @@ public class ResearchSiteService {
     public ResearchSiteDtos.TrialSiteResponse assignToTrial(Long trialId, Long siteId, ResearchSiteDtos.AssignSiteRequest req) {
         ClinicalTrial trial = trialService.findActiveEntity(trialId);
         ResearchSite site = findEntity(siteId);
+        accessScopeService.assertCanAccessTrialAndSite(trial.getId(), trial.getCreatedByUserId(), site.getId());
         if (trialSiteRepository.existsByTrialIdAndSiteId(trialId, siteId)) {
             throw new ConflictException("Site is already assigned to trial");
         }
@@ -123,8 +127,11 @@ public class ResearchSiteService {
 
     @Transactional(readOnly = true)
     public List<ResearchSiteDtos.TrialSiteResponse> listForTrial(Long trialId) {
-        trialService.findActiveEntity(trialId);
+        ClinicalTrial trial = trialService.findActiveEntity(trialId);
+        accessScopeService.assertCanAccessTrial(trial.getId(), trial.getCreatedByUserId());
+        AccessScopeService.EffectiveScope scope = accessScopeService.currentScope();
         return trialSiteRepository.findByTrialId(trialId).stream()
+                .filter(ts -> !scope.isSiteScoped() || scope.siteIds().contains(ts.getSite().getId()))
                 .map(ResearchSiteDtos.TrialSiteResponse::from)
                 .toList();
     }

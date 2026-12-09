@@ -17,6 +17,7 @@ import {
   Share2,
   Settings,
   ShieldCheck,
+  UserCheck,
   ChevronsLeft,
   ChevronsRight,
   X,
@@ -26,6 +27,8 @@ import {
 } from "lucide-react";
 
 import { useNotifications } from "../../context/NotificationContext";
+import { usePermissions } from "../../hooks/usePermissions";
+import { ROLE_LABELS } from "../../utils/constants";
 import { formatDateTime } from "../../utils/formatDate";
 
 import "./Sidebar.css";
@@ -100,6 +103,11 @@ const NAV_GROUPS = [
         icon: Share2,
       },
       {
+        to: "/role-management",
+        label: "Role Management",
+        icon: UserCheck,
+      },
+      {
         to: "/administration",
         label: "Administration",
         icon: Settings,
@@ -136,6 +144,12 @@ export default function Sidebar({
   onCloseMobile,
 }) {
   const { lastSyncAt } = useNotifications();
+  const { canAccessRoute, primaryRole } = usePermissions();
+
+  const visibleGroups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => canAccessRoute(item.to)),
+  })).filter((group) => group.items.length > 0);
 
   return (
     <aside
@@ -174,7 +188,7 @@ export default function Sidebar({
       {/* Navigation */}
 
       <div className="sidebar-scroll">
-        {NAV_GROUPS.map((group) => (
+        {visibleGroups.map((group) => (
           <div className="sidebar-nav-group" key={group.title}>
             {!collapsed && (
               <div className="sidebar-section-label">{group.title}</div>
@@ -208,10 +222,11 @@ export default function Sidebar({
       <div className="sidebar-footer">
         {!collapsed && (
           <div className="sidebar-sync-box">
-            <div className="sidebar-sync-label">Last synchronization</div>
-
+            <div className="sidebar-sync-label">
+              Role: {ROLE_LABELS[primaryRole] || primaryRole}
+            </div>
             <div className="sidebar-sync-time">
-              {formatDateTime(lastSyncAt)}
+              Synced {formatDateTime(lastSyncAt)}
             </div>
           </div>
         )}

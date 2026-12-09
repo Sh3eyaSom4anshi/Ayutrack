@@ -66,4 +66,25 @@ public class UserController {
     ) {
         return ApiResponse.ok(userService.updateStatus(id, req), "User status updated", RequestIdFilter.currentRequestId(request));
     }
+
+    @GetMapping("/{id}/assignments")
+    public ApiResponse<UserDtos.UserAssignmentsResponse> getAssignments(
+            @PathVariable Long id,
+            HttpServletRequest request
+    ) {
+        return ApiResponse.ok(userService.getAssignments(id), RequestIdFilter.currentRequestId(request));
+    }
+
+    @PutMapping("/{id}/assignments")
+    public ApiResponse<UserDtos.UserAssignmentsResponse> updateAssignments(
+            @PathVariable Long id,
+            @RequestBody UserDtos.UserAssignmentsRequest req,
+            HttpServletRequest request
+    ) {
+        return ApiResponse.ok(
+                userService.updateAssignments(id, req),
+                "User trial and site assignments updated",
+                RequestIdFilter.currentRequestId(request)
+        );
+    }
 }

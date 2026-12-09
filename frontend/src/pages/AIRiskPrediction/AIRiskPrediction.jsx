@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import PageHeader from "../../components/common/PageHeader";
 import StatusBadge from "../../components/common/StatusBadge";
+import { usePermissions } from "../../hooks/usePermissions";
 import { aiService } from "../../services/aiService";
 import { normalizePredictionResult } from "../../utils/aiNormalizers";
 import { extractApiErrorMessage } from "../../utils/validators";
@@ -103,7 +104,18 @@ function RiskGauge({ score = 0, category = "Low" }) {
 }
 
 export default function AIRiskPrediction() {
-  const [category, setCategory] = useState("trial_delay");
+  const { canRunTrialPredictions } = usePermissions();
+  const availableCategories = useMemo(
+    () =>
+      canRunTrialPredictions
+        ? PREDICTION_CATEGORIES
+        : PREDICTION_CATEGORIES.filter((c) => c.scope === "patient"),
+    [canRunTrialPredictions],
+  );
+
+  const [category, setCategory] = useState(
+    canRunTrialPredictions ? "trial_delay" : "safety_signal_v3",
+  );
   const [dataSource, setDataSource] = useState("synthetic");
 
   const [syntheticTrials, setSyntheticTrials] = useState([]);
@@ -123,8 +135,8 @@ export default function AIRiskPrediction() {
   const [result, setResult] = useState(null);
 
   const activeCategory = useMemo(
-    () => PREDICTION_CATEGORIES.find((c) => c.key === category) || PREDICTION_CATEGORIES[0],
-    [category],
+    () => availableCategories.find((c) => c.key === category) || availableCategories[0],
+    [availableCategories, category],
   );
 
   useEffect(() => {
@@ -335,7 +347,7 @@ export default function AIRiskPrediction() {
       />
 
       <div className="ai-model-tabs" role="tablist" aria-label="Prediction model category">
-        {PREDICTION_CATEGORIES.map((c) => (
+        {availableCategories.map((c) => (
           <button
             key={c.key}
             type="button"

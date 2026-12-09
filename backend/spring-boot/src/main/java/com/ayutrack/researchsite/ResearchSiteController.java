@@ -35,6 +35,7 @@ public class ResearchSiteController {
     }
 
     @GetMapping("/sites")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'REGULATOR')")
     public ApiResponse<PageResponse<ResearchSiteDtos.SiteResponse>> list(
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page,
@@ -46,6 +47,7 @@ public class ResearchSiteController {
     }
 
     @GetMapping("/sites/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'REGULATOR')")
     public ApiResponse<ResearchSiteDtos.SiteResponse> get(@PathVariable Long id, HttpServletRequest request) {
         return ApiResponse.ok(siteService.get(id), RequestIdFilter.currentRequestId(request));
     }
@@ -81,6 +83,7 @@ public class ResearchSiteController {
     }
 
     @GetMapping("/trials/{trialId}/sites")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'ETHICS_COMMITTEE', 'PHARMACOVIGILANCE', 'REGULATOR', 'VIEWER')")
     public ApiResponse<List<ResearchSiteDtos.TrialSiteResponse>> listForTrial(
             @PathVariable Long trialId,
             HttpServletRequest request

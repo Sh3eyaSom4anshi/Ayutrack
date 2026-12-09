@@ -59,7 +59,20 @@ export const ROLES = [
   'ADMIN',
   'INVESTIGATOR',
   'RESEARCH_COORDINATOR',
+  'CLINICAL_MONITOR',
+  'ETHICS_COMMITTEE',
+  'PHARMACOVIGILANCE',
+  'REGULATOR',
   'VIEWER',
+];
+
+export const REQUESTABLE_PROFESSIONAL_ROLES = [
+  'INVESTIGATOR',
+  'RESEARCH_COORDINATOR',
+  'CLINICAL_MONITOR',
+  'ETHICS_COMMITTEE',
+  'PHARMACOVIGILANCE',
+  'REGULATOR',
 ];
 
 export const USER_STATUSES = ['ACTIVE', 'INACTIVE', 'LOCKED'];
@@ -90,15 +103,23 @@ export const CAUSALITY_OUTCOMES = [
 export const ROLE_LABELS = {
   ADMIN: 'Administrator',
   INVESTIGATOR: 'Principal Investigator',
-  RESEARCH_COORDINATOR: 'Research Coordinator',
+  RESEARCH_COORDINATOR: 'Study Coordinator',
+  CLINICAL_MONITOR: 'Clinical Monitor',
+  ETHICS_COMMITTEE: 'Ethics Committee',
+  PHARMACOVIGILANCE: 'Pharmacovigilance',
+  REGULATOR: 'Regulator',
   VIEWER: 'Viewer',
 };
 
 export const ROLE_SCOPES = {
-  ADMIN: 'Full platform access across all CTMS modules, audit trail, AI models, and user administration.',
-  INVESTIGATOR: 'Clinical trial oversight, participant enrollment, visits, AE/SAE causality, and AI risk triage.',
-  RESEARCH_COORDINATOR: 'Trial and site coordination, participant tracking, visits, products, and operational AI insights.',
-  VIEWER: 'Read-only oversight of trials, sites, participants, safety events, and analytics.',
+  ADMIN: 'Full platform access, user & role approvals, trial/site scope management, configuration, and immutable audit trail.',
+  INVESTIGATOR: 'Clinical trials, assigned sites, participants, visits, safety events, causality assessments, and trial analytics.',
+  RESEARCH_COORDINATOR: 'Assigned trials, sites, participant enrollment, visits, recruitment tracking, and operational AI insights.',
+  CLINICAL_MONITOR: 'Assigned sites, monitoring visits, data quality discrepancies, protocol deviations, and compliance oversight.',
+  ETHICS_COMMITTEE: 'Ethics submissions, informed consent documents, protocol reviews, amendments, and compliance readiness.',
+  PHARMACOVIGILANCE: 'Adverse events, serious adverse events, causality assessments, safety signals, and pharmacovigilance analytics.',
+  REGULATOR: 'Read-only regulatory oversight, compliance reports, approved eTMF documentation, safety listings, and audit trail.',
+  VIEWER: 'Restricted read-only access to explicitly permitted general trial portfolio information.',
 };
 
 export const STATUS_LABELS = {
@@ -127,6 +148,9 @@ export const STATUS_LABELS = {
   UNDER_REVIEW: 'Under Review',
   RESOLVED: 'Resolved',
   LOCKED: 'Locked',
+  PENDING: 'Pending',
+  APPROVED: 'Approved',
+  REJECTED: 'Rejected',
   SUCCESS: 'Success',
   FAILED: 'Failed',
 };

@@ -35,6 +35,7 @@ public class InvestigationalProductController {
     }
 
     @GetMapping("/products")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'ETHICS_COMMITTEE', 'PHARMACOVIGILANCE', 'REGULATOR')")
     public ApiResponse<PageResponse<ProductDtos.ProductResponse>> list(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) ProductStatus status,
@@ -47,6 +48,7 @@ public class InvestigationalProductController {
     }
 
     @GetMapping("/products/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'ETHICS_COMMITTEE', 'PHARMACOVIGILANCE', 'REGULATOR')")
     public ApiResponse<ProductDtos.ProductResponse> get(@PathVariable Long id, HttpServletRequest request) {
         return ApiResponse.ok(productService.get(id), RequestIdFilter.currentRequestId(request));
     }
@@ -94,6 +96,7 @@ public class InvestigationalProductController {
     }
 
     @GetMapping("/trials/{trialId}/treatment-arms")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'ETHICS_COMMITTEE', 'PHARMACOVIGILANCE', 'REGULATOR', 'VIEWER')")
     public ApiResponse<List<ProductDtos.TreatmentArmResponse>> listTreatmentArms(
             @PathVariable Long trialId,
             HttpServletRequest request

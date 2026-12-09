@@ -86,6 +86,42 @@ export const adminService = {
     return apiClient.patch(`/api/users/${id}/status`, payload);
   },
 
+  getUserAssignments(id) {
+    return apiClient.get(`/api/users/${id}/assignments`);
+  },
+
+  updateUserAssignments(id, payload) {
+    return apiClient.put(`/api/users/${id}/assignments`, payload);
+  },
+
+  listRoleRequests(params = {}) {
+    return apiClient.get(`/api/role-requests${buildQuery(params)}`);
+  },
+
+  getRoleRequestSummary() {
+    return apiClient.get('/api/role-requests/summary');
+  },
+
+  approveRoleRequest(id, reviewComments = '') {
+    return apiClient.post(`/api/role-requests/${id}/approve`, {
+      reviewComments: reviewComments?.trim() || null,
+    });
+  },
+
+  rejectRoleRequest(id, reviewComments = '') {
+    return apiClient.post(`/api/role-requests/${id}/reject`, {
+      reviewComments: reviewComments?.trim() || null,
+    });
+  },
+
+  getMyRoleRequests() {
+    return apiClient.get('/api/role-requests/my');
+  },
+
+  submitRoleRequest(requestedRole) {
+    return apiClient.post('/api/role-requests', { requestedRole });
+  },
+
   listAuditLogs(params = {}) {
     return apiClient.get(`/api/audit-logs${buildQuery(params)}`);
   },

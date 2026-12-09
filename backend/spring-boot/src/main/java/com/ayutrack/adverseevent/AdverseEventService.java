@@ -7,6 +7,7 @@ import com.ayutrack.exception.ConflictException;
 import com.ayutrack.exception.ResourceNotFoundException;
 import com.ayutrack.participant.Participant;
 import com.ayutrack.participant.ParticipantService;
+import com.ayutrack.security.AccessScopeService;
 import com.ayutrack.security.SecurityUtils;
 import com.ayutrack.treatmentexposure.TreatmentExposure;
 import com.ayutrack.treatmentexposure.TreatmentExposureService;
@@ -28,19 +29,22 @@ public class AdverseEventService {
     private final TreatmentExposureService exposureService;
     private final UserRepository userRepository;
     private final AuditLogService auditLogService;
+    private final AccessScopeService accessScopeService;
 
     public AdverseEventService(
             AdverseEventRepository aeRepository,
             ParticipantService participantService,
             TreatmentExposureService exposureService,
             UserRepository userRepository,
-            AuditLogService auditLogService
+            AuditLogService auditLogService,
+            AccessScopeService accessScopeService
     ) {
         this.aeRepository = aeRepository;
         this.participantService = participantService;
         this.exposureService = exposureService;
         this.userRepository = userRepository;
         this.auditLogService = auditLogService;
+        this.accessScopeService = accessScopeService;
     }
 
     @Transactional
@@ -50,6 +54,9 @@ public class AdverseEventService {
         }
         validateDates(req);
         Participant participant = participantService.findEntity(req.participantId());
+        accessScopeService.assertCanAccessTrialAndSite(
+                participant.getTrial().getId(), participant.getTrial().getCreatedByUserId(), participant.getSite().getId()
+        );
         TreatmentExposure exposure = resolveExposure(req.exposureId(), participant.getId());
         User investigator = resolveInvestigator(req.investigatorId());
 
@@ -67,23 +74,45 @@ public class AdverseEventService {
     public PageResponse<AdverseEventDtos.AdverseEventResponse> list(
             Long trialId, Boolean serious, EventSeverity severity, EventStatus status, Pageable pageable
     ) {
-        Page<AdverseEvent> page = aeRepository.search(trialId, serious, severity, status, pageable);
+        AccessScopeService.EffectiveScope scope = accessScopeService.currentScope();
+        Page<AdverseEvent> page = aeRepository.search(
+                trialId,
+                serious,
+                severity,
+                status,
+                scope.isTrialScoped(),
+                scope.safeTrialIds(),
+                scope.userId(),
+                scope.isSiteScoped(),
+                scope.safeSiteIds(),
+                pageable
+        );
         return PageResponse.from(page.map(AdverseEventDtos.AdverseEventResponse::from));
     }
 
     @Transactional(readOnly = true)
     public AdverseEventDtos.AdverseEventResponse get(Long id) {
-        return AdverseEventDtos.AdverseEventResponse.from(findEntity(id));
+        AdverseEvent ae = findEntity(id);
+        accessScopeService.assertCanAccessTrialAndSite(
+                ae.getTrial().getId(), ae.getTrial().getCreatedByUserId(), ae.getSite().getId()
+        );
+        return AdverseEventDtos.AdverseEventResponse.from(ae);
     }
 
     @Transactional
     public AdverseEventDtos.AdverseEventResponse update(Long id, AdverseEventDtos.AdverseEventRequest req) {
         AdverseEvent ae = findEntity(id);
+        accessScopeService.assertCanAccessTrialAndSite(
+                ae.getTrial().getId(), ae.getTrial().getCreatedByUserId(), ae.getSite().getId()
+        );
         validateDates(req);
         if (!ae.getEventCode().equals(req.eventCode().trim()) && aeRepository.existsByEventCode(req.eventCode().trim())) {
             throw new ConflictException("Adverse event code already exists: " + req.eventCode());
         }
         Participant participant = participantService.findEntity(req.participantId());
+        accessScopeService.assertCanAccessTrialAndSite(
+                participant.getTrial().getId(), participant.getTrial().getCreatedByUserId(), participant.getSite().getId()
+        );
         TreatmentExposure exposure = resolveExposure(req.exposureId(), participant.getId());
         User investigator = resolveInvestigator(req.investigatorId());
 
@@ -98,7 +127,10 @@ public class AdverseEventService {
 
     @Transactional(readOnly = true)
     public List<AdverseEventDtos.AdverseEventResponse> listForParticipant(Long participantId) {
-        participantService.findEntity(participantId);
+        Participant participant = participantService.findEntity(participantId);
+        accessScopeService.assertCanAccessTrialAndSite(
+                participant.getTrial().getId(), participant.getTrial().getCreatedByUserId(), participant.getSite().getId()
+        );
         return aeRepository.findByParticipantIdOrderByEventDateDesc(participantId).stream()
                 .map(AdverseEventDtos.AdverseEventResponse::from)
                 .toList();

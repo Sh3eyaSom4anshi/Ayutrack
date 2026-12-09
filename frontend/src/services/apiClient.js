@@ -2,6 +2,18 @@ const ACCESS_TOKEN_KEY = 'ayutrack_access_token';
 const REFRESH_TOKEN_KEY = 'ayutrack_refresh_token';
 const USER_KEY = 'ayutrack_user';
 
+function getStorageForWrite(rememberMe) {
+  if (rememberMe === false) return sessionStorage;
+  if (rememberMe === true) return localStorage;
+  return sessionStorage.getItem(ACCESS_TOKEN_KEY) && !localStorage.getItem(ACCESS_TOKEN_KEY)
+    ? sessionStorage
+    : localStorage;
+}
+
+function readFromStores(key) {
+  return localStorage.getItem(key) ?? sessionStorage.getItem(key);
+}
+
 const API_BASE =
   import.meta.env.DEV && import.meta.env.VITE_USE_PROXY !== 'false'
     ? ''
@@ -26,37 +38,48 @@ export function createRequestId() {
 }
 
 export const tokenStorage = {
-  getAccessToken: () => localStorage.getItem(ACCESS_TOKEN_KEY),
-  getRefreshToken: () => localStorage.getItem(REFRESH_TOKEN_KEY),
+  getAccessToken: () => readFromStores(ACCESS_TOKEN_KEY),
+  getRefreshToken: () => readFromStores(REFRESH_TOKEN_KEY),
   getUser: () => {
     try {
-      const raw = localStorage.getItem(USER_KEY);
+      const raw = readFromStores(USER_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch {
       return null;
     }
   },
-  setSession: (authResponse) => {
+  setSession: (authResponse, { rememberMe } = {}) => {
     if (!authResponse) return;
+    const store = getStorageForWrite(rememberMe);
+    const other = store === localStorage ? sessionStorage : localStorage;
+    if (rememberMe !== undefined) {
+      other.removeItem(ACCESS_TOKEN_KEY);
+      other.removeItem(REFRESH_TOKEN_KEY);
+      other.removeItem(USER_KEY);
+    }
     if (authResponse.accessToken) {
-      localStorage.setItem(ACCESS_TOKEN_KEY, authResponse.accessToken);
+      store.setItem(ACCESS_TOKEN_KEY, authResponse.accessToken);
     }
     if (authResponse.refreshToken) {
-      localStorage.setItem(REFRESH_TOKEN_KEY, authResponse.refreshToken);
+      store.setItem(REFRESH_TOKEN_KEY, authResponse.refreshToken);
     }
     if (authResponse.user) {
-      localStorage.setItem(USER_KEY, JSON.stringify(authResponse.user));
+      store.setItem(USER_KEY, JSON.stringify(authResponse.user));
     }
   },
   setUser: (user) => {
     if (user) {
-      localStorage.setItem(USER_KEY, JSON.stringify(user));
+      const store = getStorageForWrite();
+      store.setItem(USER_KEY, JSON.stringify(user));
     }
   },
   clear: () => {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
     localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+    sessionStorage.removeItem(REFRESH_TOKEN_KEY);
+    sessionStorage.removeItem(USER_KEY);
   },
 };
 

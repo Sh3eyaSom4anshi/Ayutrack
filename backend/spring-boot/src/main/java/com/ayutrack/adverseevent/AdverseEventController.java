@@ -25,7 +25,7 @@ public class AdverseEventController {
     }
 
     @PostMapping("/adverse-events")
-    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'PHARMACOVIGILANCE')")
     public ResponseEntity<ApiResponse<AdverseEventDtos.AdverseEventResponse>> create(
             @Valid @RequestBody AdverseEventDtos.AdverseEventRequest req,
             HttpServletRequest request
@@ -35,6 +35,7 @@ public class AdverseEventController {
     }
 
     @GetMapping("/adverse-events")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'ETHICS_COMMITTEE', 'PHARMACOVIGILANCE', 'REGULATOR')")
     public ApiResponse<PageResponse<AdverseEventDtos.AdverseEventResponse>> list(
             @RequestParam(required = false) Long trialId,
             @RequestParam(required = false) Boolean serious,
@@ -50,12 +51,13 @@ public class AdverseEventController {
     }
 
     @GetMapping("/adverse-events/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'ETHICS_COMMITTEE', 'PHARMACOVIGILANCE', 'REGULATOR')")
     public ApiResponse<AdverseEventDtos.AdverseEventResponse> get(@PathVariable Long id, HttpServletRequest request) {
         return ApiResponse.ok(aeService.get(id), RequestIdFilter.currentRequestId(request));
     }
 
     @PutMapping("/adverse-events/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'PHARMACOVIGILANCE')")
     public ApiResponse<AdverseEventDtos.AdverseEventResponse> update(
             @PathVariable Long id,
             @Valid @RequestBody AdverseEventDtos.AdverseEventRequest req,
@@ -65,6 +67,7 @@ public class AdverseEventController {
     }
 
     @GetMapping("/participants/{id}/adverse-events")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'CLINICAL_MONITOR', 'ETHICS_COMMITTEE', 'PHARMACOVIGILANCE', 'REGULATOR')")
     public ApiResponse<List<AdverseEventDtos.AdverseEventResponse>> listForParticipant(
             @PathVariable Long id,
             HttpServletRequest request

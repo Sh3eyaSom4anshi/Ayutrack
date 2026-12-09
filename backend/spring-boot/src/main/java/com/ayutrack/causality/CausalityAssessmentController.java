@@ -25,7 +25,7 @@ public class CausalityAssessmentController {
     }
 
     @PostMapping("/causality-assessments")
-    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'PHARMACOVIGILANCE')")
     public ResponseEntity<ApiResponse<CausalityDtos.CausalityAssessmentResponse>> create(
             @Valid @RequestBody CausalityDtos.CausalityAssessmentRequest req,
             HttpServletRequest request
@@ -36,6 +36,7 @@ public class CausalityAssessmentController {
     }
 
     @GetMapping("/causality-assessments")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'ETHICS_COMMITTEE', 'PHARMACOVIGILANCE', 'REGULATOR')")
     public ApiResponse<PageResponse<CausalityDtos.CausalityAssessmentResponse>> list(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
@@ -46,6 +47,7 @@ public class CausalityAssessmentController {
     }
 
     @GetMapping("/adverse-events/{id}/causality-assessments")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'ETHICS_COMMITTEE', 'PHARMACOVIGILANCE', 'REGULATOR')")
     public ApiResponse<List<CausalityDtos.CausalityAssessmentResponse>> listForAdverseEvent(
             @PathVariable Long id,
             HttpServletRequest request

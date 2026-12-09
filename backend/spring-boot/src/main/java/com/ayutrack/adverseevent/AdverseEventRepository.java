@@ -18,12 +18,19 @@ public interface AdverseEventRepository extends JpaRepository<AdverseEvent, Long
               AND (:serious IS NULL OR ae.serious = :serious)
               AND (:severity IS NULL OR ae.severity = :severity)
               AND (:status IS NULL OR ae.eventStatus = :status)
+              AND (:trialScoped = false OR ae.trial.id IN :trialIds OR ae.trial.createdByUserId = :userId)
+              AND (:siteScoped = false OR ae.site.id IN :siteIds)
             """)
     Page<AdverseEvent> search(
             @Param("trialId") Long trialId,
             @Param("serious") Boolean serious,
             @Param("severity") EventSeverity severity,
             @Param("status") EventStatus status,
+            @Param("trialScoped") boolean trialScoped,
+            @Param("trialIds") List<Long> trialIds,
+            @Param("userId") Long userId,
+            @Param("siteScoped") boolean siteScoped,
+            @Param("siteIds") List<Long> siteIds,
             Pageable pageable
     );
 }

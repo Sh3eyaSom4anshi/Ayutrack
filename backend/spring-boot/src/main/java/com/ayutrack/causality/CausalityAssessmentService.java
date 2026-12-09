@@ -8,6 +8,7 @@ import com.ayutrack.exception.ConflictException;
 import com.ayutrack.exception.ResourceNotFoundException;
 import com.ayutrack.investigationalproduct.InvestigationalProduct;
 import com.ayutrack.investigationalproduct.InvestigationalProductService;
+import com.ayutrack.security.AccessScopeService;
 import com.ayutrack.security.SecurityUtils;
 import com.ayutrack.user.User;
 import com.ayutrack.user.UserRepository;
@@ -26,19 +27,22 @@ public class CausalityAssessmentService {
     private final InvestigationalProductService productService;
     private final UserRepository userRepository;
     private final AuditLogService auditLogService;
+    private final AccessScopeService accessScopeService;
 
     public CausalityAssessmentService(
             CausalityAssessmentRepository causalityRepository,
             AdverseEventService aeService,
             InvestigationalProductService productService,
             UserRepository userRepository,
-            AuditLogService auditLogService
+            AuditLogService auditLogService,
+            AccessScopeService accessScopeService
     ) {
         this.causalityRepository = causalityRepository;
         this.aeService = aeService;
         this.productService = productService;
         this.userRepository = userRepository;
         this.auditLogService = auditLogService;
+        this.accessScopeService = accessScopeService;
     }
 
     @Transactional
@@ -47,6 +51,9 @@ public class CausalityAssessmentService {
             throw new ConflictException("Assessment code already exists: " + req.assessmentCode());
         }
         AdverseEvent ae = aeService.findEntity(req.adverseEventId());
+        accessScopeService.assertCanAccessTrialAndSite(
+                ae.getTrial().getId(), ae.getTrial().getCreatedByUserId(), ae.getSite().getId()
+        );
         InvestigationalProduct product = req.suspectedProductId() != null
                 ? productService.findEntity(req.suspectedProductId()) : null;
         User investigator = resolveInvestigator(req.investigatorId());
@@ -75,12 +82,25 @@ public class CausalityAssessmentService {
 
     @Transactional(readOnly = true)
     public PageResponse<CausalityDtos.CausalityAssessmentResponse> list(Pageable pageable) {
-        return PageResponse.from(causalityRepository.findAll(pageable).map(CausalityDtos.CausalityAssessmentResponse::from));
+        AccessScopeService.EffectiveScope scope = accessScopeService.currentScope();
+        return PageResponse.from(
+                causalityRepository.searchScoped(
+                        scope.isTrialScoped(),
+                        scope.safeTrialIds(),
+                        scope.userId(),
+                        scope.isSiteScoped(),
+                        scope.safeSiteIds(),
+                        pageable
+                ).map(CausalityDtos.CausalityAssessmentResponse::from)
+        );
     }
 
     @Transactional(readOnly = true)
     public List<CausalityDtos.CausalityAssessmentResponse> listForAdverseEvent(Long adverseEventId) {
-        aeService.findEntity(adverseEventId);
+        AdverseEvent ae = aeService.findEntity(adverseEventId);
+        accessScopeService.assertCanAccessTrialAndSite(
+                ae.getTrial().getId(), ae.getTrial().getCreatedByUserId(), ae.getSite().getId()
+        );
         return causalityRepository.findByAdverseEventIdOrderByAssessmentDateDescCreatedAtDesc(adverseEventId).stream()
                 .map(CausalityDtos.CausalityAssessmentResponse::from)
                 .toList();

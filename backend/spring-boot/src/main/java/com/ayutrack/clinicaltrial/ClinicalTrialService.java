@@ -5,6 +5,7 @@ import com.ayutrack.common.PageResponse;
 import com.ayutrack.exception.BadRequestException;
 import com.ayutrack.exception.ConflictException;
 import com.ayutrack.exception.ResourceNotFoundException;
+import com.ayutrack.security.AccessScopeService;
 import com.ayutrack.security.SecurityUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,10 +21,16 @@ public class ClinicalTrialService {
 
     private final ClinicalTrialRepository trialRepository;
     private final AuditLogService auditLogService;
+    private final AccessScopeService accessScopeService;
 
-    public ClinicalTrialService(ClinicalTrialRepository trialRepository, AuditLogService auditLogService) {
+    public ClinicalTrialService(
+            ClinicalTrialRepository trialRepository,
+            AuditLogService auditLogService,
+            AccessScopeService accessScopeService
+    ) {
         this.trialRepository = trialRepository;
         this.auditLogService = auditLogService;
+        this.accessScopeService = accessScopeService;
     }
 
     @Transactional
@@ -57,18 +64,30 @@ public class ClinicalTrialService {
     public PageResponse<ClinicalTrialDtos.TrialResponse> list(String search, TrialStatus status, String phase, Pageable pageable) {
         String normalizedSearch = (search != null && !search.isBlank()) ? search.trim() : null;
         String normalizedPhase = (phase != null && !phase.isBlank()) ? phase.trim() : null;
-        Page<ClinicalTrial> page = trialRepository.searchTrials(normalizedSearch, status, normalizedPhase, pageable);
+        AccessScopeService.EffectiveScope scope = accessScopeService.currentScope();
+        Page<ClinicalTrial> page = trialRepository.searchTrials(
+                normalizedSearch,
+                status,
+                normalizedPhase,
+                scope.isTrialScoped(),
+                scope.safeTrialIds(),
+                scope.userId(),
+                pageable
+        );
         return PageResponse.from(page.map(ClinicalTrialDtos.TrialResponse::from));
     }
 
     @Transactional(readOnly = true)
     public ClinicalTrialDtos.TrialResponse get(Long id) {
-        return ClinicalTrialDtos.TrialResponse.from(findActiveEntity(id));
+        ClinicalTrial trial = findActiveEntity(id);
+        accessScopeService.assertCanAccessTrial(trial.getId(), trial.getCreatedByUserId());
+        return ClinicalTrialDtos.TrialResponse.from(trial);
     }
 
     @Transactional
     public ClinicalTrialDtos.TrialResponse update(Long id, ClinicalTrialDtos.TrialRequest req) {
         ClinicalTrial trial = findActiveEntity(id);
+        accessScopeService.assertCanAccessTrial(trial.getId(), trial.getCreatedByUserId());
         validateDates(req);
 
         if (!trial.getTrialCode().equals(req.trialCode().trim()) && trialRepository.existsByTrialCode(req.trialCode().trim())) {
@@ -96,6 +115,7 @@ public class ClinicalTrialService {
     @Transactional
     public ClinicalTrialDtos.TrialResponse updateStatus(Long id, ClinicalTrialDtos.TrialStatusRequest req) {
         ClinicalTrial trial = findActiveEntity(id);
+        accessScopeService.assertCanAccessTrial(trial.getId(), trial.getCreatedByUserId());
         TrialStatus oldStatus = trial.getStatus();
         trial.setStatus(req.status());
         ClinicalTrial saved = trialRepository.save(trial);

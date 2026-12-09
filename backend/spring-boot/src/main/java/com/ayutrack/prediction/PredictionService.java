@@ -12,6 +12,7 @@ import com.ayutrack.exception.AiServiceException;
 import com.ayutrack.exception.ResourceNotFoundException;
 import com.ayutrack.participant.Participant;
 import com.ayutrack.participant.ParticipantService;
+import com.ayutrack.security.AccessScopeService;
 import com.ayutrack.security.SecurityUtils;
 import com.ayutrack.treatmentexposure.ConcomitantMedication;
 import com.ayutrack.treatmentexposure.ConcomitantMedicationRepository;
@@ -50,6 +51,7 @@ public class PredictionService {
     private final ConcomitantMedicationRepository conMedRepository;
     private final AuditLogService auditLogService;
     private final ObjectMapper objectMapper;
+    private final AccessScopeService accessScopeService;
 
     public PredictionService(
             AiPredictionRepository predictionRepository,
@@ -62,7 +64,8 @@ public class PredictionService {
             TreatmentExposureRepository exposureRepository,
             ConcomitantMedicationRepository conMedRepository,
             AuditLogService auditLogService,
-            ObjectMapper objectMapper
+            ObjectMapper objectMapper,
+            AccessScopeService accessScopeService
     ) {
         this.predictionRepository = predictionRepository;
         this.persistenceHelper = persistenceHelper;
@@ -75,6 +78,7 @@ public class PredictionService {
         this.conMedRepository = conMedRepository;
         this.auditLogService = auditLogService;
         this.objectMapper = objectMapper;
+        this.accessScopeService = accessScopeService;
     }
 
     @Transactional
@@ -87,6 +91,9 @@ public class PredictionService {
 
         Participant participant = participantService.findEntity(req.participantId());
         ClinicalTrial trial = participant.getTrial();
+        accessScopeService.assertCanAccessTrialAndSite(
+                trial.getId(), trial.getCreatedByUserId(), participant.getSite().getId()
+        );
         LocalDate predDate = req.predictionDate() != null ? req.predictionDate() : LocalDate.now();
         int horizon = req.predictionHorizonDays() != null ? req.predictionHorizonDays() : 30;
         boolean includeExp = req.includeExplanation() == null || req.includeExplanation();
@@ -115,6 +122,9 @@ public class PredictionService {
 
         Participant participant = participantService.findEntity(req.participantId());
         ClinicalTrial trial = participant.getTrial();
+        accessScopeService.assertCanAccessTrialAndSite(
+                trial.getId(), trial.getCreatedByUserId(), participant.getSite().getId()
+        );
         LocalDate predDate = req.predictionDate() != null ? req.predictionDate() : LocalDate.now();
         boolean includeExp = req.includeExplanation() == null || req.includeExplanation();
         int topN = req.topNExplanations() != null ? req.topNExplanations() : 3;
@@ -154,6 +164,7 @@ public class PredictionService {
         }
 
         ClinicalTrial trial = trialService.findActiveEntity(req.trialId());
+        accessScopeService.assertCanAccessTrial(trial.getId(), trial.getCreatedByUserId());
         boolean includeExp = req.includeExplanation() == null || req.includeExplanation();
         int topN = req.topNExplanations() != null ? req.topNExplanations() : 3;
 
@@ -190,6 +201,7 @@ public class PredictionService {
         }
 
         ClinicalTrial trial = trialService.findActiveEntity(req.trialId());
+        accessScopeService.assertCanAccessTrial(trial.getId(), trial.getCreatedByUserId());
         boolean includeExp = req.includeExplanation() == null || req.includeExplanation();
         int topN = req.topNExplanations() != null ? req.topNExplanations() : 3;
 
@@ -225,7 +237,10 @@ public class PredictionService {
 
     public Map<String, Object> computeLiveDigitalTwin(Long trialId) {
         ClinicalTrial trial = trialService.findActiveEntity(trialId);
-        List<AdverseEvent> events = aeRepository.search(trial.getId(), null, null, null, Pageable.unpaged()).getContent();
+        accessScopeService.assertCanAccessTrial(trial.getId(), trial.getCreatedByUserId());
+        List<AdverseEvent> events = aeRepository.search(
+                trial.getId(), null, null, null, false, List.of(-1L), null, false, List.of(-1L), Pageable.unpaged()
+        ).getContent();
         int seriousCount = (int) events.stream().filter(AdverseEvent::isSerious).count();
 
         AiClientDtos.LiveDigitalTwinComputeRequest payload = new AiClientDtos.LiveDigitalTwinComputeRequest(
@@ -286,7 +301,19 @@ public class PredictionService {
     public PageResponse<PredictionDtos.PredictionResponse> listHistory(
             Long participantId, Long trialId, PredictionType type, PredictionStatus status, Pageable pageable
     ) {
-        Page<AiPrediction> page = predictionRepository.search(participantId, trialId, type, status, pageable);
+        AccessScopeService.EffectiveScope scope = accessScopeService.currentScope();
+        Page<AiPrediction> page = predictionRepository.search(
+                participantId,
+                trialId,
+                type,
+                status,
+                scope.isTrialScoped(),
+                scope.safeTrialIds(),
+                scope.userId(),
+                scope.isSiteScoped(),
+                scope.safeSiteIds(),
+                pageable
+        );
         return PageResponse.from(page.map(this::toResponse));
     }
 
@@ -294,18 +321,31 @@ public class PredictionService {
     public PredictionDtos.PredictionResponse getById(Long id) {
         AiPrediction entity = predictionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("AI prediction record not found with id: " + id));
+        if (entity.getParticipant() != null) {
+            accessScopeService.assertCanAccessTrialAndSite(
+                    entity.getParticipant().getTrial().getId(),
+                    entity.getParticipant().getTrial().getCreatedByUserId(),
+                    entity.getParticipant().getSite().getId()
+            );
+        } else if (entity.getTrial() != null) {
+            accessScopeService.assertCanAccessTrial(entity.getTrial().getId(), entity.getTrial().getCreatedByUserId());
+        }
         return toResponse(entity);
     }
 
     @Transactional(readOnly = true)
     public PageResponse<PredictionDtos.PredictionResponse> listForParticipant(Long participantId, Pageable pageable) {
-        participantService.findEntity(participantId);
+        Participant p = participantService.findEntity(participantId);
+        accessScopeService.assertCanAccessTrialAndSite(
+                p.getTrial().getId(), p.getTrial().getCreatedByUserId(), p.getSite().getId()
+        );
         return PageResponse.from(predictionRepository.findByParticipantId(participantId, pageable).map(this::toResponse));
     }
 
     @Transactional(readOnly = true)
     public PageResponse<PredictionDtos.PredictionResponse> listForTrial(Long trialId, Pageable pageable) {
-        trialService.findActiveEntity(trialId);
+        ClinicalTrial trial = trialService.findActiveEntity(trialId);
+        accessScopeService.assertCanAccessTrial(trial.getId(), trial.getCreatedByUserId());
         return PageResponse.from(predictionRepository.findByTrialId(trialId, pageable).map(this::toResponse));
     }
 

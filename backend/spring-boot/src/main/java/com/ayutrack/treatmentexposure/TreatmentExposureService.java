@@ -11,6 +11,7 @@ import com.ayutrack.investigationalproduct.TreatmentArm;
 import com.ayutrack.investigationalproduct.TreatmentArmRepository;
 import com.ayutrack.participant.Participant;
 import com.ayutrack.participant.ParticipantService;
+import com.ayutrack.security.AccessScopeService;
 import com.ayutrack.security.SecurityUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -30,6 +31,7 @@ public class TreatmentExposureService {
     private final InvestigationalProductService productService;
     private final TreatmentArmRepository treatmentArmRepository;
     private final AuditLogService auditLogService;
+    private final AccessScopeService accessScopeService;
 
     public TreatmentExposureService(
             TreatmentExposureRepository exposureRepository,
@@ -37,7 +39,8 @@ public class TreatmentExposureService {
             ParticipantService participantService,
             InvestigationalProductService productService,
             TreatmentArmRepository treatmentArmRepository,
-            AuditLogService auditLogService
+            AuditLogService auditLogService,
+            AccessScopeService accessScopeService
     ) {
         this.exposureRepository = exposureRepository;
         this.conMedRepository = conMedRepository;
@@ -45,6 +48,7 @@ public class TreatmentExposureService {
         this.productService = productService;
         this.treatmentArmRepository = treatmentArmRepository;
         this.auditLogService = auditLogService;
+        this.accessScopeService = accessScopeService;
     }
 
     @Transactional
@@ -54,6 +58,9 @@ public class TreatmentExposureService {
         }
         validateDates(req);
         Participant participant = participantService.findEntity(req.participantId());
+        accessScopeService.assertCanAccessTrialAndSite(
+                participant.getTrial().getId(), participant.getTrial().getCreatedByUserId(), participant.getSite().getId()
+        );
         InvestigationalProduct product = productService.findEntity(req.productId());
         TreatmentArm arm = resolveArm(req.treatmentArmId(), participant.getTrial().getId());
 
@@ -68,30 +75,43 @@ public class TreatmentExposureService {
 
     @Transactional(readOnly = true)
     public PageResponse<TreatmentExposureDtos.ExposureResponse> list(Long trialId, Long participantId, Pageable pageable) {
-        Page<TreatmentExposure> page;
-        if (participantId != null) {
-            page = exposureRepository.findByParticipantId(participantId, pageable);
-        } else if (trialId != null) {
-            page = exposureRepository.findByTrialId(trialId, pageable);
-        } else {
-            page = exposureRepository.findAll(pageable);
-        }
+        AccessScopeService.EffectiveScope scope = accessScopeService.currentScope();
+        Page<TreatmentExposure> page = exposureRepository.searchExposures(
+                trialId,
+                participantId,
+                scope.isTrialScoped(),
+                scope.safeTrialIds(),
+                scope.userId(),
+                scope.isSiteScoped(),
+                scope.safeSiteIds(),
+                pageable
+        );
         return PageResponse.from(page.map(TreatmentExposureDtos.ExposureResponse::from));
     }
 
     @Transactional(readOnly = true)
     public TreatmentExposureDtos.ExposureResponse get(Long id) {
-        return TreatmentExposureDtos.ExposureResponse.from(findEntity(id));
+        TreatmentExposure e = findEntity(id);
+        accessScopeService.assertCanAccessTrialAndSite(
+                e.getTrial().getId(), e.getTrial().getCreatedByUserId(), e.getParticipant().getSite().getId()
+        );
+        return TreatmentExposureDtos.ExposureResponse.from(e);
     }
 
     @Transactional
     public TreatmentExposureDtos.ExposureResponse update(Long id, TreatmentExposureDtos.ExposureRequest req) {
         TreatmentExposure e = findEntity(id);
+        accessScopeService.assertCanAccessTrialAndSite(
+                e.getTrial().getId(), e.getTrial().getCreatedByUserId(), e.getParticipant().getSite().getId()
+        );
         validateDates(req);
         if (!e.getExposureCode().equals(req.exposureCode().trim()) && exposureRepository.existsByExposureCode(req.exposureCode().trim())) {
             throw new ConflictException("Exposure code already exists: " + req.exposureCode());
         }
         Participant participant = participantService.findEntity(req.participantId());
+        accessScopeService.assertCanAccessTrialAndSite(
+                participant.getTrial().getId(), participant.getTrial().getCreatedByUserId(), participant.getSite().getId()
+        );
         InvestigationalProduct product = productService.findEntity(req.productId());
         TreatmentArm arm = resolveArm(req.treatmentArmId(), participant.getTrial().getId());
 
@@ -105,7 +125,10 @@ public class TreatmentExposureService {
 
     @Transactional(readOnly = true)
     public List<TreatmentExposureDtos.ExposureResponse> listForParticipant(Long participantId) {
-        participantService.findEntity(participantId);
+        Participant participant = participantService.findEntity(participantId);
+        accessScopeService.assertCanAccessTrialAndSite(
+                participant.getTrial().getId(), participant.getTrial().getCreatedByUserId(), participant.getSite().getId()
+        );
         return exposureRepository.findByParticipantIdOrderByStartDateDesc(participantId).stream()
                 .map(TreatmentExposureDtos.ExposureResponse::from)
                 .toList();
@@ -122,6 +145,9 @@ public class TreatmentExposureService {
             throw new BadRequestException("Concomitant medication endDate cannot be before startDate");
         }
         Participant participant = participantService.findEntity(req.participantId());
+        accessScopeService.assertCanAccessTrialAndSite(
+                participant.getTrial().getId(), participant.getTrial().getCreatedByUserId(), participant.getSite().getId()
+        );
         ConcomitantMedication med = new ConcomitantMedication();
         med.setMedicationCode(req.medicationCode().trim());
         med.setParticipant(participant);
@@ -139,7 +165,10 @@ public class TreatmentExposureService {
 
     @Transactional(readOnly = true)
     public List<TreatmentExposureDtos.ConcomitantMedicationResponse> listConcomitantMedications(Long participantId) {
-        participantService.findEntity(participantId);
+        Participant participant = participantService.findEntity(participantId);
+        accessScopeService.assertCanAccessTrialAndSite(
+                participant.getTrial().getId(), participant.getTrial().getCreatedByUserId(), participant.getSite().getId()
+        );
         return conMedRepository.findByParticipantId(participantId).stream()
                 .map(TreatmentExposureDtos.ConcomitantMedicationResponse::from)
                 .toList();

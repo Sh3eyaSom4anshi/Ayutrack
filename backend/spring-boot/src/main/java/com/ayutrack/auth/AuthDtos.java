@@ -11,10 +11,24 @@ import java.util.Set;
 public class AuthDtos {
 
     public record RegisterRequest(
-            @NotBlank @Size(min = 3, max = 100) String username,
-            @NotBlank @Email @Size(max = 150) String email,
-            @NotBlank @Size(min = 8, max = 100) String password,
-            @NotBlank @Size(max = 150) String fullName
+            @NotBlank
+            @Size(min = 3, max = 100)
+            String username,
+
+            @NotBlank
+            @Email
+            @Size(max = 150)
+            String email,
+
+            @NotBlank
+            @Size(min = 8, max = 100)
+            String password,
+
+            @NotBlank
+            @Size(max = 150)
+            String fullName,
+
+            RoleName requestedRole
     ) {}
 
     public record LoginRequest(
@@ -44,6 +58,7 @@ public class AuthDtos {
             String email,
             String fullName,
             Set<RoleName> roles,
-            Instant lastLoginAt
+            Instant lastLoginAt,
+            RoleName pendingRequestedRole
     ) {}
 }
