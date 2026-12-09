@@ -1,142 +1,280 @@
+/* ==========================================
+   AYUTRACK CTMS - AUTHENTICATION LAYOUT
+========================================== */
+
 .auth-shell {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 50% 50%;
   min-height: 100vh;
+  width: 100%;
+  background: #f6f9fc;
 }
+
+/* ==========================================
+   LEFT BRAND PANEL
+========================================== */
 
 .auth-brand-panel {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(155deg, #06182c 0%, #092c3e 52%, #0c4454 100%);
-  color: #ffffff;
-  padding: 36px 48px;
+  min-height: 100vh;
+
   display: flex;
+  padding: 36px;
+
+  color: #ffffff;
+  background: linear-gradient(135deg, #04273d 0%, #064058 55%, #075468 100%);
 }
 
+/* Beveled checker-tile pattern (matches reference) */
 .auth-brand-grid {
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 56px 56px;
   pointer-events: none;
+
+  background-image:
+    /* tile bevel: light top-left, dark bottom-right */
+    linear-gradient(
+      135deg,
+      rgba(110, 215, 225, 0.12) 0%,
+      rgba(110, 215, 225, 0) 55%,
+      rgba(0, 18, 36, 0.28) 100%
+    ),
+    /* hairline joints */
+    linear-gradient(to right, rgba(0, 18, 36, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 18, 36, 0.28) 1px, transparent 1px),
+    /* checkerboard alternation */
+    repeating-conic-gradient(rgba(0, 20, 40, 0.2) 0% 25%, transparent 0% 50%);
+
+  background-size:
+    32px 32px,
+    32px 32px,
+    32px 32px,
+    64px 64px;
+}
+
+/* Soft ambient light */
+.auth-brand-aurora {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      circle at 20% 40%,
+      rgba(6, 182, 212, 0.14),
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 85% 85%,
+      rgba(20, 184, 166, 0.14),
+      transparent 50%
+    );
 }
 
 .auth-brand-inner {
   position: relative;
   z-index: 1;
+
+  width: 100%;
+  max-width: 560px;
+
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  width: 100%;
-  max-width: 560px;
+  gap: 30px;
 }
+
+/* ==========================================
+   BRAND HEADER
+========================================== */
 
 .auth-brand-logo {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
 }
 
 .auth-logo-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: rgba(20, 184, 166, 0.2);
-  border: 1px solid rgba(94, 234, 212, 0.35);
-  color: #5eead4;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
+  color: #5eead4;
+  border-radius: 9px;
+
+  background: rgba(20, 184, 166, 0.14);
+  border: 1px solid rgba(94, 234, 212, 0.2);
 }
 
 .auth-logo-title {
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.2px;
+  color: #ffffff;
 }
 
 .auth-logo-sub {
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  color: #94b8c8;
-  margin-top: 1px;
+  margin-top: 3px;
+
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #8eb8ca;
 }
+
+/* ==========================================
+   HERO
+========================================== */
 
 .auth-hero {
   margin: auto 0;
-  padding: 28px 0;
+  padding: 25px 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
 .auth-hero-title {
-  font-size: 36px;
+  max-width: 17em;
+
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.2vw, 36px);
   font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  margin-bottom: 18px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+
+  color: #ffffff;
 }
 
 .auth-hero-subtitle {
-  font-size: 14.5px;
-  line-height: 1.65;
-  color: #b7cedc;
-  margin-bottom: 30px;
+  max-width: 31em;
+
+  font-size: 13px;
+  line-height: 1.7;
+  color: #c3d8e5;
 }
+
+/* ==========================================
+   FEATURE HIGHLIGHTS
+========================================== */
 
 .auth-highlights {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 20px;
+  gap: 14px 24px;
+  margin-top: 6px;
 }
 
 .auth-highlight-item {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  font-size: 13px;
-  color: #d6e6f0;
-  line-height: 1.4;
+  gap: 9px;
+
+  font-size: 12px;
+  line-height: 1.5;
+  color: #dbeaf3;
 }
 
 .auth-highlight-icon {
-  color: #2dd4bf;
   flex-shrink: 0;
   margin-top: 2px;
+  color: #2dd4bf;
+  opacity: 0.85;
 }
+
+/* ==========================================
+   BRAND FOOTER
+========================================== */
 
 .auth-brand-footer {
-  font-size: 12px;
-  color: #84a5b8;
+  font-size: 10px;
+  color: #85a9bc;
 }
 
+/* ==========================================
+   RIGHT PANEL
+========================================== */
+
 .auth-form-panel {
-  background: var(--bg-subtle);
+  min-height: 100vh;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 36px 24px;
+
+  padding: 38px 30px;
+  background: #f6f9fc;
+  overflow-y: auto;
 }
 
 .auth-form-container {
   width: 100%;
-  max-width: 440px;
+  max-width: 400px;
 }
 
-@media (max-width: 960px) {
+.auth-reveal {
+  animation: authFadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes authFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(13px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1050px) {
+  .auth-brand-panel {
+    padding: 28px;
+  }
+}
+
+@media (max-width: 760px) {
   .auth-shell {
     grid-template-columns: 1fr;
   }
 
   .auth-brand-panel {
-    padding: 28px 24px;
+    min-height: auto;
+    padding: 25px 24px;
   }
 
-  .auth-hero-title {
-    font-size: 28px;
+  .auth-hero {
+    margin: 20px 0;
   }
 
+  .auth-form-panel {
+    min-height: auto;
+    padding: 35px 20px 45px;
+  }
+}
+
+@media (max-width: 480px) {
   .auth-highlights {
     grid-template-columns: 1fr;
+  }
+
+  .auth-brand-panel {
+    padding: 22px 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-reveal {
+    animation: none;
   }
 }

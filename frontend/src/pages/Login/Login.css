@@ -1,67 +1,108 @@
+/* ==========================================
+   AYUTRACK LOGIN PAGE
+========================================== */
+
 .login-header {
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .login-title {
-  font-size: 24px;
+  font-family: var(--font-display);
+  font-size: 21px;
   font-weight: 700;
-  color: var(--text-primary);
-  letter-spacing: -0.02em;
+  color: #10243d;
+  letter-spacing: -0.4px;
+  line-height: 1.25;
 }
 
 .login-subtitle {
-  margin-top: 4px;
-  font-size: 13px;
-  color: var(--text-muted);
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: #64748b;
   line-height: 1.5;
 }
 
+/* ==========================================
+   LOGIN CARD
+========================================== */
+
 .login-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-xl);
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
+  background: #ffffff;
+  border: 1px solid #e1e9f1;
+  border-radius: 14px;
+  padding: 18px;
+
+  box-shadow:
+    0 6px 16px rgba(15, 23, 42, 0.05),
+    0 1px 3px rgba(15, 23, 42, 0.04);
 }
+
+/* ==========================================
+   LOGIN / REGISTER TABS
+========================================== */
 
 .login-mode-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
   padding: 4px;
-  background: var(--bg-muted);
-  border-radius: var(--radius-md);
   margin-bottom: 16px;
+
+  background: #edf2f7;
+  border-radius: 10px;
 }
 
 .login-mode-tab {
-  padding: 7px 10px;
+  padding: 8px 12px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 7px;
   background: transparent;
+
   font-size: 13px;
-  font-weight: 500;
-  color: var(--text-secondary);
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.login-mode-tab:hover {
+  color: #0f172a;
 }
 
 .login-mode-tab.active {
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-xs);
+  background: #ffffff;
+  color: #104d86;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.09);
 }
+
+/* ==========================================
+   ERROR
+========================================== */
 
 .login-error {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  margin-bottom: 14px;
-  border-radius: var(--radius-md);
-  background: var(--color-danger-bg);
-  border: 1px solid var(--color-danger-border);
-  color: var(--color-danger);
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 13px;
+  margin-bottom: 15px;
+
+  border-radius: 9px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+
+  color: #b91c1c;
   font-size: 12.5px;
+  line-height: 1.5;
 }
+
+.login-error svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ==========================================
+   FORM
+========================================== */
 
 .login-form {
   display: flex;
@@ -69,81 +110,372 @@
   gap: 14px;
 }
 
+.login-form .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login-form .form-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.login-form .form-input {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+
+  border: 1px solid #dbe4ee;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #10243d;
+
+  font-size: 13px;
+  outline: none;
+
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.login-form .form-input:hover {
+  border-color: #b9cbdc;
+}
+
+.login-form .form-input:focus {
+  border-color: #2671ad;
+  box-shadow: 0 0 0 3px rgba(14, 77, 140, 0.11);
+}
+
+.role-request-note {
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.5;
+  margin-top: 3px;
+}
+
+/* ==========================================
+   SUBMIT BUTTON
+========================================== */
+
 .login-submit-btn {
   width: 100%;
-  height: 40px;
-  margin-top: 4px;
-  font-size: 14px;
+  min-height: 40px;
+  margin-top: 2px;
+
+  border: 1px solid #104d86 !important;
+  border-radius: 9px;
+  background: #104d86 !important;
+  color: #ffffff !important;
+
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  box-shadow: 0 2px 5px rgba(14, 77, 140, 0.18);
+  transition: all 0.2s ease;
 }
+
+.login-submit-btn:hover:not(:disabled) {
+  background: #0b4178 !important;
+  box-shadow: 0 5px 11px rgba(14, 77, 140, 0.25);
+}
+
+.login-submit-btn:active:not(:disabled) {
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.14);
+}
+
+.login-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   ROLE LIST - ONE CARD, DIVIDED ROWS
+========================================== */
 
 .login-roles-card {
   margin-top: 16px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-xl);
-  padding: 14px 16px;
+  padding: 6px 12px;
+
+  background: #ffffff;
+  border: 1px solid #e1e9f1;
+  border-radius: 14px;
+
+  box-shadow:
+    0 6px 16px rgba(15, 23, 42, 0.05),
+    0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
+/* Hide the uppercase heading to match the reference (remove to show it) */
 .login-roles-heading {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-  margin-bottom: 10px;
+  display: none;
 }
 
 .login-roles-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
 .login-role-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
+  padding: 9px 4px;
+
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #edf1f5;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+
+  transition: background 0.15s ease;
+}
+
+.login-role-row:last-child {
+  border-bottom: none;
+}
+
+.login-role-row:hover {
+  background: #f5f8fb;
 }
 
 .login-role-avatar {
   width: 28px;
   height: 28px;
   flex-shrink: 0;
-  border-radius: var(--radius-full);
-  background: var(--color-primary);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 600;
+  border-radius: 50%;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
+  background: #104d86;
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 700;
 }
 
 .login-role-copy {
   min-width: 0;
+  flex: 1;
 }
 
 .login-role-name {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: #10243d;
 }
 
 .login-role-desc {
-  font-size: 11.5px;
-  color: var(--text-muted);
+  margin-top: 1px;
+  font-size: 10.5px;
+  color: #718096;
+  line-height: 1.4;
+
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+/* ==========================================
+   DISCLAIMER
+========================================== */
+
 .login-disclaimer {
-  margin-top: 14px;
-  padding: 11px 14px;
-  border-radius: var(--radius-md);
-  background: #edf3f8;
-  border: 1px solid #d7e3ee;
-  font-size: 11.5px;
-  color: var(--text-secondary);
-  line-height: 1.5;
+  margin-top: 16px;
+  padding: 11px 13px;
+
+  border-radius: 10px;
+  background: #eaf2f8;
+  border: 1px solid #d2e2ef;
+
+  font-size: 11px;
+  color: #52677c;
+  line-height: 1.55;
+}
+
+/* ==========================================
+   POLISH - matches reference look (look only)
+========================================== */
+
+/* Header: shield badge + eyebrow on one row */
+.login-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 9px;
+  margin-bottom: 16px;
+}
+
+.login-header > svg {
+  box-sizing: content-box;
+  width: 14px;
+  height: 14px;
+  padding: 6px;
+  border-radius: 9px;
+  color: #104d86;
+  background: #e5eff8;
+  border: 1px solid #d3e3f1;
+}
+
+.login-header > :not(.login-title):not(.login-subtitle):not(svg) {
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #1b6a8f;
+}
+
+.login-title,
+.login-subtitle {
+  flex-basis: 100%;
+}
+
+.login-title {
+  margin-top: 10px;
+}
+
+/* Card wrapper: any block that directly holds the tabs */
+.auth-form-container :has(> .login-mode-tabs):not(.auth-form-container) {
+  background: #ffffff;
+  border: 1px solid #e1e9f1;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow:
+    0 6px 16px rgba(15, 23, 42, 0.05),
+    0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+/* Tabs: slimmer, quieter */
+.login-mode-tabs {
+  background: #eef3f8;
+  border: 1px solid #e3eaf1;
+}
+
+.login-mode-tab.active {
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+/* Inputs: white, remove browser autofill tint */
+.login-form .form-input {
+  background: #ffffff;
+}
+
+.login-form .form-input:-webkit-autofill,
+.login-form .form-input:-webkit-autofill:hover,
+.login-form .form-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #10243d;
+  caret-color: #10243d;
+  -webkit-box-shadow:
+    0 0 0 1000px #ffffff inset,
+    0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: background-color 9999s ease-out 0s;
+}
+
+/* Show / hide password button sits inside the input */
+.login-form .form-field {
+  position: relative;
+}
+
+.login-form .form-field > button[type="button"] {
+  position: absolute;
+  right: 7px;
+  bottom: 6px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.login-form .form-field > button[type="button"]:hover {
+  background: #eef3f8;
+  color: #104d86;
+}
+
+.login-form .form-field > button[type="button"] svg {
+  width: 15px;
+  height: 15px;
+}
+
+.login-form .form-field:has(> button[type="button"]) .form-input {
+  padding-right: 40px;
+}
+
+/* Remember me */
+.login-form label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #475569;
+  cursor: pointer;
+  user-select: none;
+}
+
+.login-form input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #104d86;
+  cursor: pointer;
+}
+
+/* Submit button: icon and label on one line */
+.login-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.login-submit-btn svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+/* Disclaimer */
+.login-disclaimer {
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 540px) {
+  .login-card {
+    padding: 16px;
+  }
+
+  .login-title {
+    font-size: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-submit-btn,
+  .login-role-row,
+  .login-form .form-input {
+    transition: none;
+  }
 }
