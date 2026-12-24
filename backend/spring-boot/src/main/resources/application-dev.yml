@@ -10,3 +10,8 @@ logging:
   level:
     com.ayutrack: INFO
     org.flywaydb: INFO
+
+app:
+  security:
+    demo-login:
+      enabled: ${AYUTRACK_DEMO_LOGIN_ENABLED:true}

@@ -24,7 +24,7 @@ public class PredictionController {
     }
 
     @PostMapping("/predictions/sae-risk")
-    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'PHARMACOVIGILANCE')")
     public ApiResponse<PredictionDtos.PredictionResponse> predictSaeRiskV3(
             @Valid @RequestBody PredictionDtos.SaeRiskPredictionRequest req,
             HttpServletRequest request
@@ -34,7 +34,7 @@ public class PredictionController {
     }
 
     @PostMapping("/predictions/sae-risk/v1")
-    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'PHARMACOVIGILANCE')")
     public ApiResponse<PredictionDtos.PredictionResponse> predictSaeRiskV1(
             @Valid @RequestBody PredictionDtos.SaeRiskPredictionRequest req,
             HttpServletRequest request
@@ -64,7 +64,7 @@ public class PredictionController {
     }
 
     @PostMapping("/predictions/shap/explain")
-    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'PHARMACOVIGILANCE')")
     public ApiResponse<AiClientDtos.ShapExplainClientResponse> explainWithShap(
             @Valid @RequestBody PredictionDtos.ShapExplainRequest req,
             HttpServletRequest request

@@ -1,19 +1,14 @@
 import React, { createContext, useCallback, useEffect, useState } from "react";
 import { authService } from "@/services/authService";
 import { tokenStorage } from "@/services/apiClient";
-import type { AuthResponse, UserProfile } from "@/types/ctms";
+import type { AuthResponse, RoleName, UserProfile } from "@/types/ctms";
 
 interface AuthContextValue {
   user: UserProfile | null;
   isAuthenticated: boolean;
   loading: boolean;
   login: (username: string, password: string, remember?: boolean) => Promise<AuthResponse>;
-  register: (payload: {
-    username: string;
-    email: string;
-    fullName: string;
-    password: string;
-  }) => Promise<AuthResponse>;
+  demoLogin: (role: RoleName) => Promise<AuthResponse>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<UserProfile | null>;
 }
@@ -63,14 +58,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return res;
   }, []);
 
-  const register = useCallback(
-    async (payload: { username: string; email: string; fullName: string; password: string }) => {
-      const res = await authService.register(payload);
-      setUser(res.user);
-      return res;
-    },
-    [],
-  );
+  const demoLogin = useCallback(async (role: RoleName) => {
+    const res = await authService.demoLogin(role);
+    setUser(res.user);
+    return res;
+  }, []);
 
   const logout = useCallback(async () => {
     await authService.logout();
@@ -84,7 +76,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: Boolean(user && tokenStorage.getAccessToken()),
         loading,
         login,
-        register,
+        demoLogin,
         logout,
         refreshProfile,
       }}

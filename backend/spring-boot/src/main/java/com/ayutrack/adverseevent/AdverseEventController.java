@@ -25,7 +25,7 @@ public class AdverseEventController {
     }
 
     @PostMapping("/adverse-events")
-    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'PHARMACOVIGILANCE')")
     public ResponseEntity<ApiResponse<AdverseEventDtos.AdverseEventResponse>> create(
             @Valid @RequestBody AdverseEventDtos.AdverseEventRequest req,
             HttpServletRequest request
@@ -55,7 +55,7 @@ public class AdverseEventController {
     }
 
     @PutMapping("/adverse-events/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR', 'PHARMACOVIGILANCE')")
     public ApiResponse<AdverseEventDtos.AdverseEventResponse> update(
             @PathVariable Long id,
             @Valid @RequestBody AdverseEventDtos.AdverseEventRequest req,

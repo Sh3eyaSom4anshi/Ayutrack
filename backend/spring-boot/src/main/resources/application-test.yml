@@ -22,6 +22,8 @@ app:
       refresh-expiration-ms: 86400000
     bootstrap-admin:
       enabled: ${AYUTRACK_BOOTSTRAP_ADMIN_ENABLED:false}
+    demo-login:
+      enabled: ${AYUTRACK_DEMO_LOGIN_ENABLED:true}
   ai:
     base-url: ${AI_SERVICE_BASE_URL:http://localhost:18000}
     internal-token: ${AI_INTERNAL_SERVICE_TOKEN:test-internal-service-token}

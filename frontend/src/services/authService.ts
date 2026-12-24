@@ -1,5 +1,5 @@
 import { apiClient, tokenStorage } from "./apiClient";
-import type { AuthResponse, UserProfile } from "@/types/ctms";
+import type { AuthResponse, DemoConfigResponse, RoleName, UserProfile } from "@/types/ctms";
 
 export const authService = {
   async login(
@@ -14,15 +14,19 @@ export const authService = {
     return data;
   },
 
-  async register(payload: {
-    username: string;
-    email: string;
-    fullName: string;
-    password: string;
-  }): Promise<AuthResponse> {
-    const data = await apiClient.post<AuthResponse>("/api/auth/register", payload, {
+  async getDemoConfig(signal?: AbortSignal): Promise<DemoConfigResponse> {
+    return apiClient.get<DemoConfigResponse>("/api/auth/demo-config", {
       skipAuth: true,
+      signal,
     });
+  },
+
+  async demoLogin(role: RoleName): Promise<AuthResponse> {
+    const data = await apiClient.post<AuthResponse>(
+      "/api/auth/demo-login",
+      { role },
+      { skipAuth: true },
+    );
     tokenStorage.setSession(data, true);
     return data;
   },

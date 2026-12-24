@@ -51,6 +51,8 @@ app:
       username: ${AYUTRACK_BOOTSTRAP_ADMIN_USERNAME:admin}
       email: ${AYUTRACK_BOOTSTRAP_ADMIN_EMAIL:admin@ayutrack.local}
       password: ${AYUTRACK_BOOTSTRAP_ADMIN_PASSWORD:}
+    demo-login:
+      enabled: ${AYUTRACK_DEMO_LOGIN_ENABLED:false}
   ai:
     base-url: ${AI_SERVICE_BASE_URL:http://localhost:8000}
     internal-token: ${AI_INTERNAL_SERVICE_TOKEN:ayutrack-dev-internal-token-override}

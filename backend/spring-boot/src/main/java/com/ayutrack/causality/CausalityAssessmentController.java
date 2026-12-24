@@ -25,7 +25,7 @@ public class CausalityAssessmentController {
     }
 
     @PostMapping("/causality-assessments")
-    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'PHARMACOVIGILANCE')")
     public ResponseEntity<ApiResponse<CausalityDtos.CausalityAssessmentResponse>> create(
             @Valid @RequestBody CausalityDtos.CausalityAssessmentRequest req,
             HttpServletRequest request

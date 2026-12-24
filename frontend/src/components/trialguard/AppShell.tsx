@@ -174,12 +174,14 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const visibleGroups = useMemo(
     () =>
-      NAV_GROUPS.filter((g) => !g.adminOnly || perms.isAdmin).map((g) => ({
+      NAV_GROUPS.map((g) => ({
         ...g,
-        items: g.items.filter((i) => !i.adminOnly || perms.isAdmin),
-      })),
-    [perms.isAdmin],
+        items: g.items.filter((i) => perms.canAccessRoute(i.to)),
+      })).filter((g) => g.items.length > 0),
+    [perms],
   );
+
+  const routeAllowed = perms.canAccessRoute(pathname);
 
   // Auto-open the group containing the active route
   useEffect(() => {
@@ -536,7 +538,20 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         <main className="min-w-0 flex-1 px-4 py-6 md:px-6 lg:px-8">
-          <div className="mx-auto max-w-[1600px] space-y-6">{children}</div>
+          {!routeAllowed ? (
+            <div className="surface-card mx-auto mt-10 max-w-lg p-8 text-center">
+              <ShieldAlert className="mx-auto size-8 text-warning" />
+              <h1 className="mt-4 text-lg font-semibold">Module not available for this role</h1>
+              <p className="mt-2 text-sm text-muted-foreground">
+                The <strong>{displayRole}</strong> role does not have access to this workspace view.
+              </p>
+              <Button className="mt-5" onClick={() => navigate("/dashboard")}>
+                Back to overview
+              </Button>
+            </div>
+          ) : (
+            <div className="mx-auto max-w-[1600px] space-y-6">{children}</div>
+          )}
         </main>
       </div>
 

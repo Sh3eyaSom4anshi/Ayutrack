@@ -76,6 +76,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/auth/register",
                                 "/api/auth/login",
+                                "/api/auth/demo-login",
+                                "/api/auth/demo-config",
                                 "/api/auth/refresh",
                                 "/actuator/health",
                                 "/v3/api-docs/**",

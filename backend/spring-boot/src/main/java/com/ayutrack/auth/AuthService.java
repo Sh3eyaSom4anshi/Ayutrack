@@ -2,6 +2,7 @@ package com.ayutrack.auth;
 
 import com.ayutrack.audit.AuditLogService;
 import com.ayutrack.config.AppProperties;
+import com.ayutrack.config.DemoUserSeeder;
 import com.ayutrack.exception.BadRequestException;
 import com.ayutrack.exception.ConflictException;
 import com.ayutrack.exception.ResourceNotFoundException;
@@ -9,6 +10,7 @@ import com.ayutrack.security.CustomUserDetails;
 import com.ayutrack.security.JwtTokenProvider;
 import com.ayutrack.security.SecurityUtils;
 import com.ayutrack.user.*;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -38,6 +40,7 @@ public class AuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final AppProperties appProperties;
     private final AuditLogService auditLogService;
+    private final DemoUserSeeder demoUserSeeder;
 
     public AuthService(
             UserRepository userRepository,
@@ -47,7 +50,8 @@ public class AuthService {
             AuthenticationManager authenticationManager,
             JwtTokenProvider jwtTokenProvider,
             AppProperties appProperties,
-            AuditLogService auditLogService
+            AuditLogService auditLogService,
+            DemoUserSeeder demoUserSeeder
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
@@ -57,6 +61,7 @@ public class AuthService {
         this.jwtTokenProvider = jwtTokenProvider;
         this.appProperties = appProperties;
         this.auditLogService = auditLogService;
+        this.demoUserSeeder = demoUserSeeder;
     }
 
     @Transactional
@@ -94,6 +99,68 @@ public class AuthService {
         );
 
         return issueTokens(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public AuthDtos.DemoConfigResponse demoConfig() {
+        boolean enabled = appProperties.getSecurity().getDemoLogin().isEnabled();
+        if (!enabled) {
+            return new AuthDtos.DemoConfigResponse(false, java.util.List.of());
+        }
+        java.util.List<AuthDtos.DemoProfileResponse> profiles = DemoUserProfileCatalog.PROFILES.stream()
+                .map(p -> new AuthDtos.DemoProfileResponse(
+                        p.role(),
+                        p.initials(),
+                        p.title(),
+                        p.fullName(),
+                        p.username(),
+                        p.email(),
+                        p.description()
+                ))
+                .toList();
+        return new AuthDtos.DemoConfigResponse(true, profiles);
+    }
+
+    @Transactional
+    public AuthDtos.AuthResponse demoLogin(AuthDtos.DemoLoginRequest req) {
+        if (!appProperties.getSecurity().getDemoLogin().isEnabled()) {
+            auditLogService.recordIndependent(
+                    null,
+                    req.role(),
+                    "AUTH_DEMO_LOGIN",
+                    "User",
+                    req.role(),
+                    "FAILURE",
+                    Map.of("reason", "Demo login is disabled in this environment")
+            );
+            throw new AccessDeniedException("Demo login is disabled in this environment");
+        }
+        RoleName requestedRole;
+        try {
+            requestedRole = RoleName.valueOf(req.role().trim().toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            throw new BadRequestException("Unknown demo role: " + req.role());
+        }
+        DemoUserProfileCatalog.DemoProfileSpec spec = DemoUserProfileCatalog.findByRole(requestedRole)
+                .orElseThrow(() -> new BadRequestException("Unsupported demo role: " + req.role()));
+
+        User user = demoUserSeeder.ensureAndFetchDemoUser(spec);
+        if (!user.isEnabled() || user.getStatus() != UserStatus.ACTIVE) {
+            throw new AccessDeniedException("Demo account is inactive");
+        }
+        user.setLastLoginAt(Instant.now());
+        userRepository.save(user);
+
+        auditLogService.record(
+                user.getId(),
+                user.getUsername(),
+                "AUTH_DEMO_LOGIN",
+                "User",
+                String.valueOf(user.getId()),
+                "SUCCESS",
+                Map.of("role", requestedRole.name())
+        );
+        return issueTokens(user);
     }
 
     @Transactional

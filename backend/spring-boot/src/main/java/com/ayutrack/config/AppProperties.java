@@ -27,6 +27,7 @@ public class AppProperties {
         private final Jwt jwt = new Jwt();
         private final Cors cors = new Cors();
         private final BootstrapAdmin bootstrapAdmin = new BootstrapAdmin();
+        private final DemoLogin demoLogin = new DemoLogin();
 
         public Jwt getJwt() {
             return jwt;
@@ -38,6 +39,22 @@ public class AppProperties {
 
         public BootstrapAdmin getBootstrapAdmin() {
             return bootstrapAdmin;
+        }
+
+        public DemoLogin getDemoLogin() {
+            return demoLogin;
+        }
+    }
+
+    public static class DemoLogin {
+        private boolean enabled = false;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
         }
     }
 

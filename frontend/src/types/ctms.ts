@@ -1,4 +1,27 @@
-export type RoleName = 'ADMIN' | 'INVESTIGATOR' | 'RESEARCH_COORDINATOR' | 'VIEWER';
+export type RoleName =
+  | 'ADMIN'
+  | 'INVESTIGATOR'
+  | 'RESEARCH_COORDINATOR'
+  | 'CLINICAL_MONITOR'
+  | 'PHARMACOVIGILANCE'
+  | 'ETHICS_COMMITTEE'
+  | 'REGULATOR'
+  | 'VIEWER';
+
+export interface DemoProfile {
+  role: RoleName;
+  initials: string;
+  title: string;
+  fullName: string;
+  username: string;
+  email: string;
+  description: string;
+}
+
+export interface DemoConfigResponse {
+  demoLoginEnabled: boolean;
+  profiles: DemoProfile[];
+}
 export type UserStatus = 'ACTIVE' | 'INACTIVE' | 'LOCKED';
 export type TrialStatus = 'PLANNED' | 'RECRUITING' | 'ACTIVE' | 'ON_HOLD' | 'COMPLETED' | 'TERMINATED' | 'INACTIVE';
 export type SiteStatus = 'ACTIVE' | 'INACTIVE' | 'PENDING_ACTIVATION' | 'SUSPENDED' | 'CLOSED';

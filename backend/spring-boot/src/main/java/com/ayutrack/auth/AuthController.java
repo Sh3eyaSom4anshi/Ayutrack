@@ -36,6 +36,19 @@ public class AuthController {
         return ApiResponse.ok(authService.login(req), "Login successful", RequestIdFilter.currentRequestId(request));
     }
 
+    @GetMapping("/demo-config")
+    public ApiResponse<AuthDtos.DemoConfigResponse> demoConfig(HttpServletRequest request) {
+        return ApiResponse.ok(authService.demoConfig(), RequestIdFilter.currentRequestId(request));
+    }
+
+    @PostMapping("/demo-login")
+    public ApiResponse<AuthDtos.AuthResponse> demoLogin(
+            @Valid @RequestBody AuthDtos.DemoLoginRequest req,
+            HttpServletRequest request
+    ) {
+        return ApiResponse.ok(authService.demoLogin(req), "Demo login successful", RequestIdFilter.currentRequestId(request));
+    }
+
     @PostMapping("/refresh")
     public ApiResponse<AuthDtos.AuthResponse> refresh(
             @Valid @RequestBody AuthDtos.RefreshTokenRequest req,

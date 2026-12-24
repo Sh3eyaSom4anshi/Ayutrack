@@ -31,13 +31,14 @@ import {
 type AdminView = "users" | "permissions" | "status";
 
 const PERMISSION_ROWS = [
-  { module: "Clinical Trials & Sites", ADMIN: "Full", INVESTIGATOR: "View", RESEARCH_COORDINATOR: "Create & Edit" },
-  { module: "Participants & Visits", ADMIN: "Full", INVESTIGATOR: "Create & Edit", RESEARCH_COORDINATOR: "Create & Edit" },
-  { module: "Investigational Products & Arms", ADMIN: "Full", INVESTIGATOR: "View", RESEARCH_COORDINATOR: "Create & Edit" },
-  { module: "Adverse Events", ADMIN: "Full", INVESTIGATOR: "Create & Edit", RESEARCH_COORDINATOR: "Create & Edit" },
-  { module: "Causality Assessments (Append-only)", ADMIN: "Append", INVESTIGATOR: "Append", RESEARCH_COORDINATOR: "View" },
-  { module: "Research Intelligence & Simulators", ADMIN: "Full", INVESTIGATOR: "Full", RESEARCH_COORDINATOR: "Run & View" },
-  { module: "Audit Trail & User Administration", ADMIN: "Full", INVESTIGATOR: "Restricted", RESEARCH_COORDINATOR: "Restricted" },
+  { module: "Clinical Trials & Sites", ADMIN: "Full", INVESTIGATOR: "View", RESEARCH_COORDINATOR: "Write", CLINICAL_MONITOR: "View", PHARMACOVIGILANCE: "View", ETHICS_COMMITTEE: "View", REGULATOR: "View" },
+  { module: "Participants & Visits", ADMIN: "Full", INVESTIGATOR: "Write", RESEARCH_COORDINATOR: "Write", CLINICAL_MONITOR: "View", PHARMACOVIGILANCE: "View", ETHICS_COMMITTEE: "View", REGULATOR: "View" },
+  { module: "Products & Arms", ADMIN: "Full", INVESTIGATOR: "View", RESEARCH_COORDINATOR: "Write", CLINICAL_MONITOR: "—", PHARMACOVIGILANCE: "View", ETHICS_COMMITTEE: "—", REGULATOR: "—" },
+  { module: "Adverse & Serious Events", ADMIN: "Full", INVESTIGATOR: "Write", RESEARCH_COORDINATOR: "Write", CLINICAL_MONITOR: "—", PHARMACOVIGILANCE: "Write", ETHICS_COMMITTEE: "View", REGULATOR: "View" },
+  { module: "Causality (Append-only)", ADMIN: "Append", INVESTIGATOR: "Append", RESEARCH_COORDINATOR: "—", CLINICAL_MONITOR: "—", PHARMACOVIGILANCE: "Append", ETHICS_COMMITTEE: "—", REGULATOR: "—" },
+  { module: "Monitoring & Compliance", ADMIN: "Full", INVESTIGATOR: "—", RESEARCH_COORDINATOR: "View", CLINICAL_MONITOR: "View", PHARMACOVIGILANCE: "—", ETHICS_COMMITTEE: "View", REGULATOR: "View" },
+  { module: "Audit Trail", ADMIN: "Full", INVESTIGATOR: "—", RESEARCH_COORDINATOR: "—", CLINICAL_MONITOR: "—", PHARMACOVIGILANCE: "—", ETHICS_COMMITTEE: "—", REGULATOR: "View" },
+  { module: "User Administration", ADMIN: "Full", INVESTIGATOR: "—", RESEARCH_COORDINATOR: "—", CLINICAL_MONITOR: "—", PHARMACOVIGILANCE: "—", ETHICS_COMMITTEE: "—", REGULATOR: "—" },
 ];
 
 export default function AdministrationPage({ view = "users" }: { view?: AdminView }) {
@@ -203,19 +204,19 @@ export default function AdministrationPage({ view = "users" }: { view?: AdminVie
             <table className="w-full text-left text-sm">
               <thead className="bg-secondary/60 text-[11px] uppercase tracking-wider text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-2.5 font-semibold">Module / Action</th>
-                  <th className="px-4 py-2.5 font-semibold">Administrator</th>
-                  <th className="px-4 py-2.5 font-semibold">Principal Investigator</th>
-                  <th className="px-4 py-2.5 font-semibold">Research Coordinator</th>
+                  <th className="px-3 py-2.5 font-semibold">Module / Action</th>
+                  {ASSIGNABLE_ROLES.map((r) => (
+                    <th key={r} className="px-3 py-2.5 font-semibold">{ROLE_LABELS[r]}</th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {PERMISSION_ROWS.map((row) => (
                   <tr key={row.module}>
-                    <td className="px-4 py-2.5 text-xs font-medium">{row.module}</td>
-                    <td className="px-4 py-2.5 text-xs">{row.ADMIN}</td>
-                    <td className="px-4 py-2.5 text-xs">{row.INVESTIGATOR}</td>
-                    <td className="px-4 py-2.5 text-xs">{row.RESEARCH_COORDINATOR}</td>
+                    <td className="px-3 py-2.5 text-xs font-medium">{row.module}</td>
+                    {ASSIGNABLE_ROLES.map((r) => (
+                      <td key={r} className="px-3 py-2.5 text-xs">{row[r as keyof typeof row]}</td>
+                    ))}
                   </tr>
                 ))}
               </tbody>

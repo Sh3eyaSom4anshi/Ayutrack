@@ -162,9 +162,9 @@ export default function DashboardPage() {
           status={`${formatNumber(enrolledSum)} / ${formatNumber(plannedSum)} sample`}
           icon={<Users className="size-4" />}
           accent="teal"
-          onClick={() => navigate("/participants")}
+          onClick={() => navigate(perms.canAccessRoute("/participants") ? "/participants" : "/trials")}
         />
-        {perms.isCoordinator ? (
+        {perms.isCoordinator || perms.isMonitor ? (
           <KpiCard
             label="Visit adherence"
             value={visits.length}
@@ -189,23 +189,71 @@ export default function DashboardPage() {
           status={`${sites.filter((s) => s.siteStatus === "ACTIVE").length} active sites`}
           icon={<Building2 className="size-4" />}
           accent="primary"
-          onClick={() => navigate("/sites")}
+          onClick={() => navigate(perms.canAccessRoute("/sites") ? "/sites" : "/trials")}
         />
         <KpiCard
-          label="Behind schedule"
-          value={delayedTrials}
-          status="Recruitment below 60% or on hold"
+          label={perms.isMonitor ? "Protocol deviations" : "Behind schedule"}
+          value={
+            perms.isMonitor
+              ? trials.reduce((acc, t) => acc + (t.protocolDeviations || 0), 0)
+              : delayedTrials
+          }
+          status={perms.isMonitor ? "Across active sites" : "Recruitment below 60% or on hold"}
           icon={<AlertTriangle className="size-4" />}
-          accent={delayedTrials > 0 ? "warning" : "success"}
-          onClick={() => navigate("/intelligence/risk-detection")}
+          accent="warning"
+          onClick={() =>
+            navigate(
+              perms.isMonitor
+                ? "/monitoring"
+                : perms.canAccessRoute("/intelligence/risk-detection")
+                  ? "/intelligence/risk-detection"
+                  : "/compliance",
+            )
+          }
         />
         <KpiCard
-          label={perms.isAdmin ? "Elevated risk assessments" : "Logged assessments"}
-          value={perms.isAdmin ? highRiskAssessments : predictions.length}
-          status="Early risk detection summary"
+          label={
+            perms.isAdmin
+              ? "Elevated risk assessments"
+              : perms.isPharmacovigilance
+                ? "Open AE reviews"
+                : perms.isEthics
+                  ? "Consent & ethics review"
+                  : perms.isRegulator
+                    ? "Read-only oversight"
+                    : "Logged assessments"
+          }
+          value={
+            perms.isAdmin
+              ? highRiskAssessments
+              : perms.isPharmacovigilance
+                ? openEvents.length
+                : perms.isEthics
+                  ? saeEvents.length
+                  : predictions.length
+          }
+          status={
+            perms.isRegulator
+              ? "Audit & compliance status"
+              : perms.isEthics
+                ? "SAE & compliance review"
+                : "Early risk detection summary"
+          }
           icon={<Database className="size-4" />}
           accent="teal"
-          onClick={() => navigate("/intelligence/history")}
+          onClick={() =>
+            navigate(
+              perms.isRegulator
+                ? "/audit"
+                : perms.isEthics
+                  ? "/compliance"
+                  : perms.isPharmacovigilance
+                    ? "/safety/causality"
+                    : perms.canAccessRoute("/intelligence/history")
+                      ? "/intelligence/history"
+                      : "/data-quality",
+            )
+          }
         />
       </div>
 

@@ -67,6 +67,10 @@ export const ASSIGNABLE_ROLES: RoleName[] = [
   "ADMIN",
   "INVESTIGATOR",
   "RESEARCH_COORDINATOR",
+  "CLINICAL_MONITOR",
+  "PHARMACOVIGILANCE",
+  "ETHICS_COMMITTEE",
+  "REGULATOR",
 ];
 
 export const ROLES: RoleName[] = ASSIGNABLE_ROLES;
@@ -95,15 +99,23 @@ export const CAUSALITY_OUTCOMES = [
 export const ROLE_LABELS: Record<RoleName, string> = {
   ADMIN: "Administrator",
   INVESTIGATOR: "Principal Investigator",
-  RESEARCH_COORDINATOR: "Research Coordinator",
+  RESEARCH_COORDINATOR: "Study Coordinator",
+  CLINICAL_MONITOR: "Clinical Monitor",
+  PHARMACOVIGILANCE: "Pharmacovigilance",
+  ETHICS_COMMITTEE: "Ethics Committee",
+  REGULATOR: "Regulator",
   VIEWER: "Read-only Access",
 };
 
 export const ROLE_SCOPES: Record<RoleName, string> = {
-  ADMIN: "Full platform governance, immutable audit logs, user provisioning, AI models & safety oversight.",
-  INVESTIGATOR: "Participant oversight, visits, SAE safety reporting, causality determination, AI & FedAvg simulation.",
-  RESEARCH_COORDINATOR: "Trial setup, site coordination, participant onboarding, investigational products & Digital Twin.",
-  VIEWER: "Read-only clinical portfolio visibility across trials, sites, safety dashboards & reports.",
+  ADMIN: "Full platform governance, immutable audit logs, user provisioning, research intelligence and safety oversight.",
+  INVESTIGATOR: "Participant oversight, visits, SAE safety reporting, causality determination and research intelligence.",
+  RESEARCH_COORDINATOR: "Trial setup, site coordination, participant onboarding, investigational products and scenario simulation.",
+  CLINICAL_MONITOR: "Assigned-site monitoring, visit compliance, data quality and monitoring reports.",
+  PHARMACOVIGILANCE: "Adverse events, serious adverse events, safety assessments and causality review.",
+  ETHICS_COMMITTEE: "Ethics approvals, protocol oversight, informed consent status and safety review.",
+  REGULATOR: "Read-only regulatory oversight across trials, compliance status, safety reports and permitted audit logs.",
+  VIEWER: "Read-only clinical portfolio visibility across trials and sites.",
 };
 
 export const AI_DECISION_SUPPORT_DISCLAIMER =

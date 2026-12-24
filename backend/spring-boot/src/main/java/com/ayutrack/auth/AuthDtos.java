@@ -22,6 +22,25 @@ public class AuthDtos {
             @NotBlank String password
     ) {}
 
+    public record DemoLoginRequest(
+            @NotBlank String role
+    ) {}
+
+    public record DemoProfileResponse(
+            RoleName role,
+            String initials,
+            String title,
+            String fullName,
+            String username,
+            String email,
+            String description
+    ) {}
+
+    public record DemoConfigResponse(
+            boolean demoLoginEnabled,
+            java.util.List<DemoProfileResponse> profiles
+    ) {}
+
     public record RefreshTokenRequest(
             @NotBlank String refreshToken
     ) {}
