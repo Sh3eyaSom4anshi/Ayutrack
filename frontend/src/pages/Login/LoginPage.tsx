@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Activity,
@@ -8,20 +8,56 @@ import {
   LockKeyhole,
   ShieldAlert,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { tokenStorage } from "@/services/apiClient";
+import type { RoleName } from "@/types/ctms";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Disclaimer } from "@/components/trialguard/primitives";
 
+type LoginRoleOption = {
+  role: Exclude<RoleName, "VIEWER">;
+  initials: string;
+  label: string;
+  suggestedUsername: string;
+  summary: string;
+};
+
+const LOGIN_ROLE_OPTIONS: LoginRoleOption[] = [
+  {
+    role: "ADMIN",
+    initials: "AD",
+    label: "Administrator",
+    suggestedUsername: "admin",
+    summary: "Full platform access across clinical operations, audit trail and administration.",
+  },
+  {
+    role: "INVESTIGATOR",
+    initials: "PI",
+    label: "Principal Investigator",
+    suggestedUsername: "investigator",
+    summary: "Assigned trials, participant safety, adverse events, causality review and risk detection.",
+  },
+  {
+    role: "RESEARCH_COORDINATOR",
+    initials: "RC",
+    label: "Research Coordinator",
+    suggestedUsername: "coordinator",
+    summary: "Trials, research sites, participants, visit scheduling, data quality and monitoring.",
+  },
+];
+
 export default function LoginPage() {
   const { isAuthenticated, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const passwordInputRef = useRef<HTMLInputElement>(null);
   const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || "/dashboard";
 
-  const [username, setUsername] = useState(() => tokenStorage.getSavedUsername());
+  const [username, setUsername] = useState(() => tokenStorage.getSavedUsername() || "admin");
+  const [selectedRole, setSelectedRole] = useState<Exclude<RoleName, "VIEWER">>("ADMIN");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(() => tokenStorage.getRememberMe());
@@ -103,9 +139,9 @@ export default function LoginPage() {
       <section className="flex items-center justify-center bg-background px-6 py-12">
         <div className="w-full max-w-md space-y-6">
           <div>
-            <h2 className="text-xl font-semibold">Sign in to workspace</h2>
+            <h2 className="text-xl font-semibold">Sign in to the workspace</h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              Enter your assigned research credentials to continue.
+              Select your role below and enter your credentials — each role sees a scoped workspace.
             </p>
           </div>
 
@@ -120,7 +156,7 @@ export default function LoginPage() {
                   setUsername(e.target.value);
                   setError("");
                 }}
-                placeholder="Enter username"
+                placeholder="admin"
               />
             </div>
 
@@ -128,6 +164,7 @@ export default function LoginPage() {
               <Label htmlFor="password">Password</Label>
               <div className="relative">
                 <Input
+                  ref={passwordInputRef}
                   id="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
@@ -136,7 +173,7 @@ export default function LoginPage() {
                     setPassword(e.target.value);
                     setError("");
                   }}
-                  placeholder="Enter password"
+                  placeholder="Enter assigned password"
                   className="pr-10"
                 />
                 <button
@@ -151,7 +188,7 @@ export default function LoginPage() {
             </div>
 
             <div className="flex items-center justify-between text-xs">
-              <label className="flex items-center gap-2 text-muted-foreground cursor-pointer">
+              <label className="flex cursor-pointer items-center gap-2 text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={rememberMe}
@@ -160,7 +197,6 @@ export default function LoginPage() {
                 />
                 Remember username
               </label>
-              <span className="text-muted-foreground">Administrator, Investigator, Coordinator</span>
             </div>
 
             {error && (
@@ -170,9 +206,41 @@ export default function LoginPage() {
             )}
 
             <Button type="submit" className="w-full" disabled={submitting}>
-              {submitting ? "Signing in…" : "Sign in"}
+              {submitting ? "Entering workspace…" : "Enter workspace"}
             </Button>
           </form>
+
+          <div className="surface-card divide-y divide-border p-1">
+            {LOGIN_ROLE_OPTIONS.map((item) => {
+              const selected = selectedRole === item.role;
+              return (
+                <button
+                  key={item.role}
+                  type="button"
+                  onClick={() => {
+                    setSelectedRole(item.role);
+                    setUsername(item.suggestedUsername);
+                    setError("");
+                    passwordInputRef.current?.focus();
+                  }}
+                  className={cn(
+                    "flex w-full items-start gap-3 rounded-md px-3 py-2.5 text-left transition-colors hover:bg-accent/60",
+                    selected && "bg-accent/60",
+                  )}
+                >
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
+                    {item.initials}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium">{item.label}</span>
+                    <span className="block truncate text-[11px] text-muted-foreground">
+                      {item.suggestedUsername} · {item.summary}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
           <Disclaimer>
             Research data shown in this environment is synthetic. Risk indicators and scenario projections
