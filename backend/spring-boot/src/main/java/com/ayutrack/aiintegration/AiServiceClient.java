@@ -2,6 +2,7 @@ package com.ayutrack.aiintegration;
 
 import com.ayutrack.config.AppProperties;
 import com.ayutrack.exception.AiServiceException;
+import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.ParameterizedTypeReference;
@@ -14,6 +15,9 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -28,6 +32,34 @@ public class AiServiceClient {
     public AiServiceClient(RestClient aiServiceRestClient, AppProperties appProperties) {
         this.restClient = aiServiceRestClient;
         this.appProperties = appProperties;
+    }
+
+    @PostConstruct
+    void logAiConfiguration() {
+        String token = appProperties.getAi().getInternalToken();
+        String trimmed = token == null ? "" : token.trim();
+        if (trimmed.isEmpty()) {
+            log.error("AI integration misconfigured: app.ai.internal-token is empty (baseUrl={})",
+                    appProperties.getAi().getBaseUrl());
+            return;
+        }
+        String shaPrefix = shortSha256(trimmed);
+        if ("ayutrack-dev-internal-token-override".equals(trimmed)) {
+            log.warn("AI integration using fallback dev internal token (len={}, shaPrefix={}, baseUrl={}). Ensure .env matches FastAPI.",
+                    trimmed.length(), shaPrefix, appProperties.getAi().getBaseUrl());
+        } else {
+            log.info("AI integration configured (baseUrl={}, tokenLen={}, shaPrefix={})",
+                    appProperties.getAi().getBaseUrl(), trimmed.length(), shaPrefix);
+        }
+    }
+
+    private String shortSha256(String value) {
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash).substring(0, 8);
+        } catch (Exception e) {
+            return "unknown";
+        }
     }
 
     public AiClientDtos.AiPredictionClientResponse predictSaeV3(
@@ -205,11 +237,19 @@ public Map<String, Object> predictSyntheticTrial(
             return result;
         } catch (RestClientResponseException ex) {
             HttpStatusCode code = ex.getStatusCode();
-            log.warn("AI service returned HTTP {} on {} [requestId={}]", code.value(), uri, requestId);
-            if (code.value() == 401 || code.value() == 403) {
-                throw new AiServiceException("Internal AI service authentication failed",
+            if (code.value() == 401) {
+                log.error("AI service rejected request with HTTP 401 (missing/invalid Bearer header) on {} [requestId={}]",
+                        uri, requestId);
+                throw new AiServiceException("Internal AI service rejected missing or invalid authorization header",
+                        HttpStatus.BAD_GATEWAY, "AI_AUTH_MISSING", ex);
+            }
+            if (code.value() == 403) {
+                log.error("AI service rejected request with HTTP 403 (AI_INTERNAL_SERVICE_TOKEN mismatch) on {} [requestId={}]",
+                        uri, requestId);
+                throw new AiServiceException("Internal AI service authentication failed (token mismatch)",
                         HttpStatus.BAD_GATEWAY, "AI_AUTH_ERROR", ex);
             }
+            log.warn("AI service returned HTTP {} on {} [requestId={}]", code.value(), uri, requestId);
             if (code.value() == 404) {
                 throw new AiServiceException("Requested AI resource was not found",
                         HttpStatus.NOT_FOUND, "AI_RESOURCE_NOT_FOUND", ex);

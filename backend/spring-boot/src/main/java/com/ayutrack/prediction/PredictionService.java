@@ -120,15 +120,21 @@ public class PredictionService {
         int topN = req.topNExplanations() != null ? req.topNExplanations() : 3;
 
         TemporalClinicalCounts counts = computeTemporalCounts(participant, predDate);
+        int safeAge = participant.getAge() != null ? Math.max(0, Math.min(120, participant.getAge())) : 40;
+        int safeMedScore = participant.getMedicalHistoryScore() != null
+                ? Math.max(0, Math.min(50, participant.getMedicalHistoryScore())) : 0;
+        int safeMedRisk = participant.getCurrentMedicationRisk() != null
+                ? Math.max(0, Math.min(1, participant.getCurrentMedicationRisk())) : 0;
+
         AiClientDtos.SaeRiskV1AiRequest aiRequest = new AiClientDtos.SaeRiskV1AiRequest(
                 participant.getParticipantCode(),
-                participant.getAge(),
-                participant.getMedicalHistoryScore(),
-                counts.previousAdverseEvents(),
-                counts.previousSeriousEvents(),
-                counts.visitMissedCount(),
-                counts.daysSinceLastVisit(),
-                participant.getCurrentMedicationRisk(),
+                safeAge,
+                safeMedScore,
+                Math.min(500, counts.previousAdverseEvents()),
+                Math.min(100, counts.previousSeriousEvents()),
+                Math.min(50, counts.visitMissedCount()),
+                Math.min(3650, counts.daysSinceLastVisit()),
+                safeMedRisk,
                 includeExp,
                 topN
         );
@@ -155,16 +161,16 @@ public class PredictionService {
 
         ClinicalTrial trial = trialService.findActiveEntity(req.trialId());
         boolean includeExp = req.includeExplanation() == null || req.includeExplanation();
-        int topN = req.topNExplanations() != null ? req.topNExplanations() : 3;
+        int topN = Math.max(1, Math.min(6, req.topNExplanations() != null ? req.topNExplanations() : 3));
 
         AiClientDtos.TrialDelayAiRequest aiRequest = new AiClientDtos.TrialDelayAiRequest(
                 trial.getTrialCode(),
-                trial.getRecruitmentRate().doubleValue(),
-                Math.max(1, trial.getNumberOfSites()),
-                trial.getMeanSiteActivationDelay().doubleValue(),
-                trial.getProtocolDeviations(),
-                trial.getVisitCompletionRate().doubleValue(),
-                trial.getOverdueVisits(),
+                clampUnit(trial.getRecruitmentRate() != null ? trial.getRecruitmentRate().doubleValue() : 0.0),
+                Math.max(1, Math.min(100, trial.getNumberOfSites())),
+                clampDouble(trial.getMeanSiteActivationDelay() != null ? trial.getMeanSiteActivationDelay().doubleValue() : 0.0, 0.0, 365.0),
+                Math.max(0, Math.min(1000, trial.getProtocolDeviations())),
+                clampUnit(trial.getVisitCompletionRate() != null ? trial.getVisitCompletionRate().doubleValue() : 0.0),
+                Math.max(0, Math.min(100000, trial.getOverdueVisits())),
                 includeExp,
                 topN
         );
@@ -191,13 +197,13 @@ public class PredictionService {
 
         ClinicalTrial trial = trialService.findActiveEntity(req.trialId());
         boolean includeExp = req.includeExplanation() == null || req.includeExplanation();
-        int topN = req.topNExplanations() != null ? req.topNExplanations() : 3;
+        int topN = Math.max(1, Math.min(3, req.topNExplanations() != null ? req.topNExplanations() : 3));
 
         AiClientDtos.RecruitmentAiRequest aiRequest = new AiClientDtos.RecruitmentAiRequest(
                 trial.getTrialCode(),
-                trial.getRecruitmentRate().doubleValue(),
-                Math.max(1, trial.getNumberOfSites()),
-                trial.getMeanSiteActivationDelay().doubleValue(),
+                clampUnit(trial.getRecruitmentRate() != null ? trial.getRecruitmentRate().doubleValue() : 0.0),
+                Math.max(1, Math.min(100, trial.getNumberOfSites())),
+                clampDouble(trial.getMeanSiteActivationDelay() != null ? trial.getMeanSiteActivationDelay().doubleValue() : 0.0, 0.0, 365.0),
                 includeExp,
                 topN
         );
@@ -216,7 +222,12 @@ public class PredictionService {
 
     public AiClientDtos.ShapExplainClientResponse explainWithShap(PredictionDtos.ShapExplainRequest req) {
         String requestId = resolveRequestId();
-        int topN = req.topN() != null ? req.topN() : 5;
+        int rawTopN = req.topN() != null ? req.topN() : 5;
+        int maxAllowed = "recruitment_shortfall".equalsIgnoreCase(req.modelName()) ? 3
+                : "trial_delay".equalsIgnoreCase(req.modelName()) ? 6
+                : "safety_signal".equalsIgnoreCase(req.modelName()) ? 7
+                : 18;
+        int topN = Math.max(1, Math.min(maxAllowed, rawTopN));
         return aiServiceClient.explainWithShap(
                 new AiClientDtos.ShapExplainAiRequest(req.recordId(), req.modelName(), req.features(), topN),
                 requestId
@@ -228,18 +239,26 @@ public class PredictionService {
         List<AdverseEvent> events = aeRepository.search(trial.getId(), null, null, null, Pageable.unpaged()).getContent();
         int seriousCount = (int) events.stream().filter(AdverseEvent::isSerious).count();
 
+        int safePlanned = trial.getPlannedParticipants() == null ? 0 : Math.max(0, trial.getPlannedParticipants());
+        int safeEnrolled = trial.getEnrolledParticipants() == null ? 0 : Math.max(0, trial.getEnrolledParticipants());
+        int safeSites = trial.getNumberOfSites() == null ? 1 : Math.max(1, trial.getNumberOfSites());
+        int safeTotalVisits = trial.getTotalVisits() == null ? 0 : Math.max(0, trial.getTotalVisits());
+        int safeOverdue = trial.getOverdueVisits() == null ? 0 : Math.max(0, trial.getOverdueVisits());
+        int safeDeviations = trial.getProtocolDeviations() == null ? 0 : Math.max(0, trial.getProtocolDeviations());
+        double safeDelay = trial.getMeanSiteActivationDelay() == null ? 0.0 : clampDouble(trial.getMeanSiteActivationDelay().doubleValue(), 0.0, 365.0);
+
         AiClientDtos.LiveDigitalTwinComputeRequest payload = new AiClientDtos.LiveDigitalTwinComputeRequest(
                 trial.getTrialCode(),
                 trial.getTrialTitle(),
-                trial.getPlannedParticipants(),
-                trial.getEnrolledParticipants(),
-                trial.getRecruitmentRate().doubleValue(),
-                trial.getNumberOfSites(),
-                trial.getVisitCompletionRate().doubleValue(),
-                trial.getTotalVisits(),
-                trial.getOverdueVisits(),
-                trial.getProtocolDeviations(),
-                trial.getMeanSiteActivationDelay().doubleValue(),
+                safePlanned,
+                safeEnrolled,
+                clampUnit(trial.getRecruitmentRate() == null ? null : trial.getRecruitmentRate().doubleValue()),
+                safeSites,
+                clampUnit(trial.getVisitCompletionRate() == null ? null : trial.getVisitCompletionRate().doubleValue()),
+                safeTotalVisits,
+                safeOverdue,
+                safeDeviations,
+                safeDelay,
                 events.size(),
                 seriousCount
         );
@@ -416,8 +435,8 @@ public class PredictionService {
                             || (e.getInterruptionDate() == null && e.isPriorTreatmentInterruption()))
                     ? 1 : 0;
 
-            productCategory = latest.getProduct().getProductCategory();
-            formulationType = latest.getProduct().getFormulationType();
+            productCategory = latest.getProduct() != null ? latest.getProduct().getProductCategory() : "Unexposed";
+            formulationType = latest.getProduct() != null ? latest.getProduct().getFormulationType() : null;
             administrationRoute = latest.getRoute();
             frequency = latest.getFrequency();
             if (latest.getTreatmentArmEntity() != null && latest.getTreatmentArmEntity().isControlOrComparator()) {
@@ -433,29 +452,33 @@ public class PredictionService {
                 .filter(m -> m.getEndDate() == null || !m.getEndDate().isBefore(predDate))
                 .count();
 
+        int safeAge = participant.getAge() == null ? 0 : Math.max(0, Math.min(120, participant.getAge()));
+        int safeMedHistory = participant.getMedicalHistoryScore() == null ? 0 : Math.max(0, Math.min(50, participant.getMedicalHistoryScore()));
+        int safeMedRisk = participant.getCurrentMedicationRisk() == null ? 0 : Math.max(0, Math.min(1, participant.getCurrentMedicationRisk()));
+
         return new AiClientDtos.SaeRiskV3AiRequest(
                 participant.getParticipantCode(),
-                participant.getAge(),
-                participant.getMedicalHistoryScore(),
-                counts.previousAdverseEvents(),
-                counts.previousSeriousEvents(),
-                counts.visitMissedCount(),
-                counts.daysSinceLastVisit(),
-                participant.getCurrentMedicationRisk(),
+                safeAge,
+                safeMedHistory,
+                Math.max(0, counts.previousAdverseEvents()),
+                Math.max(0, counts.previousSeriousEvents()),
+                Math.max(0, counts.visitMissedCount()),
+                Math.max(0, counts.daysSinceLastVisit()),
+                safeMedRisk,
                 isExposed,
-                actualDose,
-                exposureDurationDays,
-                priorDoseMod,
-                priorInterruption,
-                Math.min(50, activeConMeds),
+                actualDose == null ? null : Math.max(0.0, actualDose),
+                Math.max(0, exposureDurationDays),
+                Math.max(0, priorDoseMod),
+                Math.max(0, priorInterruption),
+                Math.max(0, Math.min(50, activeConMeds)),
                 isControlOrPlacebo,
-                productCategory,
+                normalizeProductCategory(productCategory),
                 formulationType,
                 administrationRoute,
                 frequency,
-                horizon,
+                Math.max(1, Math.min(365, horizon)),
                 includeExp,
-                topN
+                Math.max(1, Math.min(18, topN))
         );
     }
 
@@ -594,5 +617,40 @@ public class PredictionService {
                 safeTopN,
                 resolveRequestId()
         );
+    }
+
+    private static double clampUnit(Double value) {
+        return clampDouble(value, 0.0, 1.0);
+    }
+
+    private static double clampDouble(Double value, double min, double max) {
+        if (value == null || !Double.isFinite(value)) {
+            return min;
+        }
+        return Math.max(min, Math.min(max, value));
+    }
+
+    private static String normalizeProductCategory(String rawCategory) {
+        if (rawCategory == null || rawCategory.isBlank()) {
+            return "Unexposed";
+        }
+        String normalized = rawCategory.trim();
+        return switch (normalized) {
+            case "Classical_Ayurvedic",
+                 "Standardized_Herbal_Extract",
+                 "Herbo_Mineral",
+                 "Comparator",
+                 "Placebo",
+                 "Unexposed" -> normalized;
+            default -> {
+                String lower = normalized.toLowerCase(java.util.Locale.ROOT);
+                if (lower.contains("classical")) yield "Classical_Ayurvedic";
+                if (lower.contains("herbo") || lower.contains("mineral")) yield "Herbo_Mineral";
+                if (lower.contains("standard") || lower.contains("extract") || lower.contains("herbal")) yield "Standardized_Herbal_Extract";
+                if (lower.contains("placebo")) yield "Placebo";
+                if (lower.contains("comparator") || lower.contains("control")) yield "Comparator";
+                yield "Unexposed";
+            }
+        };
     }
 }

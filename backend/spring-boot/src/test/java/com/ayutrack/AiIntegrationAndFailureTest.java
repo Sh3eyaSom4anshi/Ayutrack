@@ -408,4 +408,39 @@ class AiIntegrationAndFailureTest {
                 .andExpect(jsonPath("$.data.record_id").value("P_SYN_01"))
                 .andExpect(jsonPath("$.data.risk_category").value("Low"));
     }
+
+    @Test
+    void upstreamAuth403MapsToAiAuthErrorAndRecordsFailedAttempt(@org.junit.jupiter.api.io.TempDir java.nio.file.Path tempDir) throws Exception {
+        java.nio.file.Path envFile = tempDir.resolve(".env");
+        java.nio.file.Files.writeString(envFile, """
+                # comment
+                AI_INTERNAL_SERVICE_TOKEN="parsed-token-123"
+                SPRING_PROFILES_ACTIVE=dev
+                """);
+        java.util.Map<String, Object> parsed = com.ayutrack.config.DotenvSupport.parseEnvFile(envFile);
+        assertThat(parsed.get("AI_INTERNAL_SERVICE_TOKEN")).isEqualTo("parsed-token-123");
+        assertThat(parsed.get("SPRING_PROFILES_ACTIVE")).isEqualTo("dev");
+
+        responseStatus.set(403);
+        mockMvc.perform(post("/api/predictions/sae-risk")
+                        .header("Authorization", "Bearer " + investigatorToken)
+                        .header("X-Request-ID", "sb-ai-auth-403")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "participantId": %d,
+                                  "predictionDate": "2026-03-01"
+                                }
+                                """.formatted(participantId)))
+                .andExpect(status().isBadGateway())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.errorCode").value("AI_AUTH_ERROR"));
+
+        List<AiPrediction> failedRows = predictionRepository.findAll().stream()
+                .filter(p -> "sb-ai-auth-403".equals(p.getRequestId()))
+                .toList();
+        assertThat(failedRows).hasSize(1);
+        assertThat(failedRows.get(0).getPredictionStatus()).isEqualTo(PredictionStatus.FAILED);
+        assertThat(failedRows.get(0).getRiskScore()).isNull();
+    }
 }

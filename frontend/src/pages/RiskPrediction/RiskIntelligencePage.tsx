@@ -77,7 +77,7 @@ export default function RiskIntelligencePage({ view = "detection" }: { view?: In
         return aiService.predictTrialDelay({ trialId: Number(activeTrialId), includeExplanation: true, topNExplanations: 6 });
       }
       if (assessmentMode === "recruitment") {
-        return aiService.predictRecruitment({ trialId: Number(activeTrialId), includeExplanation: true, topNExplanations: 5 });
+        return aiService.predictRecruitment({ trialId: Number(activeTrialId), includeExplanation: true, topNExplanations: 3 });
       }
       return aiService.predictSafetyRisk({
         participantId: Number(activePartId),
@@ -92,26 +92,55 @@ export default function RiskIntelligencePage({ view = "detection" }: { view?: In
       toast.success("Risk assessment completed");
     },
     onError: (err) => {
+      setLatestResult(null);
       toast.error(err instanceof Error ? err.message : "Risk assessment service unavailable");
     },
   });
 
+  const [factorModel, setFactorModel] = useState<"trial_delay" | "recruitment_shortfall" | "safety_signal_v3">("trial_delay");
+
   const factorMutation = useMutation({
     mutationFn: async () => {
+      if (factorModel === "safety_signal_v3") {
+        const res = await aiService.predictSafetyRisk({
+          participantId: Number(activePartId),
+          predictionHorizonDays: 30,
+          includeExplanation: true,
+          topNExplanations: 6,
+        });
+        return {
+          recordId: res.recordId,
+          modelName: res.modelName || "safety_signal_v3",
+          modelVersion: res.modelVersion || "v3",
+          explanationMethod: "SHAP",
+          featureContributions: res.featureContributions,
+          explanation: res.explanation,
+          disclaimer: res.disclaimer || "Decision-support estimate only; does not establish clinical causality.",
+          timestamp: res.timestamp || new Date().toISOString(),
+        } satisfies ShapExplainResult;
+      }
       const trial = trials.find((t) => String(t.id) === activeTrialId);
       if (!trial) throw new Error("Select a trial record first");
+      const features =
+        factorModel === "recruitment_shortfall"
+          ? {
+              recruitment_rate: Math.min(1, Math.max(0, trial.recruitmentRate ?? 0.65)),
+              number_of_sites: Math.max(1, trial.numberOfSites ?? 5),
+              mean_site_activation_delay: Math.max(0, trial.meanSiteActivationDelay ?? 20),
+            }
+          : {
+              recruitment_rate: Math.min(1, Math.max(0, trial.recruitmentRate ?? 0.65)),
+              number_of_sites: Math.max(1, trial.numberOfSites ?? 5),
+              mean_site_activation_delay: Math.max(0, trial.meanSiteActivationDelay ?? 20),
+              protocol_deviations: Math.max(0, trial.protocolDeviations ?? 2),
+              visit_completion_rate: Math.min(1, Math.max(0, trial.visitCompletionRate ?? 0.85)),
+              overdue_visits: Math.max(0, trial.overdueVisits ?? 5),
+            };
       return aiService.explainPrediction({
         recordId: trial.trialCode,
-        modelName: "trial_delay",
-        features: {
-          recruitment_rate: trial.recruitmentRate ?? 0.65,
-          number_of_sites: trial.numberOfSites ?? 5,
-          mean_site_activation_delay: trial.meanSiteActivationDelay ?? 20,
-          protocol_deviations: trial.protocolDeviations ?? 2,
-          visit_completion_rate: trial.visitCompletionRate ?? 0.85,
-          overdue_visits: trial.overdueVisits ?? 5,
-        },
-        topN: 6,
+        modelName: factorModel,
+        features,
+        topN: factorModel === "recruitment_shortfall" ? 3 : 6,
       });
     },
     onSuccess: (res) => {
@@ -119,6 +148,7 @@ export default function RiskIntelligencePage({ view = "detection" }: { view?: In
       toast.success("Contributing factors updated");
     },
     onError: (err) => {
+      setFactorResult(null);
       toast.error(err instanceof Error ? err.message : "Unable to load contributing factors");
     },
   });
@@ -288,41 +318,83 @@ export default function RiskIntelligencePage({ view = "detection" }: { view?: In
       {view === "factors" && (
         <Section
           title="Contributing factors breakdown"
-          description="Select a clinical study to review which operational metrics drive its delay risk"
+          description="Select a model and clinical record to review the contributing factors behind its assessment"
           actions={
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <select
-                value={activeTrialId}
-                onChange={(e) => setSelectedTrialId(e.target.value)}
+                value={factorModel}
+                onChange={(e) => {
+                  setFactorModel(e.target.value as "trial_delay" | "recruitment_shortfall" | "safety_signal_v3");
+                  setFactorResult(null);
+                }}
                 className="h-9 rounded-md border border-input bg-card px-2.5 text-xs"
               >
-                {trials.map((t) => (
-                  <option key={t.id} value={t.id}>{t.trialCode} · {t.trialTitle}</option>
-                ))}
+                <option value="trial_delay">Trial delay factors</option>
+                <option value="recruitment_shortfall">Recruitment shortfall factors</option>
+                <option value="safety_signal_v3">Participant safety factors (30-day)</option>
               </select>
-              <Button size="sm" disabled={!activeTrialId || factorMutation.isPending} onClick={() => factorMutation.mutate()}>
-                <Lightbulb className="size-4" /> Analyze factors
+              {factorModel === "safety_signal_v3" ? (
+                <select
+                  value={activePartId}
+                  onChange={(e) => setSelectedParticipantId(e.target.value)}
+                  className="h-9 rounded-md border border-input bg-card px-2.5 text-xs"
+                >
+                  {participants.map((p) => (
+                    <option key={p.id} value={p.id}>{p.participantCode}</option>
+                  ))}
+                </select>
+              ) : (
+                <select
+                  value={activeTrialId}
+                  onChange={(e) => setSelectedTrialId(e.target.value)}
+                  className="h-9 rounded-md border border-input bg-card px-2.5 text-xs"
+                >
+                  {trials.map((t) => (
+                    <option key={t.id} value={t.id}>{t.trialCode} · {t.trialTitle}</option>
+                  ))}
+                </select>
+              )}
+              <Button
+                size="sm"
+                disabled={(factorModel === "safety_signal_v3" ? !activePartId : !activeTrialId) || factorMutation.isPending}
+                onClick={() => factorMutation.mutate()}
+              >
+                <Lightbulb className="size-4" /> {factorMutation.isPending ? "Analyzing…" : "Analyze factors"}
               </Button>
             </div>
           }
         >
+          {factorMutation.isError && (
+            <p className="mb-3 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              {factorMutation.error instanceof Error ? factorMutation.error.message : "Unable to load contributing factors from AI service."}
+            </p>
+          )}
           {activeFactors.length === 0 ? (
-            <EmptyState title="Select a study and click Analyze factors" />
+            <EmptyState title="Select a record and click Analyze factors" />
           ) : (
-            <div className="grid gap-3 md:grid-cols-2">
-              {activeFactors.map((fc) => (
-                <div key={fc.feature} className="rounded-xl border border-border p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium">{fc.description || fc.feature.replace(/_/g, " ")}</span>
-                    <StatusBadge
-                      value={fc.shapValue >= 0 ? "Increases risk" : "Protective"}
-                      tone={fc.shapValue >= 0 ? "danger" : "success"}
-                      dot={false}
-                    />
+            <div className="space-y-3">
+              <div className="grid gap-3 md:grid-cols-2">
+                {activeFactors.map((fc) => (
+                  <div key={fc.feature} className="rounded-xl border border-border p-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium">{fc.description || fc.feature.replace(/_/g, " ")}</span>
+                      <StatusBadge
+                        value={fc.shapValue >= 0 ? "Increases risk" : "Protective"}
+                        tone={fc.shapValue >= 0 ? "danger" : "success"}
+                        dot={false}
+                      />
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">Observed value: {String(fc.value ?? "—")}</p>
                   </div>
-                  <p className="mt-1 text-xs text-muted-foreground">Observed value: {String(fc.value ?? "—")}</p>
+                ))}
+              </div>
+              {activeSummaryLines.length > 0 && (
+                <div className="rounded-xl border border-border bg-muted/30 p-3 text-xs text-muted-foreground space-y-1">
+                  {activeSummaryLines.map((line, i) => (
+                    <p key={i}>• {line}</p>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
           )}
         </Section>
@@ -330,6 +402,11 @@ export default function RiskIntelligencePage({ view = "detection" }: { view?: In
 
       {view === "history" && (
         <Section title="Assessment ledger" bodyClassName="p-0">
+          {historyQ.isError && (
+            <p className="m-4 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              {historyQ.error instanceof Error ? historyQ.error.message : "Unable to load prediction history."}
+            </p>
+          )}
           <DataTable
             rows={historyItems.map((item, idx) => ({ ...item, id: item.id ?? idx + 1 }))}
             columns={historyCols}

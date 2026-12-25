@@ -177,6 +177,11 @@ export default function DigitalTwinPage() {
                     <RotateCcw className="size-4" /> Reset
                   </Button>
                 </div>
+                {simMutation.isError && (
+                  <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                    {simMutation.error instanceof Error ? simMutation.error.message : "Scenario simulation failed."}
+                  </p>
+                )}
               </div>
             </Section>
 
@@ -268,7 +273,14 @@ export default function DigitalTwinPage() {
           </div>
         </>
       ) : (
-        <EmptyState title={baselineQ.isLoading ? "Loading study scenario baseline…" : "Scenario simulator unavailable"} />
+        <EmptyState
+          title={baselineQ.isLoading ? "Loading study scenario baseline…" : "Scenario simulator unavailable"}
+          description={
+            baselineQ.isError
+              ? (baselineQ.error instanceof Error ? baselineQ.error.message : "Unable to reach the scenario simulator service.")
+              : undefined
+          }
+        />
       )}
 
       <Disclaimer>
