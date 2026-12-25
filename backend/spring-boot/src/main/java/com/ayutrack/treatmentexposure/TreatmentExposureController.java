@@ -38,12 +38,14 @@ public class TreatmentExposureController {
     public ApiResponse<PageResponse<TreatmentExposureDtos.ExposureResponse>> list(
             @RequestParam(required = false) Long trialId,
             @RequestParam(required = false) Long participantId,
+            @RequestParam(required = false) ExposureStatus status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             HttpServletRequest request
     ) {
-        PageRequest pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "startDate"));
-        return ApiResponse.ok(exposureService.list(trialId, participantId, pageable), RequestIdFilter.currentRequestId(request));
+        PageRequest pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 500),
+                Sort.by(Sort.Direction.DESC, "startDate").and(Sort.by(Sort.Direction.DESC, "id")));
+        return ApiResponse.ok(exposureService.list(trialId, participantId, status, pageable), RequestIdFilter.currentRequestId(request));
     }
 
     @GetMapping("/treatment-exposures/{id}")
@@ -59,6 +61,13 @@ public class TreatmentExposureController {
             HttpServletRequest request
     ) {
         return ApiResponse.ok(exposureService.update(id, req), "Treatment exposure updated", RequestIdFilter.currentRequestId(request));
+    }
+
+    @DeleteMapping("/treatment-exposures/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<Void> delete(@PathVariable Long id, HttpServletRequest request) {
+        exposureService.delete(id);
+        return ApiResponse.ok(null, "Treatment exposure deleted", RequestIdFilter.currentRequestId(request));
     }
 
     @GetMapping("/participants/{id}/treatment-exposures")
@@ -78,6 +87,13 @@ public class TreatmentExposureController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok(exposureService.addConcomitantMedication(req),
                         "Concomitant medication recorded", RequestIdFilter.currentRequestId(request)));
+    }
+
+    @DeleteMapping("/concomitant-medications/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INVESTIGATOR', 'RESEARCH_COORDINATOR')")
+    public ApiResponse<Void> deleteConMed(@PathVariable Long id, HttpServletRequest request) {
+        exposureService.deleteConcomitantMedication(id);
+        return ApiResponse.ok(null, "Concomitant medication deleted", RequestIdFilter.currentRequestId(request));
     }
 
     @GetMapping("/participants/{id}/concomitant-medications")

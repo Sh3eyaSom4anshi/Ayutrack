@@ -42,7 +42,7 @@ public class ParticipantController {
             @RequestParam(defaultValue = "20") int size,
             HttpServletRequest request
     ) {
-        PageRequest pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.ASC, "id"));
+        PageRequest pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 500), Sort.by(Sort.Direction.DESC, "id"));
         return ApiResponse.ok(participantService.list(trialId, siteId, status, search, pageable),
                 RequestIdFilter.currentRequestId(request));
     }
@@ -72,6 +72,13 @@ public class ParticipantController {
         return ApiResponse.ok(participantService.updateStatus(id, req), "Participant status updated", RequestIdFilter.currentRequestId(request));
     }
 
+    @DeleteMapping("/participants/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<Void> delete(@PathVariable Long id, HttpServletRequest request) {
+        participantService.delete(id);
+        return ApiResponse.ok(null, "Participant deleted", RequestIdFilter.currentRequestId(request));
+    }
+
     @GetMapping("/trials/{trialId}/participants")
     public ApiResponse<PageResponse<ParticipantDtos.ParticipantResponse>> listForTrial(
             @PathVariable Long trialId,
@@ -79,7 +86,7 @@ public class ParticipantController {
             @RequestParam(defaultValue = "20") int size,
             HttpServletRequest request
     ) {
-        PageRequest pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.ASC, "id"));
+        PageRequest pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 500), Sort.by(Sort.Direction.DESC, "id"));
         return ApiResponse.ok(participantService.listForTrial(trialId, pageable), RequestIdFilter.currentRequestId(request));
     }
 }

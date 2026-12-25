@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { trialService } from "@/services/trialService";
 import { productService } from "@/services/productService";
 import { safetyService } from "@/services/safetyService";
 import { usePermissions } from "@/hooks/usePermissions";
 import { formatDate, formatPercent } from "@/utils/format";
+import type { TreatmentArm } from "@/types/ctms";
 import { AppShell } from "@/components/trialguard/AppShell";
 import {
   EmptyState,
@@ -34,6 +35,7 @@ export default function TrialDetailPage() {
   const perms = usePermissions();
   const qc = useQueryClient();
   const [armDialogOpen, setArmDialogOpen] = useState(false);
+  const [editingArm, setEditingArm] = useState<TreatmentArm | null>(null);
   const [armForm, setArmForm] = useState({
     armCode: "",
     armName: "",
@@ -78,9 +80,9 @@ export default function TrialDetailPage() {
     enabled: Boolean(trialId),
   });
 
-  const createArmMutation = useMutation({
-    mutationFn: () =>
-      trialService.createTreatmentArm(trialId, {
+  const saveArmMutation = useMutation({
+    mutationFn: () => {
+      const payload = {
         armCode: armForm.armCode.trim(),
         armName: armForm.armName.trim(),
         interventionType: armForm.interventionType,
@@ -91,13 +93,29 @@ export default function TrialDetailPage() {
         frequency: armForm.frequency || null,
         plannedDurationDays: Number(armForm.plannedDurationDays) || null,
         controlOrComparator: armForm.controlOrComparator,
-      }),
-    onSuccess: () => {
-      toast.success("Treatment arm added");
-      qc.invalidateQueries({ queryKey: ["trial-arms", trialId] });
-      setArmDialogOpen(false);
+      };
+      return editingArm
+        ? trialService.updateTreatmentArm(trialId, editingArm.id, payload)
+        : trialService.createTreatmentArm(trialId, payload);
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to add treatment arm"),
+    onSuccess: () => {
+      toast.success(editingArm ? "Treatment arm updated" : "Treatment arm added");
+      qc.invalidateQueries({ queryKey: ["trial-arms", trialId] });
+      qc.invalidateQueries({ queryKey: ["treatment-arms"] });
+      setArmDialogOpen(false);
+      setEditingArm(null);
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to save treatment arm"),
+  });
+
+  const deleteArmMutation = useMutation({
+    mutationFn: (armId: number) => trialService.deleteTreatmentArm(trialId, armId),
+    onSuccess: () => {
+      toast.success("Treatment arm removed");
+      qc.invalidateQueries({ queryKey: ["trial-arms", trialId] });
+      qc.invalidateQueries({ queryKey: ["treatment-arms"] });
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to delete treatment arm"),
   });
 
   if (trialQ.isLoading) {
@@ -128,7 +146,24 @@ export default function TrialDetailPage() {
 
   const submitArm = (e: FormEvent) => {
     e.preventDefault();
-    createArmMutation.mutate();
+    saveArmMutation.mutate();
+  };
+
+  const openEditArm = (arm: TreatmentArm) => {
+    setEditingArm(arm);
+    setArmForm({
+      armCode: arm.armCode,
+      armName: arm.armName,
+      interventionType: arm.interventionType || "Ayurvedic Formulation",
+      productId: String(arm.productId),
+      plannedDose: arm.plannedDose != null ? String(arm.plannedDose) : "",
+      doseUnit: arm.doseUnit || "mg",
+      administrationRoute: arm.administrationRoute || "Oral",
+      frequency: arm.frequency || "Twice daily",
+      plannedDurationDays: arm.plannedDurationDays ?? 90,
+      controlOrComparator: arm.controlOrComparator,
+    });
+    setArmDialogOpen(true);
   };
 
   return (
@@ -217,7 +252,25 @@ export default function TrialDetailPage() {
           <TabsContent value="arms" className="space-y-4 p-5">
             <div className="flex justify-end">
               {perms.canManageProducts && (
-                <Button size="sm" onClick={() => setArmDialogOpen(true)}>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setEditingArm(null);
+                    setArmForm({
+                      armCode: "",
+                      armName: "",
+                      interventionType: "Ayurvedic Formulation",
+                      productId: "",
+                      plannedDose: "",
+                      doseUnit: "mg",
+                      administrationRoute: "Oral",
+                      frequency: "Twice daily",
+                      plannedDurationDays: 90,
+                      controlOrComparator: false,
+                    });
+                    setArmDialogOpen(true);
+                  }}
+                >
                   <Plus className="size-4" /> Add treatment arm
                 </Button>
               )}
@@ -230,11 +283,28 @@ export default function TrialDetailPage() {
                   <div key={arm.id} className="rounded-xl border border-border p-4">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-sm font-semibold">{arm.armName}</p>
-                      <StatusBadge
-                        value={arm.controlOrComparator ? "Comparator / Control" : "Investigational"}
-                        tone={arm.controlOrComparator ? "neutral" : "teal"}
-                        dot={false}
-                      />
+                      <div className="flex items-center gap-1.5">
+                        <StatusBadge
+                          value={arm.controlOrComparator ? "Comparator / Control" : "Investigational"}
+                          tone={arm.controlOrComparator ? "neutral" : "teal"}
+                          dot={false}
+                        />
+                        {perms.canManageProducts && (
+                          <>
+                            <Button size="sm" variant="ghost" onClick={() => openEditArm(arm)}>
+                              <Pencil className="size-3.5" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="text-destructive hover:text-destructive"
+                              onClick={() => deleteArmMutation.mutate(arm.id)}
+                            >
+                              <Trash2 className="size-3.5" />
+                            </Button>
+                          </>
+                        )}
+                      </div>
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {arm.armCode} · {arm.productName} ({arm.productCode})
@@ -316,13 +386,13 @@ export default function TrialDetailPage() {
       <Dialog open={armDialogOpen} onOpenChange={setArmDialogOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Add treatment arm</DialogTitle>
+            <DialogTitle>{editingArm ? `Edit ${editingArm.armCode}` : "Add treatment arm"}</DialogTitle>
           </DialogHeader>
           <form onSubmit={submitArm} className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label>Arm code</Label>
-                <Input required value={armForm.armCode} onChange={(e) => setArmForm({ ...armForm, armCode: e.target.value })} />
+                <Input required disabled={Boolean(editingArm)} value={armForm.armCode} onChange={(e) => setArmForm({ ...armForm, armCode: e.target.value })} />
               </div>
               <div className="space-y-1">
                 <Label>Arm name</Label>
@@ -359,7 +429,9 @@ export default function TrialDetailPage() {
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setArmDialogOpen(false)}>Cancel</Button>
-              <Button type="submit" disabled={createArmMutation.isPending}>Add arm</Button>
+              <Button type="submit" disabled={saveArmMutation.isPending}>
+                {saveArmMutation.isPending ? "Saving…" : editingArm ? "Save changes" : "Add arm"}
+              </Button>
             </DialogFooter>
           </form>
         </DialogContent>

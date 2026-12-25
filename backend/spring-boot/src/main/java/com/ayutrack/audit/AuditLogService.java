@@ -86,14 +86,10 @@ public class AuditLogService {
 
     @Transactional(readOnly = true)
     public PageResponse<AuditLogResponse> listLogs(String action, String entityType, String entityId, Pageable pageable) {
-        Page<AuditLog> page;
-        if (entityType != null && entityId != null) {
-            page = auditLogRepository.findByEntityTypeAndEntityId(entityType, entityId, pageable);
-        } else if (action != null && !action.isBlank()) {
-            page = auditLogRepository.findByAction(action, pageable);
-        } else {
-            page = auditLogRepository.findAll(pageable);
-        }
+        String a = (action != null && !action.isBlank()) ? action.trim() : null;
+        String et = (entityType != null && !entityType.isBlank()) ? entityType.trim() : null;
+        String eid = (entityId != null && !entityId.isBlank()) ? entityId.trim() : null;
+        Page<AuditLog> page = auditLogRepository.searchLogs(a, et, eid, pageable);
         return PageResponse.from(page.map(AuditLogResponse::from));
     }
 }

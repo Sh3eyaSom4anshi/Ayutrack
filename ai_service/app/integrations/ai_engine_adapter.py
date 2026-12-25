@@ -679,6 +679,97 @@ class AiEngineAdapter:
             add_tier1_sites=add_tier1_sites,
         )
 
+    def simulate_what_if_live(
+        self,
+        metrics: Dict[str, Any],
+        recruitment_boost_pct: float,
+        overdue_reduction_pct: float,
+        add_tier1_sites: int,
+    ) -> Dict[str, Any]:
+
+        engine = self._get_twin_engine()
+
+        total_v = int(metrics["total_visits"])
+        base_overdue = int(metrics["overdue_visits"])
+        base_overdue_ratio = (base_overdue / total_v) if total_v > 0 else 0.0
+        base_rec_rate = float(metrics["recruitment_rate"])
+        base_vis_rate = float(metrics["visit_completion_rate"])
+        base_planned = int(metrics["planned_participants"])
+        base_enrolled = int(metrics["enrolled_participants"])
+        base_sites = int(metrics["active_sites"])
+        base_delay = float(metrics["mean_site_activation_delay"])
+        deviations = int(metrics["protocol_deviations"])
+
+        base_health = engine.calculate_trial_health_score(
+            recruitment_rate=base_rec_rate,
+            visit_completion_rate=base_vis_rate,
+            overdue_visit_ratio=base_overdue_ratio,
+            protocol_deviations=deviations,
+            mean_activation_delay=base_delay,
+        )
+
+        sim_enrolled = int(round(base_enrolled * (1.0 + recruitment_boost_pct / 100.0)))
+        if add_tier1_sites > 0:
+            sim_enrolled += add_tier1_sites * 35
+
+        sim_planned = base_planned + (add_tier1_sites * 40)
+        sim_rec_rate = min(1.0, sim_enrolled / max(1, sim_planned))
+
+        sim_overdue = max(0, int(round(base_overdue * (1.0 - overdue_reduction_pct / 100.0))))
+        sim_comp_rate = (
+            (total_v - sim_overdue) / total_v
+            if total_v > 0
+            else base_vis_rate
+        )
+        sim_overdue_ratio = (sim_overdue / total_v) if total_v > 0 else 0.0
+
+        effective_base_sites = max(1, base_sites)
+        if add_tier1_sites > 0:
+            sim_activation_delay = (
+                (base_delay * effective_base_sites) + (12.0 * add_tier1_sites)
+            ) / (effective_base_sites + add_tier1_sites)
+        else:
+            sim_activation_delay = base_delay
+
+        sim_health = engine.calculate_trial_health_score(
+            recruitment_rate=sim_rec_rate,
+            visit_completion_rate=sim_comp_rate,
+            overdue_visit_ratio=sim_overdue_ratio,
+            protocol_deviations=deviations,
+            mean_activation_delay=sim_activation_delay,
+        )
+
+        def _tier(score: float) -> str:
+            return "Optimal" if score >= 80 else ("Watchlist" if score >= 65 else "Critical")
+
+        return {
+            "trial_id": metrics["trial_code"],
+            "scenario": {
+                "recruitment_boost_pct": recruitment_boost_pct,
+                "overdue_reduction_pct": overdue_reduction_pct,
+                "added_tier1_sites": add_tier1_sites,
+            },
+            "baseline": {
+                "health_score": base_health,
+                "health_tier": _tier(base_health),
+                "enrolled_participants": base_enrolled,
+                "recruitment_rate": round(base_rec_rate, 4),
+                "overdue_visits": base_overdue,
+                "active_sites": base_sites,
+                "visit_completion_rate": round(base_vis_rate, 4),
+            },
+            "simulated": {
+                "health_score": sim_health,
+                "health_tier": _tier(sim_health),
+                "enrolled_participants": sim_enrolled,
+                "recruitment_rate": round(sim_rec_rate, 4),
+                "overdue_visits": sim_overdue,
+                "active_sites": base_sites + add_tier1_sites,
+                "visit_completion_rate": round(sim_comp_rate, 4),
+                "health_score_delta": round(sim_health - base_health, 2),
+            },
+        }
+
     # ---------------------------------------------------------
     # FEDERATED LEARNING SIMULATION
     # ---------------------------------------------------------

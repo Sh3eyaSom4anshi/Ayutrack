@@ -42,7 +42,7 @@ public class InvestigationalProductController {
             @RequestParam(defaultValue = "20") int size,
             HttpServletRequest request
     ) {
-        PageRequest pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.ASC, "id"));
+        PageRequest pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 500), Sort.by(Sort.Direction.DESC, "id"));
         return ApiResponse.ok(productService.list(search, status, pageable), RequestIdFilter.currentRequestId(request));
     }
 
@@ -59,6 +59,13 @@ public class InvestigationalProductController {
             HttpServletRequest request
     ) {
         return ApiResponse.ok(productService.update(id, req), "Investigational product updated", RequestIdFilter.currentRequestId(request));
+    }
+
+    @DeleteMapping("/products/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<Void> delete(@PathVariable Long id, HttpServletRequest request) {
+        productService.delete(id);
+        return ApiResponse.ok(null, "Investigational product deleted", RequestIdFilter.currentRequestId(request));
     }
 
     @PatchMapping("/products/{id}/status")
@@ -82,6 +89,29 @@ public class InvestigationalProductController {
                 .body(ApiResponse.ok(productService.addIngredient(id, req), "Ingredient added", RequestIdFilter.currentRequestId(request)));
     }
 
+    @PutMapping("/products/{productId}/ingredients/{ingredientId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'RESEARCH_COORDINATOR')")
+    public ApiResponse<ProductDtos.IngredientResponse> updateIngredient(
+            @PathVariable Long productId,
+            @PathVariable Long ingredientId,
+            @Valid @RequestBody ProductDtos.IngredientRequest req,
+            HttpServletRequest request
+    ) {
+        return ApiResponse.ok(productService.updateIngredient(productId, ingredientId, req),
+                "Ingredient updated", RequestIdFilter.currentRequestId(request));
+    }
+
+    @DeleteMapping("/products/{productId}/ingredients/{ingredientId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'RESEARCH_COORDINATOR')")
+    public ApiResponse<Void> deleteIngredient(
+            @PathVariable Long productId,
+            @PathVariable Long ingredientId,
+            HttpServletRequest request
+    ) {
+        productService.deleteIngredient(productId, ingredientId);
+        return ApiResponse.ok(null, "Ingredient deleted", RequestIdFilter.currentRequestId(request));
+    }
+
     @PostMapping("/trials/{trialId}/treatment-arms")
     @PreAuthorize("hasAnyRole('ADMIN', 'RESEARCH_COORDINATOR')")
     public ResponseEntity<ApiResponse<ProductDtos.TreatmentArmResponse>> createTreatmentArm(
@@ -91,6 +121,29 @@ public class InvestigationalProductController {
     ) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok(productService.createTreatmentArm(trialId, req), "Treatment arm created", RequestIdFilter.currentRequestId(request)));
+    }
+
+    @PutMapping("/trials/{trialId}/treatment-arms/{armId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'RESEARCH_COORDINATOR')")
+    public ApiResponse<ProductDtos.TreatmentArmResponse> updateTreatmentArm(
+            @PathVariable Long trialId,
+            @PathVariable Long armId,
+            @Valid @RequestBody ProductDtos.TreatmentArmRequest req,
+            HttpServletRequest request
+    ) {
+        return ApiResponse.ok(productService.updateTreatmentArm(trialId, armId, req),
+                "Treatment arm updated", RequestIdFilter.currentRequestId(request));
+    }
+
+    @DeleteMapping("/trials/{trialId}/treatment-arms/{armId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'RESEARCH_COORDINATOR')")
+    public ApiResponse<Void> deleteTreatmentArm(
+            @PathVariable Long trialId,
+            @PathVariable Long armId,
+            HttpServletRequest request
+    ) {
+        productService.deleteTreatmentArm(trialId, armId);
+        return ApiResponse.ok(null, "Treatment arm deleted", RequestIdFilter.currentRequestId(request));
     }
 
     @GetMapping("/trials/{trialId}/treatment-arms")

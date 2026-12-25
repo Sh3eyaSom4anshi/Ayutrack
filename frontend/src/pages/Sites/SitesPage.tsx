@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Building2, Link2, Pencil, Plus } from "lucide-react";
+import { Building2, Link2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { siteService } from "@/services/siteService";
 import { trialService } from "@/services/trialService";
@@ -51,15 +51,16 @@ export default function SitesPage() {
   const [assignSite, setAssignSite] = useState<ResearchSite | null>(null);
   const [assignTrialId, setAssignTrialId] = useState("");
   const [editing, setEditing] = useState<ResearchSite | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ResearchSite | null>(null);
   const [form, setForm] = useState(EMPTY_SITE);
 
   const sitesQ = useQuery({
     queryKey: ["sites-list"],
-    queryFn: ({ signal }) => siteService.list({ page: 0, size: 150 }, signal),
+    queryFn: ({ signal }) => siteService.list({ page: 0, size: 500 }, signal),
   });
   const trialsQ = useQuery({
     queryKey: ["sites-trials-ref"],
-    queryFn: ({ signal }) => trialService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => trialService.list({ page: 0, size: 500 }, signal),
     enabled: Boolean(assignSite),
   });
 
@@ -67,6 +68,7 @@ export default function SitesPage() {
     mutationFn: () => {
       const payload = {
         ...form,
+        contactEmail: form.contactEmail.trim() || null,
         qualityScore: Number(form.qualityScore) || 0,
         activeInvestigators: Number(form.activeInvestigators) || 1,
       };
@@ -75,10 +77,24 @@ export default function SitesPage() {
     onSuccess: () => {
       toast.success(editing ? "Research site updated" : "Research site created");
       qc.invalidateQueries({ queryKey: ["sites-list"] });
+      qc.invalidateQueries({ queryKey: ["dash-sites"] });
+      qc.invalidateQueries({ queryKey: ["mon-sites"] });
       setDialogOpen(false);
       setEditing(null);
     },
     onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to save site"),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => siteService.delete(id),
+    onSuccess: () => {
+      toast.success("Research site deleted");
+      qc.invalidateQueries({ queryKey: ["sites-list"] });
+      qc.invalidateQueries({ queryKey: ["dash-sites"] });
+      qc.invalidateQueries({ queryKey: ["mon-sites"] });
+      setDeleteTarget(null);
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to delete site"),
   });
 
   const assignMutation = useMutation({
@@ -89,6 +105,8 @@ export default function SitesPage() {
       }),
     onSuccess: () => {
       toast.success("Site assigned to trial");
+      qc.invalidateQueries({ queryKey: ["trial-sites", assignTrialId] });
+      qc.invalidateQueries({ queryKey: ["trials-list"] });
       setAssignSite(null);
       setAssignTrialId("");
     },
@@ -152,14 +170,28 @@ export default function SitesPage() {
       key: "actions",
       header: "Actions",
       render: (r) =>
-        perms.canManageSites ? (
+        perms.canManageSites || perms.canDeleteSites ? (
           <div className="flex gap-1.5">
-            <Button variant="outline" size="sm" onClick={() => openEdit(r)}>
-              <Pencil className="size-3.5" /> Edit
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => setAssignSite(r)}>
-              <Link2 className="size-3.5" /> Assign
-            </Button>
+            {perms.canManageSites && (
+              <>
+                <Button variant="outline" size="sm" onClick={() => openEdit(r)}>
+                  <Pencil className="size-3.5" /> Edit
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => setAssignSite(r)}>
+                  <Link2 className="size-3.5" /> Assign
+                </Button>
+              </>
+            )}
+            {perms.canDeleteSites && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive hover:text-destructive"
+                onClick={() => setDeleteTarget(r)}
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            )}
           </div>
         ) : (
           <span className="text-xs text-muted-foreground">Read only</span>
@@ -284,6 +316,27 @@ export default function SitesPage() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setAssignSite(null)}>Cancel</Button>
             <Button disabled={!assignTrialId || assignMutation.isPending} onClick={() => assignMutation.mutate()}>Assign</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={Boolean(deleteTarget)} onOpenChange={(o) => !o && setDeleteTarget(null)}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Delete site {deleteTarget?.siteCode}?</DialogTitle>
+            <DialogDescription>
+              Sites currently assigned to clinical trials cannot be deleted to preserve clinical trial integrity.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteTarget(null)}>Cancel</Button>
+            <Button
+              variant="destructive"
+              disabled={deleteMutation.isPending}
+              onClick={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}
+            >
+              {deleteMutation.isPending ? "Deleting…" : "Delete"}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

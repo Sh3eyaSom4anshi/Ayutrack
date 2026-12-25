@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { trialService } from "@/services/trialService";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -50,11 +50,12 @@ export default function TrialsPage() {
   const [phaseFilter, setPhaseFilter] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Trial | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Trial | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
 
   const trialsQ = useQuery({
     queryKey: ["trials-list"],
-    queryFn: ({ signal }) => trialService.list({ page: 0, size: 200 }, signal),
+    queryFn: ({ signal }) => trialService.list({ page: 0, size: 500 }, signal),
   });
 
   const saveMutation = useMutation({
@@ -81,11 +82,28 @@ export default function TrialsPage() {
       toast.success(editing ? "Clinical trial updated" : "Clinical trial created");
       qc.invalidateQueries({ queryKey: ["trials-list"] });
       qc.invalidateQueries({ queryKey: ["dash-trials"] });
+      qc.invalidateQueries({ queryKey: ["sim-trials"] });
+      qc.invalidateQueries({ queryKey: ["ri-trials"] });
       setDialogOpen(false);
       setEditing(null);
     },
     onError: (err) => {
       toast.error(err instanceof Error ? err.message : "Failed to save trial");
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => trialService.deactivate(id),
+    onSuccess: () => {
+      toast.success("Clinical trial deactivated");
+      qc.invalidateQueries({ queryKey: ["trials-list"] });
+      qc.invalidateQueries({ queryKey: ["dash-trials"] });
+      qc.invalidateQueries({ queryKey: ["sim-trials"] });
+      qc.invalidateQueries({ queryKey: ["ri-trials"] });
+      setDeleteTarget(null);
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Failed to deactivate trial");
     },
   });
 
@@ -162,17 +180,34 @@ export default function TrialsPage() {
       key: "actions",
       header: "Actions",
       render: (r) =>
-        perms.canManageTrials ? (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              openEdit(r);
-            }}
-          >
-            <Pencil className="size-3.5" /> Edit
-          </Button>
+        perms.canManageTrials || perms.canDeleteTrials ? (
+          <div className="flex gap-1.5">
+            {perms.canManageTrials && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openEdit(r);
+                }}
+              >
+                <Pencil className="size-3.5" /> Edit
+              </Button>
+            )}
+            {perms.canDeleteTrials && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive hover:text-destructive"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDeleteTarget(r);
+                }}
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            )}
+          </div>
         ) : (
           <span className="text-xs text-muted-foreground">View</span>
         ),
@@ -345,6 +380,27 @@ export default function TrialsPage() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={Boolean(deleteTarget)} onOpenChange={(o) => !o && setDeleteTarget(null)}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Deactivate trial {deleteTarget?.trialCode}?</DialogTitle>
+            <DialogDescription>
+              This marks the clinical trial inactive and hides it from active listings while preserving clinical audit history.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteTarget(null)}>Cancel</Button>
+            <Button
+              variant="destructive"
+              disabled={deleteMutation.isPending}
+              onClick={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}
+            >
+              {deleteMutation.isPending ? "Deactivating…" : "Deactivate"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </AppShell>

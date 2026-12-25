@@ -131,7 +131,8 @@ public class AiClientDtos {
             @JsonProperty("trial_id") String trialId,
             @JsonProperty("recruitment_boost_pct") double recruitmentBoostPct,
             @JsonProperty("overdue_reduction_pct") double overdueReductionPct,
-            @JsonProperty("add_tier1_sites") int addTier1Sites
+            @JsonProperty("add_tier1_sites") int addTier1Sites,
+            @JsonProperty("live_metrics") LiveDigitalTwinComputeRequest liveMetrics
     ) {}
 
     public record FederatedSimulateAiRequest(

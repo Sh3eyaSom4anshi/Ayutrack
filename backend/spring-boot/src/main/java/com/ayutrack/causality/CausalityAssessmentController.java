@@ -41,7 +41,8 @@ public class CausalityAssessmentController {
             @RequestParam(defaultValue = "20") int size,
             HttpServletRequest request
     ) {
-        PageRequest pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "createdAt"));
+        PageRequest pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 500),
+                Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by(Sort.Direction.DESC, "id")));
         return ApiResponse.ok(causalityService.list(pageable), RequestIdFilter.currentRequestId(request));
     }
 

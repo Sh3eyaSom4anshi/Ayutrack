@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertOctagon, Plus, Scale, ShieldAlert } from "lucide-react";
+import { AlertOctagon, Pencil, Plus, Scale, ShieldAlert, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { safetyService } from "@/services/safetyService";
 import { participantService } from "@/services/participantService";
@@ -72,6 +72,7 @@ export default function PharmacovigilancePage({ view = "adverse-events" }: { vie
   const [statusFilter, setStatusFilter] = useState("");
   const [selectedEvent, setSelectedEvent] = useState<AdverseEvent | null>(null);
   const [aeDialogOpen, setAeDialogOpen] = useState(false);
+  const [editingAe, setEditingAe] = useState<AdverseEvent | null>(null);
   const [causalityDialogOpen, setCausalityDialogOpen] = useState(false);
 
   const [aeForm, setAeForm] = useState({
@@ -98,12 +99,12 @@ export default function PharmacovigilancePage({ view = "adverse-events" }: { vie
 
   const eventsQ = useQuery({
     queryKey: ["safety-events-all"],
-    queryFn: ({ signal }) => safetyService.listAdverseEvents({ page: 0, size: 200 }, signal),
+    queryFn: ({ signal }) => safetyService.listAdverseEvents({ page: 0, size: 500 }, signal),
   });
 
   const causalityAllQ = useQuery({
     queryKey: ["causality-all"],
-    queryFn: ({ signal }) => safetyService.listCausalityAssessments({ page: 0, size: 200 }, signal),
+    queryFn: ({ signal }) => safetyService.listCausalityAssessments({ page: 0, size: 500 }, signal),
   });
 
   const selectedCausalityQ = useQuery({
@@ -114,24 +115,21 @@ export default function PharmacovigilancePage({ view = "adverse-events" }: { vie
 
   const partsQ = useQuery({
     queryKey: ["safety-parts-ref"],
-    queryFn: ({ signal }) => participantService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => participantService.list({ page: 0, size: 500 }, signal),
     enabled: aeDialogOpen,
   });
 
   const productsQ = useQuery({
     queryKey: ["safety-products-ref"],
-    queryFn: ({ signal }) => productService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => productService.list({ page: 0, size: 500 }, signal),
     enabled: causalityDialogOpen,
   });
 
-  const createAeMutation = useMutation({
+  const saveAeMutation = useMutation({
     mutationFn: () => {
-      const part = (partsQ.data?.items || []).find((p) => String(p.id) === aeForm.participantId);
-      return safetyService.createAdverseEvent({
+      const payload = {
         eventCode: aeForm.eventCode.trim(),
         participantId: Number(aeForm.participantId),
-        trialId: part?.trialId,
-        siteId: part?.siteId,
         eventTerm: aeForm.eventTerm.trim(),
         eventDescription: aeForm.eventDescription.trim(),
         eventDate: aeForm.eventDate,
@@ -139,14 +137,37 @@ export default function PharmacovigilancePage({ view = "adverse-events" }: { vie
         serious: aeForm.serious,
         expectedness: aeForm.expectedness,
         eventStatus: aeForm.eventStatus,
-      });
+      };
+      return editingAe
+        ? safetyService.updateAdverseEvent(editingAe.id, payload)
+        : safetyService.createAdverseEvent(payload);
     },
-    onSuccess: () => {
-      toast.success("Adverse event recorded");
+    onSuccess: (saved) => {
+      toast.success(editingAe ? "Adverse event updated" : "Adverse event recorded");
       qc.invalidateQueries({ queryKey: ["safety-events-all"] });
+      qc.invalidateQueries({ queryKey: ["dash-events"] });
+      qc.invalidateQueries({ queryKey: ["shell-safety-alerts"] });
+      if (selectedEvent && editingAe && selectedEvent.id === editingAe.id) {
+        setSelectedEvent(saved);
+      }
       setAeDialogOpen(false);
+      setEditingAe(null);
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to create event"),
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to save event"),
+  });
+
+  const deleteAeMutation = useMutation({
+    mutationFn: (id: number) => safetyService.deleteAdverseEvent(id),
+    onSuccess: (_, deletedId) => {
+      toast.success("Adverse event deleted");
+      qc.invalidateQueries({ queryKey: ["safety-events-all"] });
+      qc.invalidateQueries({ queryKey: ["dash-events"] });
+      qc.invalidateQueries({ queryKey: ["shell-safety-alerts"] });
+      if (selectedEvent && selectedEvent.id === deletedId) {
+        setSelectedEvent(null);
+      }
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to delete event"),
   });
 
   const createCausalityMutation = useMutation({
@@ -209,6 +230,54 @@ export default function PharmacovigilancePage({ view = "adverse-events" }: { vie
     { key: "date", header: "Onset date", sortValue: (r) => r.eventDate, render: (r) => <span className="text-xs">{formatDate(r.eventDate)}</span> },
     { key: "deadline", header: "Deadline", render: (r) => <span className="text-xs">{formatDate(r.reportingDeadline)}</span> },
     { key: "status", header: "Status", sortValue: (r) => r.eventStatus, render: (r) => <StatusBadge value={r.eventStatus} /> },
+    {
+      key: "actions",
+      header: "Actions",
+      render: (r) =>
+        perms.canManageSafetyEvents || perms.isAdmin ? (
+          <div className="flex gap-1.5">
+            {perms.canManageSafetyEvents && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setEditingAe(r);
+                  setAeForm({
+                    eventCode: r.eventCode,
+                    participantId: String(r.participantId),
+                    eventTerm: r.eventTerm,
+                    eventDescription: r.eventDescription,
+                    eventDate: r.eventDate,
+                    severity: r.severity,
+                    serious: r.serious,
+                    expectedness: r.expectedness || "Unexpected",
+                    eventStatus: r.eventStatus,
+                  });
+                  setAeDialogOpen(true);
+                }}
+              >
+                <Pencil className="size-3.5" /> Edit
+              </Button>
+            )}
+            {perms.isAdmin && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive hover:text-destructive"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  deleteAeMutation.mutate(r.id);
+                }}
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            )}
+          </div>
+        ) : (
+          <span className="text-xs text-muted-foreground">View</span>
+        ),
+    },
   ];
 
   const causalityCols: Column<CausalityAssessment>[] = [
@@ -230,7 +299,23 @@ export default function PharmacovigilancePage({ view = "adverse-events" }: { vie
         actions={
           <>
             {(view === "adverse-events" || view === "serious-events") && perms.canManageSafetyEvents && (
-              <Button onClick={() => setAeDialogOpen(true)}>
+              <Button
+                onClick={() => {
+                  setEditingAe(null);
+                  setAeForm({
+                    eventCode: "",
+                    participantId: "",
+                    eventTerm: "",
+                    eventDescription: "",
+                    eventDate: new Date().toISOString().slice(0, 10),
+                    severity: "MODERATE",
+                    serious: view === "serious-events",
+                    expectedness: "Unexpected",
+                    eventStatus: "OPEN",
+                  });
+                  setAeDialogOpen(true);
+                }}
+              >
                 <Plus className="size-4" /> Report event
               </Button>
             )}
@@ -361,15 +446,15 @@ export default function PharmacovigilancePage({ view = "adverse-events" }: { vie
         </SheetContent>
       </Sheet>
 
-      <Dialog open={aeDialogOpen} onOpenChange={setAeDialogOpen}>
+      <Dialog open={aeDialogOpen} onOpenChange={(o) => { setAeDialogOpen(o); if (!o) setEditingAe(null); }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Report adverse event</DialogTitle>
+            <DialogTitle>{editingAe ? `Edit ${editingAe.eventCode}` : "Report adverse event"}</DialogTitle>
             <DialogDescription>Record clinical event details separately from causality assessment.</DialogDescription>
           </DialogHeader>
-          <form onSubmit={(e: FormEvent) => { e.preventDefault(); createAeMutation.mutate(); }} className="space-y-3">
+          <form onSubmit={(e: FormEvent) => { e.preventDefault(); saveAeMutation.mutate(); }} className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1"><Label>Event code</Label><Input required value={aeForm.eventCode} onChange={(e) => setAeForm({ ...aeForm, eventCode: e.target.value })} /></div>
+              <div className="space-y-1"><Label>Event code</Label><Input required disabled={Boolean(editingAe)} value={aeForm.eventCode} onChange={(e) => setAeForm({ ...aeForm, eventCode: e.target.value })} /></div>
               <div className="space-y-1"><Label>Onset date</Label><Input type="date" required value={aeForm.eventDate} onChange={(e) => setAeForm({ ...aeForm, eventDate: e.target.value })} /></div>
             </div>
             <div className="space-y-1">
@@ -380,14 +465,15 @@ export default function PharmacovigilancePage({ view = "adverse-events" }: { vie
               </select>
             </div>
             <div className="space-y-1"><Label>Event term</Label><Input required value={aeForm.eventTerm} onChange={(e) => setAeForm({ ...aeForm, eventTerm: e.target.value })} /></div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1"><Label>Severity</Label><select value={aeForm.severity} onChange={(e) => setAeForm({ ...aeForm, severity: e.target.value })} className="h-9 w-full rounded-md border border-input bg-card px-2.5 text-sm">{EVENT_SEVERITIES.map((s) => <option key={s} value={s}>{s}</option>)}</select></div>
-              <label className="flex items-center gap-2 pt-6 text-xs"><input type="checkbox" checked={aeForm.serious} onChange={(e) => setAeForm({ ...aeForm, serious: e.target.checked })} /> Serious Adverse Event (SAE)</label>
+              <div className="space-y-1"><Label>Status</Label><select value={aeForm.eventStatus} onChange={(e) => setAeForm({ ...aeForm, eventStatus: e.target.value })} className="h-9 w-full rounded-md border border-input bg-card px-2.5 text-sm">{EVENT_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}</select></div>
+              <label className="flex items-center gap-2 pt-6 text-xs"><input type="checkbox" checked={aeForm.serious} onChange={(e) => setAeForm({ ...aeForm, serious: e.target.checked })} /> SAE</label>
             </div>
             <div className="space-y-1"><Label>Description</Label><Textarea required rows={2} value={aeForm.eventDescription} onChange={(e) => setAeForm({ ...aeForm, eventDescription: e.target.value })} /></div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setAeDialogOpen(false)}>Cancel</Button>
-              <Button type="submit" disabled={createAeMutation.isPending}>Submit event</Button>
+              <Button type="submit" disabled={saveAeMutation.isPending}>{editingAe ? "Save changes" : "Submit event"}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

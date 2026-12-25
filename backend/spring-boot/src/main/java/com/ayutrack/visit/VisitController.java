@@ -39,12 +39,14 @@ public class VisitController {
             @RequestParam(required = false) Long trialId,
             @RequestParam(required = false) Long participantId,
             @RequestParam(required = false) VisitStatus status,
+            @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             HttpServletRequest request
     ) {
-        PageRequest pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "scheduledDate"));
-        return ApiResponse.ok(visitService.list(trialId, participantId, status, pageable), RequestIdFilter.currentRequestId(request));
+        PageRequest pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 1000),
+                Sort.by(Sort.Direction.DESC, "scheduledDate").and(Sort.by(Sort.Direction.DESC, "id")));
+        return ApiResponse.ok(visitService.list(trialId, participantId, status, search, pageable), RequestIdFilter.currentRequestId(request));
     }
 
     @GetMapping("/visits/{id}")
@@ -60,6 +62,13 @@ public class VisitController {
             HttpServletRequest request
     ) {
         return ApiResponse.ok(visitService.update(id, req), "Visit updated", RequestIdFilter.currentRequestId(request));
+    }
+
+    @DeleteMapping("/visits/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'RESEARCH_COORDINATOR')")
+    public ApiResponse<Void> delete(@PathVariable Long id, HttpServletRequest request) {
+        visitService.delete(id);
+        return ApiResponse.ok(null, "Visit deleted", RequestIdFilter.currentRequestId(request));
     }
 
     @GetMapping("/participants/{id}/visits")

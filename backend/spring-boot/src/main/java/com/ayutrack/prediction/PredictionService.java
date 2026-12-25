@@ -6,12 +6,15 @@ import com.ayutrack.aiintegration.AiClientDtos;
 import com.ayutrack.aiintegration.AiServiceClient;
 import com.ayutrack.audit.AuditLogService;
 import com.ayutrack.clinicaltrial.ClinicalTrial;
+import com.ayutrack.clinicaltrial.ClinicalTrialRepository;
 import com.ayutrack.clinicaltrial.ClinicalTrialService;
 import com.ayutrack.common.PageResponse;
 import com.ayutrack.exception.AiServiceException;
 import com.ayutrack.exception.ResourceNotFoundException;
 import com.ayutrack.participant.Participant;
 import com.ayutrack.participant.ParticipantService;
+import com.ayutrack.researchsite.TrialSite;
+import com.ayutrack.researchsite.TrialSiteRepository;
 import com.ayutrack.security.SecurityUtils;
 import com.ayutrack.treatmentexposure.ConcomitantMedication;
 import com.ayutrack.treatmentexposure.ConcomitantMedicationRepository;
@@ -44,6 +47,8 @@ public class PredictionService {
     private final AiServiceClient aiServiceClient;
     private final ParticipantService participantService;
     private final ClinicalTrialService trialService;
+    private final ClinicalTrialRepository trialRepository;
+    private final TrialSiteRepository trialSiteRepository;
     private final AdverseEventRepository aeRepository;
     private final VisitRepository visitRepository;
     private final TreatmentExposureRepository exposureRepository;
@@ -57,6 +62,8 @@ public class PredictionService {
             AiServiceClient aiServiceClient,
             ParticipantService participantService,
             ClinicalTrialService trialService,
+            ClinicalTrialRepository trialRepository,
+            TrialSiteRepository trialSiteRepository,
             AdverseEventRepository aeRepository,
             VisitRepository visitRepository,
             TreatmentExposureRepository exposureRepository,
@@ -69,6 +76,8 @@ public class PredictionService {
         this.aiServiceClient = aiServiceClient;
         this.participantService = participantService;
         this.trialService = trialService;
+        this.trialRepository = trialRepository;
+        this.trialSiteRepository = trialSiteRepository;
         this.aeRepository = aeRepository;
         this.visitRepository = visitRepository;
         this.exposureRepository = exposureRepository;
@@ -234,35 +243,45 @@ public class PredictionService {
         );
     }
 
+        @SuppressWarnings("unchecked")
     public Map<String, Object> computeLiveDigitalTwin(Long trialId) {
         ClinicalTrial trial = trialService.findActiveEntity(trialId);
-        List<AdverseEvent> events = aeRepository.search(trial.getId(), null, null, null, Pageable.unpaged()).getContent();
-        int seriousCount = (int) events.stream().filter(AdverseEvent::isSerious).count();
 
-        int safePlanned = trial.getPlannedParticipants() == null ? 0 : Math.max(0, trial.getPlannedParticipants());
-        int safeEnrolled = trial.getEnrolledParticipants() == null ? 0 : Math.max(0, trial.getEnrolledParticipants());
-        int safeSites = trial.getNumberOfSites() == null ? 1 : Math.max(1, trial.getNumberOfSites());
-        int safeTotalVisits = trial.getTotalVisits() == null ? 0 : Math.max(0, trial.getTotalVisits());
-        int safeOverdue = trial.getOverdueVisits() == null ? 0 : Math.max(0, trial.getOverdueVisits());
-        int safeDeviations = trial.getProtocolDeviations() == null ? 0 : Math.max(0, trial.getProtocolDeviations());
-        double safeDelay = trial.getMeanSiteActivationDelay() == null ? 0.0 : clampDouble(trial.getMeanSiteActivationDelay().doubleValue(), 0.0, 365.0);
-
-        AiClientDtos.LiveDigitalTwinComputeRequest payload = new AiClientDtos.LiveDigitalTwinComputeRequest(
-                trial.getTrialCode(),
-                trial.getTrialTitle(),
-                safePlanned,
-                safeEnrolled,
-                clampUnit(trial.getRecruitmentRate() == null ? null : trial.getRecruitmentRate().doubleValue()),
-                safeSites,
-                clampUnit(trial.getVisitCompletionRate() == null ? null : trial.getVisitCompletionRate().doubleValue()),
-                safeTotalVisits,
-                safeOverdue,
-                safeDeviations,
-                safeDelay,
-                events.size(),
-                seriousCount
+        AiClientDtos.LiveDigitalTwinComputeRequest payload = buildLiveTwinPayload(trial);
+        Map<String, Object> response = new LinkedHashMap<>(
+                aiServiceClient.computeLiveTrialTwin(payload, resolveRequestId())
         );
-        return aiServiceClient.computeLiveTrialTwin(payload, resolveRequestId());
+
+        Object dataObj = response.get("data");
+        if (dataObj instanceof Map<?, ?> rawData) {
+            Map<String, Object> dataMap = new LinkedHashMap<>((Map<String, Object>) rawData);
+            List<TrialSite> assignedSites = trialSiteRepository.findByTrialId(trial.getId());
+            if (!assignedSites.isEmpty() && !dataMap.containsKey("sites")) {
+                List<Map<String, Object>> siteBreakdown = assignedSites.stream().map(ts -> {
+                    int planned = ts.getPlannedParticipants() != null ? ts.getPlannedParticipants() : 0;
+                    int enrolled = ts.getEnrolledParticipants() != null ? ts.getEnrolledParticipants() : 0;
+                    double recRate = planned > 0 ? Math.min(1.0, (double) enrolled / planned) : 0.0;
+                    double quality = ts.getSiteQuality() != null ? ts.getSiteQuality().doubleValue() : 0.85;
+                    int deviations = ts.getProtocolDeviations() != null ? ts.getProtocolDeviations() : 0;
+                    double perf = Math.max(0.0, Math.min(100.0,
+                            (0.50 * (recRate * 100.0)) + (0.35 * (quality * 100.0)) - (0.15 * (deviations * 5.0))));
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("site_id", ts.getSite().getSiteCode());
+                    item.put("site_name", ts.getSite().getSiteName());
+                    item.put("planned_participants", planned);
+                    item.put("enrolled_participants", enrolled);
+                    item.put("recruitment_rate", Math.round(recRate * 10000.0) / 10000.0);
+                    item.put("activation_delay_days", ts.getActivationDelayDays() != null ? ts.getActivationDelayDays() : 0);
+                    item.put("protocol_deviations", deviations);
+                    item.put("site_quality", quality);
+                    item.put("site_performance_score", Math.round(perf * 100.0) / 100.0);
+                    return item;
+                }).toList();
+                dataMap.put("sites", siteBreakdown);
+                response.put("data", dataMap);
+            }
+        }
+        return response;
     }
 
     public Map<String, Object> getSyntheticDigitalTwin(String trialCode) {
@@ -270,10 +289,44 @@ public class PredictionService {
     }
 
     public Map<String, Object> simulateWhatIf(PredictionDtos.WhatIfRequest req) {
+        AiClientDtos.LiveDigitalTwinComputeRequest liveMetrics = trialRepository
+                .findByTrialCodeAndDeletedFalse(req.trialCode().trim())
+                .map(this::buildLiveTwinPayload)
+                .orElse(null);
+
         return aiServiceClient.simulateWhatIf(
                 new AiClientDtos.WhatIfSimulationAiRequest(
-                        req.trialCode(), req.recruitmentBoostPct(), req.overdueReductionPct(), req.addTier1Sites()),
+                        req.trialCode(),
+                        req.recruitmentBoostPct(),
+                        req.overdueReductionPct(),
+                        req.addTier1Sites(),
+                        liveMetrics
+                ),
                 resolveRequestId()
+        );
+    }
+
+    private AiClientDtos.LiveDigitalTwinComputeRequest buildLiveTwinPayload(ClinicalTrial trial) {
+        List<AdverseEvent> events = aeRepository.search(trial.getId(), null, null, null, null, Pageable.unpaged()).getContent();
+        int seriousCount = (int) events.stream().filter(AdverseEvent::isSerious).count();
+        int activeSites = trial.getNumberOfSites() > 0
+                ? trial.getNumberOfSites()
+                : trialSiteRepository.findByTrialId(trial.getId()).size();
+
+        return new AiClientDtos.LiveDigitalTwinComputeRequest(
+                trial.getTrialCode(),
+                trial.getTrialTitle(),
+                trial.getPlannedParticipants(),
+                trial.getEnrolledParticipants(),
+                trial.getRecruitmentRate().doubleValue(),
+                activeSites,
+                trial.getVisitCompletionRate().doubleValue(),
+                trial.getTotalVisits(),
+                trial.getOverdueVisits(),
+                trial.getProtocolDeviations(),
+                trial.getMeanSiteActivationDelay().doubleValue(),
+                events.size(),
+                seriousCount
         );
     }
 

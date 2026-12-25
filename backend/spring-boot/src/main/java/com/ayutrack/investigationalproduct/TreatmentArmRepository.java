@@ -9,4 +9,5 @@ public interface TreatmentArmRepository extends JpaRepository<TreatmentArm, Long
     List<TreatmentArm> findByTrialId(Long trialId);
     Optional<TreatmentArm> findByArmCode(String armCode);
     boolean existsByArmCode(String armCode);
+    boolean existsByProductId(Long productId);
 }

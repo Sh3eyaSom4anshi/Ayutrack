@@ -28,6 +28,9 @@ export const participantService = {
   updateStatus(id: number | string, enrollmentStatus: EnrollmentStatus) {
     return apiClient.patch<Participant>(`/api/participants/${id}/status`, { enrollmentStatus });
   },
+  delete(id: number | string) {
+    return apiClient.delete<void>(`/api/participants/${id}`);
+  },
   listVisits(participantId: number | string, signal?: AbortSignal) {
     return apiClient.get<Visit[]>(`/api/participants/${participantId}/visits`, { signal });
   },
@@ -48,6 +51,9 @@ export const participantService = {
   },
   addConMed(payload: Record<string, unknown>) {
     return apiClient.post<ConcomitantMedication>("/api/concomitant-medications", payload);
+  },
+  deleteConMed(id: number | string) {
+    return apiClient.delete<void>(`/api/concomitant-medications/${id}`);
   },
   listAdverseEvents(participantId: number | string, signal?: AbortSignal) {
     return apiClient.get<AdverseEvent[]>(`/api/participants/${participantId}/adverse-events`, {

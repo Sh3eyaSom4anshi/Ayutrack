@@ -211,6 +211,35 @@ def test_digital_twin_and_federated_endpoints(client, auth_headers):
     assert what_if.status_code == 200
     assert what_if.json()["simulated"]["health_score"] >= what_if.json()["baseline"]["health_score"]
 
+    live_what_if = client.post(
+        "/api/v1/ai/digital-twin/simulate",
+        json={
+            "trial_id": "TRIAL_LIVE_ONLY_99",
+            "recruitment_boost_pct": 20.0,
+            "overdue_reduction_pct": 35.0,
+            "add_tier1_sites": 2,
+            "live_metrics": {
+                "trial_code": "TRIAL_LIVE_ONLY_99",
+                "trial_title": "Live MySQL What-If Trial",
+                "planned_participants": 100,
+                "enrolled_participants": 60,
+                "recruitment_rate": 0.60,
+                "active_sites": 3,
+                "visit_completion_rate": 0.85,
+                "total_visits": 120,
+                "overdue_visits": 18,
+                "protocol_deviations": 4,
+                "mean_site_activation_delay": 18.0,
+                "adverse_events_count": 3,
+                "serious_adverse_events": 0,
+            },
+        },
+        headers=auth_headers,
+    )
+    assert live_what_if.status_code == 200
+    assert live_what_if.json()["trial_id"] == "TRIAL_LIVE_ONLY_99"
+    assert live_what_if.json()["simulated"]["health_score"] >= live_what_if.json()["baseline"]["health_score"]
+
     fed = client.get("/api/v1/ai/federated-learning/results", headers=auth_headers)
     assert fed.status_code == 200
     assert fed.json()["algorithm"] == "Balanced Federated Averaging (FedAvg)"

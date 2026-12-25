@@ -37,12 +37,13 @@ public class ResearchSiteController {
     @GetMapping("/sites")
     public ApiResponse<PageResponse<ResearchSiteDtos.SiteResponse>> list(
             @RequestParam(required = false) String search,
+            @RequestParam(required = false) SiteStatus status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             HttpServletRequest request
     ) {
-        PageRequest pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.ASC, "id"));
-        return ApiResponse.ok(siteService.list(search, pageable), RequestIdFilter.currentRequestId(request));
+        PageRequest pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 500), Sort.by(Sort.Direction.DESC, "id"));
+        return ApiResponse.ok(siteService.list(search, status, pageable), RequestIdFilter.currentRequestId(request));
     }
 
     @GetMapping("/sites/{id}")

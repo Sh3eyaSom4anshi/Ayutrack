@@ -55,15 +55,15 @@ export default function RiskIntelligencePage({ view = "detection" }: { view?: In
 
   const trialsQ = useQuery({
     queryKey: ["ri-trials"],
-    queryFn: ({ signal }) => trialService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => trialService.list({ page: 0, size: 500 }, signal),
   });
   const partsQ = useQuery({
     queryKey: ["ri-participants"],
-    queryFn: ({ signal }) => participantService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => participantService.list({ page: 0, size: 500 }, signal),
   });
   const historyQ = useQuery({
     queryKey: ["ri-history"],
-    queryFn: ({ signal }) => aiService.listPredictionHistory({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => aiService.listPredictionHistory({ page: 0, size: 500 }, signal),
   });
 
   const trials = trialsQ.data?.items || [];
@@ -89,6 +89,7 @@ export default function RiskIntelligencePage({ view = "detection" }: { view?: In
     onSuccess: (res) => {
       setLatestResult(res);
       qc.invalidateQueries({ queryKey: ["ri-history"] });
+      qc.invalidateQueries({ queryKey: ["dash-predictions"] });
       toast.success("Risk assessment completed");
     },
     onError: (err) => {
@@ -138,10 +139,12 @@ export default function RiskIntelligencePage({ view = "detection" }: { view?: In
             };
       return aiService.explainPrediction({
         recordId: trial.trialCode,
+     
         modelName: factorModel,
         features,
         topN: factorModel === "recruitment_shortfall" ? 3 : 6,
       });
+     
     },
     onSuccess: (res) => {
       setFactorResult(res);

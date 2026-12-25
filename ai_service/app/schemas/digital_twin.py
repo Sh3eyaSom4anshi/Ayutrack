@@ -4,13 +4,6 @@ from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
 
-class WhatIfSimulationRequest(BaseModel):
-    trial_id: str = Field(..., min_length=1, max_length=64)
-    recruitment_boost_pct: float = Field(0.0, ge=-50.0, le=200.0)
-    overdue_reduction_pct: float = Field(0.0, ge=0.0, le=100.0)
-    add_tier1_sites: int = Field(0, ge=0, le=10)
-
-
 class LiveDigitalTwinComputeRequest(BaseModel):
     trial_code: str = Field(..., min_length=1, max_length=64)
     trial_title: str = Field(..., min_length=1, max_length=255)
@@ -25,6 +18,14 @@ class LiveDigitalTwinComputeRequest(BaseModel):
     mean_site_activation_delay: float = Field(..., ge=0.0)
     adverse_events_count: int = Field(0, ge=0)
     serious_adverse_events: int = Field(0, ge=0)
+
+
+class WhatIfSimulationRequest(BaseModel):
+    trial_id: str = Field(..., min_length=1, max_length=64)
+    recruitment_boost_pct: float = Field(0.0, ge=-50.0, le=200.0)
+    overdue_reduction_pct: float = Field(0.0, ge=0.0, le=100.0)
+    add_tier1_sites: int = Field(0, ge=0, le=10)
+    live_metrics: Optional[LiveDigitalTwinComputeRequest] = None
 
 
 class DigitalTwinResponse(BaseModel):

@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarCheck, Plus } from "lucide-react";
+import { CalendarCheck, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { visitService } from "@/services/visitService";
 import { participantService } from "@/services/participantService";
@@ -27,45 +27,62 @@ export default function VisitsPage() {
   const qc = useQueryClient();
   const [statusFilter, setStatusFilter] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing] = useState<Visit | null>(null);
   const [form, setForm] = useState({
     visitCode: "",
     participantId: "",
     visitNumber: 1,
     visitType: "Follow-up",
     scheduledDate: new Date().toISOString().slice(0, 10),
+    actualDate: "",
     visitStatus: "SCHEDULED",
+    notes: "",
   });
 
   const visitsQ = useQuery({
     queryKey: ["visits-list"],
-    queryFn: ({ signal }) => visitService.list({ page: 0, size: 200 }, signal),
+    queryFn: ({ signal }) => visitService.list({ page: 0, size: 1000 }, signal),
   });
   const partsQ = useQuery({
     queryKey: ["visits-parts-ref"],
-    queryFn: ({ signal }) => participantService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => participantService.list({ page: 0, size: 500 }, signal),
     enabled: dialogOpen,
   });
 
-  const createMutation = useMutation({
+  const saveMutation = useMutation({
     mutationFn: () => {
-      const part = (partsQ.data?.items || []).find((p) => String(p.id) === form.participantId);
-      return visitService.create({
+      const payload = {
         visitCode: form.visitCode.trim(),
         participantId: Number(form.participantId),
-        trialId: part?.trialId,
-        siteId: part?.siteId,
         visitNumber: Number(form.visitNumber),
         visitType: form.visitType,
         scheduledDate: form.scheduledDate,
+        actualDate: form.actualDate || null,
         visitStatus: form.visitStatus,
-      });
+        notes: form.notes.trim() || null,
+      };
+      return editing ? visitService.update(editing.id, payload) : visitService.create(payload);
     },
     onSuccess: () => {
-      toast.success("Visit scheduled");
+      toast.success(editing ? "Visit updated" : "Visit scheduled");
       qc.invalidateQueries({ queryKey: ["visits-list"] });
+      qc.invalidateQueries({ queryKey: ["dash-visits"] });
+      qc.invalidateQueries({ queryKey: ["mon-visits"] });
       setDialogOpen(false);
+      setEditing(null);
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to schedule visit"),
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to save visit"),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => visitService.delete(id),
+    onSuccess: () => {
+      toast.success("Visit deleted");
+      qc.invalidateQueries({ queryKey: ["visits-list"] });
+      qc.invalidateQueries({ queryKey: ["dash-visits"] });
+      qc.invalidateQueries({ queryKey: ["mon-visits"] });
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to delete visit"),
   });
 
   const allVisits = visitsQ.data?.items || [];
@@ -75,6 +92,21 @@ export default function VisitsPage() {
   );
   const count = (s: string) => allVisits.filter((v) => v.visitStatus === s).length;
 
+  const openEdit = (v: Visit) => {
+    setEditing(v);
+    setForm({
+      visitCode: v.visitCode,
+      participantId: String(v.participantId),
+      visitNumber: v.visitNumber,
+      visitType: v.visitType || "FOLLOW_UP",
+      scheduledDate: v.scheduledDate,
+      actualDate: v.actualDate || "",
+      visitStatus: v.visitStatus,
+      notes: v.notes || "",
+    });
+    setDialogOpen(true);
+  };
+
   const columns: Column<Visit>[] = [
     { key: "code", header: "Visit", sortValue: (r) => r.visitCode, render: (r) => <span className="font-medium">{r.visitCode}</span> },
     { key: "participant", header: "Participant", sortValue: (r) => r.participantCode, render: (r) => <span className="text-xs">{r.participantCode}</span> },
@@ -83,11 +115,37 @@ export default function VisitsPage() {
     { key: "scheduled", header: "Scheduled", sortValue: (r) => r.scheduledDate, render: (r) => <span className="text-xs">{formatDate(r.scheduledDate)}</span> },
     { key: "actual", header: "Actual", render: (r) => <span className="text-xs">{formatDate(r.actualDate)}</span> },
     { key: "status", header: "Status", sortValue: (r) => r.visitStatus, render: (r) => <StatusBadge value={r.visitStatus} /> },
+    {
+      key: "actions",
+      header: "Actions",
+      render: (r) =>
+        perms.canManageVisits || perms.canManageTrials ? (
+          <div className="flex gap-1.5">
+            {perms.canManageVisits && (
+              <Button variant="outline" size="sm" onClick={() => openEdit(r)}>
+                <Pencil className="size-3.5" /> Edit
+              </Button>
+            )}
+            {perms.canManageTrials && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive hover:text-destructive"
+                onClick={() => deleteMutation.mutate(r.id)}
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            )}
+          </div>
+        ) : (
+          <span className="text-xs text-muted-foreground">View</span>
+        ),
+    },
   ];
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    createMutation.mutate();
+    saveMutation.mutate();
   };
 
   return (
@@ -98,7 +156,22 @@ export default function VisitsPage() {
         subtitle="Scheduled, completed, missed and overdue clinical study visits."
         actions={
           perms.canManageVisits && (
-            <Button onClick={() => setDialogOpen(true)}>
+            <Button
+              onClick={() => {
+                setEditing(null);
+                setForm({
+                  visitCode: "",
+                  participantId: "",
+                  visitNumber: 1,
+                  visitType: "Follow-up",
+                  scheduledDate: new Date().toISOString().slice(0, 10),
+                  actualDate: "",
+                  visitStatus: "SCHEDULED",
+                  notes: "",
+                });
+                setDialogOpen(true);
+              }}
+            >
               <Plus className="size-4" /> Schedule visit
             </Button>
           )
@@ -123,16 +196,16 @@ export default function VisitsPage() {
         />
       </Section>
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) setEditing(null); }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Schedule visit</DialogTitle>
+            <DialogTitle>{editing ? `Edit ${editing.visitCode}` : "Schedule visit"}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label>Visit code</Label>
-                <Input required value={form.visitCode} onChange={(e) => setForm({ ...form, visitCode: e.target.value })} />
+                <Input required disabled={Boolean(editing)} value={form.visitCode} onChange={(e) => setForm({ ...form, visitCode: e.target.value })} />
               </div>
               <div className="space-y-1">
                 <Label>Visit number</Label>
@@ -148,10 +221,14 @@ export default function VisitsPage() {
                 ))}
               </select>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1">
                 <Label>Scheduled date</Label>
                 <Input type="date" required value={form.scheduledDate} onChange={(e) => setForm({ ...form, scheduledDate: e.target.value })} />
+              </div>
+              <div className="space-y-1">
+                <Label>Actual date</Label>
+                <Input type="date" value={form.actualDate} onChange={(e) => setForm({ ...form, actualDate: e.target.value })} />
               </div>
               <div className="space-y-1">
                 <Label>Status</Label>
@@ -162,7 +239,7 @@ export default function VisitsPage() {
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
-              <Button type="submit" disabled={createMutation.isPending}>Schedule</Button>
+              <Button type="submit" disabled={saveMutation.isPending}>{saveMutation.isPending ? "Saving…" : editing ? "Save changes" : "Schedule"}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

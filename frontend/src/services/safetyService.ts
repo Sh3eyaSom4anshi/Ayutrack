@@ -21,6 +21,9 @@ export const safetyService = {
   updateAdverseEvent(id: number | string, payload: Record<string, unknown>) {
     return apiClient.put<AdverseEvent>(`/api/adverse-events/${id}`, payload);
   },
+  deleteAdverseEvent(id: number | string) {
+    return apiClient.delete<void>(`/api/adverse-events/${id}`);
+  },
   listCausalityAssessments(params: Record<string, unknown> = {}, signal?: AbortSignal) {
     return apiClient.get<PageResponse<CausalityAssessment>>(
       `/api/causality-assessments${buildQuery(params)}`,

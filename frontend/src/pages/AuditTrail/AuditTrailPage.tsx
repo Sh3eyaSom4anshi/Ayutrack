@@ -22,7 +22,7 @@ export default function AuditTrailPage() {
 
   const auditQ = useQuery({
     queryKey: ["audit-logs"],
-    queryFn: ({ signal }) => adminService.listAuditLogs({ page: 0, size: 200 }, signal),
+    queryFn: ({ signal }) => adminService.listAuditLogs({ page: 0, size: 500 }, signal),
     enabled: perms.canViewAuditTrail,
   });
 

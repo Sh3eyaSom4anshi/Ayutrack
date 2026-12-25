@@ -40,12 +40,14 @@ public class AdverseEventController {
             @RequestParam(required = false) Boolean serious,
             @RequestParam(required = false) EventSeverity severity,
             @RequestParam(required = false) EventStatus status,
+            @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             HttpServletRequest request
     ) {
-        PageRequest pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "eventDate"));
-        return ApiResponse.ok(aeService.list(trialId, serious, severity, status, pageable),
+        PageRequest pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 500),
+                Sort.by(Sort.Direction.DESC, "eventDate").and(Sort.by(Sort.Direction.DESC, "id")));
+        return ApiResponse.ok(aeService.list(trialId, serious, severity, status, search, pageable),
                 RequestIdFilter.currentRequestId(request));
     }
 
@@ -62,6 +64,13 @@ public class AdverseEventController {
             HttpServletRequest request
     ) {
         return ApiResponse.ok(aeService.update(id, req), "Adverse event updated", RequestIdFilter.currentRequestId(request));
+    }
+
+    @DeleteMapping("/adverse-events/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<Void> delete(@PathVariable Long id, HttpServletRequest request) {
+        aeService.delete(id);
+        return ApiResponse.ok(null, "Adverse event deleted", RequestIdFilter.currentRequestId(request));
     }
 
     @GetMapping("/participants/{id}/adverse-events")

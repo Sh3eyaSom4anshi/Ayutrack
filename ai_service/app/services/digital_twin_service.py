@@ -33,12 +33,20 @@ def compute_live_twin(req: LiveDigitalTwinComputeRequest, request_id: str) -> Di
 
 
 def simulate_what_if(req: WhatIfSimulationRequest, request_id: str) -> WhatIfSimulationResponse:
-    res = ai_adapter.simulate_what_if(
-        trial_id=req.trial_id,
-        recruitment_boost_pct=req.recruitment_boost_pct,
-        overdue_reduction_pct=req.overdue_reduction_pct,
-        add_tier1_sites=req.add_tier1_sites,
-    )
+    if req.live_metrics is not None:
+        res = ai_adapter.simulate_what_if_live(
+            metrics=req.live_metrics.model_dump(),
+            recruitment_boost_pct=req.recruitment_boost_pct,
+            overdue_reduction_pct=req.overdue_reduction_pct,
+            add_tier1_sites=req.add_tier1_sites,
+        )
+    else:
+        res = ai_adapter.simulate_what_if(
+            trial_id=req.trial_id,
+            recruitment_boost_pct=req.recruitment_boost_pct,
+            overdue_reduction_pct=req.overdue_reduction_pct,
+            add_tier1_sites=req.add_tier1_sites,
+        )
     return WhatIfSimulationResponse(
         request_id=request_id,
         trial_id=res["trial_id"],

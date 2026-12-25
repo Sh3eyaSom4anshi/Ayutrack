@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Users } from "lucide-react";
+import { Pencil, Plus, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { participantService } from "@/services/participantService";
 import { trialService } from "@/services/trialService";
@@ -37,6 +37,16 @@ export default function ParticipantsPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [selected, setSelected] = useState<Participant | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
+  const [editing, setEditing] = useState<Participant | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Participant | null>(null);
+  const [conMedOpen, setConMedOpen] = useState(false);
+  const [conMedForm, setConMedForm] = useState({
+    medicationCode: "",
+    medicationName: "",
+    dose: "",
+    route: "Oral",
+    indication: "",
+  });
   const [form, setForm] = useState({
     participantCode: "",
     trialId: "",
@@ -49,17 +59,22 @@ export default function ParticipantsPage() {
 
   const partsQ = useQuery({
     queryKey: ["participants-list"],
-    queryFn: ({ signal }) => participantService.list({ page: 0, size: 200 }, signal),
+    queryFn: ({ signal }) => participantService.list({ page: 0, size: 500 }, signal),
   });
   const trialsQ = useQuery({
     queryKey: ["parts-trials-ref"],
-    queryFn: ({ signal }) => trialService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => trialService.list({ page: 0, size: 500 }, signal),
     enabled: createOpen,
   });
   const sitesQ = useQuery({
     queryKey: ["parts-sites-ref"],
-    queryFn: ({ signal }) => siteService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => siteService.list({ page: 0, size: 500 }, signal),
     enabled: createOpen,
+  });
+  const trialSitesQ = useQuery({
+    queryKey: ["parts-trial-sites-ref", form.trialId],
+    queryFn: ({ signal }) => trialService.listSites(form.trialId, signal),
+    enabled: createOpen && Boolean(form.trialId),
   });
 
   const visitsQ = useQuery({
@@ -83,23 +98,73 @@ export default function ParticipantsPage() {
     enabled: Boolean(selected),
   });
 
-  const createMutation = useMutation({
-    mutationFn: () =>
-      participantService.create({
+  const saveMutation = useMutation({
+    mutationFn: () => {
+      const payload = {
         participantCode: form.participantCode.trim(),
         trialId: Number(form.trialId),
         siteId: Number(form.siteId),
         age: Number(form.age),
         sex: form.sex,
         enrollmentStatus: form.enrollmentStatus,
-        enrollmentDate: form.enrollmentDate,
+        enrollmentDate: form.enrollmentDate || null,
+      };
+      return editing
+        ? participantService.update(editing.id, payload)
+        : participantService.create(payload);
+    },
+    onSuccess: () => {
+      toast.success(editing ? "Participant updated" : "Participant enrolled");
+      qc.invalidateQueries({ queryKey: ["participants-list"] });
+      qc.invalidateQueries({ queryKey: ["dash-participants"] });
+      qc.invalidateQueries({ queryKey: ["ri-participants"] });
+      setCreateOpen(false);
+      setEditing(null);
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to save participant"),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => participantService.delete(id),
+    onSuccess: () => {
+      toast.success("Participant deleted");
+      qc.invalidateQueries({ queryKey: ["participants-list"] });
+      qc.invalidateQueries({ queryKey: ["dash-participants"] });
+      qc.invalidateQueries({ queryKey: ["ri-participants"] });
+      if (selected && deleteTarget && selected.id === deleteTarget.id) {
+        setSelected(null);
+      }
+      setDeleteTarget(null);
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to delete participant"),
+  });
+
+  const addConMedMutation = useMutation({
+    mutationFn: () =>
+      participantService.addConMed({
+        medicationCode: conMedForm.medicationCode.trim(),
+        participantId: selected!.id,
+        medicationName: conMedForm.medicationName.trim(),
+        dose: conMedForm.dose.trim() || null,
+        route: conMedForm.route.trim() || null,
+        indication: conMedForm.indication.trim() || null,
       }),
     onSuccess: () => {
-      toast.success("Participant enrolled");
-      qc.invalidateQueries({ queryKey: ["participants-list"] });
-      setCreateOpen(false);
+      toast.success("Concomitant medication recorded");
+      qc.invalidateQueries({ queryKey: ["part-conmeds", selected?.id] });
+      setConMedOpen(false);
+      setConMedForm({ medicationCode: "", medicationName: "", dose: "", route: "Oral", indication: "" });
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to enroll participant"),
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to record concomitant medication"),
+  });
+
+  const deleteConMedMutation = useMutation({
+    mutationFn: (id: number) => participantService.deleteConMed(id),
+    onSuccess: () => {
+      toast.success("Concomitant medication removed");
+      qc.invalidateQueries({ queryKey: ["part-conmeds", selected?.id] });
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to remove concomitant medication"),
   });
 
   const allParts = partsQ.data?.items || [];
@@ -110,6 +175,36 @@ export default function ParticipantsPage() {
 
   const count = (s: string) => allParts.filter((p) => p.enrollmentStatus === s).length;
 
+  const openEdit = (p: Participant) => {
+    setEditing(p);
+    setForm({
+      participantCode: p.participantCode,
+      trialId: String(p.trialId),
+      siteId: String(p.siteId),
+      age: p.age,
+      sex: p.sex || "F",
+      enrollmentStatus: p.enrollmentStatus,
+      enrollmentDate: p.enrollmentDate || new Date().toISOString().slice(0, 10),
+    });
+    setCreateOpen(true);
+  };
+
+  const availableSites = useMemo(() => {
+    const assigned = trialSitesQ.data || [];
+    if (form.trialId && assigned.length > 0) {
+      return assigned.map((ts) => ({
+        id: ts.siteId,
+        siteCode: ts.siteCode,
+        siteName: ts.siteName,
+      }));
+    }
+    return (sitesQ.data?.items || []).map((s) => ({
+      id: s.id,
+      siteCode: s.siteCode,
+      siteName: s.siteName,
+    }));
+  }, [form.trialId, trialSitesQ.data, sitesQ.data]);
+
   const columns: Column<Participant>[] = [
     { key: "id", header: "Participant", sortValue: (r) => r.participantCode, render: (r) => <span className="font-medium">{r.participantCode}</span> },
     { key: "trial", header: "Trial", sortValue: (r) => r.trialCode, render: (r) => <span className="text-xs">{r.trialCode}</span> },
@@ -118,11 +213,47 @@ export default function ParticipantsPage() {
     { key: "date", header: "Enrolled", render: (r) => <span className="text-xs">{formatDate(r.enrollmentDate)}</span> },
     { key: "history", header: "History score", sortValue: (r) => r.medicalHistoryScore ?? 0, render: (r) => <span className="text-xs tabular-nums">{r.medicalHistoryScore ?? "—"}</span> },
     { key: "status", header: "Status", sortValue: (r) => r.enrollmentStatus, render: (r) => <StatusBadge value={r.enrollmentStatus} /> },
+    {
+      key: "actions",
+      header: "Actions",
+      render: (r) =>
+        perms.canManageParticipants || perms.isAdmin ? (
+          <div className="flex gap-1.5">
+            {perms.canManageParticipants && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openEdit(r);
+                }}
+              >
+                <Pencil className="size-3.5" /> Edit
+              </Button>
+            )}
+            {perms.isAdmin && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive hover:text-destructive"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDeleteTarget(r);
+                }}
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            )}
+          </div>
+        ) : (
+          <span className="text-xs text-muted-foreground">View</span>
+        ),
+    },
   ];
 
   const submitEnroll = (e: FormEvent) => {
     e.preventDefault();
-    createMutation.mutate();
+    saveMutation.mutate();
   };
 
   return (
@@ -133,7 +264,21 @@ export default function ParticipantsPage() {
         subtitle="Synthetic participant identifiers only — select a row to inspect visits, exposure and safety."
         actions={
           perms.canManageParticipants && (
-            <Button onClick={() => setCreateOpen(true)}>
+            <Button
+              onClick={() => {
+                setEditing(null);
+                setForm({
+                  participantCode: "",
+                  trialId: "",
+                  siteId: "",
+                  age: 42,
+                  sex: "F",
+                  enrollmentStatus: "ENROLLED",
+                  enrollmentDate: new Date().toISOString().slice(0, 10),
+                });
+                setCreateOpen(true);
+              }}
+            >
               <Plus className="size-4" /> Enroll participant
             </Button>
           )
@@ -198,15 +343,34 @@ export default function ParticipantsPage() {
                   )}
                 </TabsContent>
                 <TabsContent value="conmeds" className="mt-4 space-y-2.5">
+                  {perms.canManageExposures && (
+                    <div className="flex justify-end">
+                      <Button size="sm" variant="outline" onClick={() => setConMedOpen(true)}>
+                        <Plus className="size-3.5" /> Add ConMed
+                      </Button>
+                    </div>
+                  )}
                   {(conmedsQ.data || []).length === 0 ? (
                     <p className="text-xs text-muted-foreground">No concomitant medications recorded.</p>
                   ) : (
                     (conmedsQ.data || []).map((c) => (
-                      <div key={c.id} className="rounded-lg border border-border p-3 text-xs">
-                        <p className="font-semibold">{c.medicationName || c.medicationCode}</p>
-                        <p className="mt-1 text-muted-foreground">
-                          {c.dose || "—"} · {c.route || "—"} · {c.indication || "No indication noted"}
-                        </p>
+                      <div key={c.id} className="flex items-start justify-between gap-2 rounded-lg border border-border p-3 text-xs">
+                        <div>
+                          <p className="font-semibold">{c.medicationName || c.medicationCode}</p>
+                          <p className="mt-1 text-muted-foreground">
+                            {c.dose || "—"} · {c.route || "—"} · {c.indication || "No indication noted"}
+                          </p>
+                        </div>
+                        {perms.canManageExposures && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-destructive hover:text-destructive"
+                            onClick={() => deleteConMedMutation.mutate(c.id)}
+                          >
+                            <Trash2 className="size-3.5" />
+                          </Button>
+                        )}
                       </div>
                     ))
                   )}
@@ -247,16 +411,16 @@ export default function ParticipantsPage() {
         </SheetContent>
       </Sheet>
 
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+      <Dialog open={createOpen} onOpenChange={(o) => { setCreateOpen(o); if (!o) setEditing(null); }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Enroll participant</DialogTitle>
+            <DialogTitle>{editing ? `Edit ${editing.participantCode}` : "Enroll participant"}</DialogTitle>
           </DialogHeader>
           <form onSubmit={submitEnroll} className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label>Participant code</Label>
-                <Input required value={form.participantCode} onChange={(e) => setForm({ ...form, participantCode: e.target.value })} />
+                <Input required disabled={Boolean(editing)} value={form.participantCode} onChange={(e) => setForm({ ...form, participantCode: e.target.value })} />
               </div>
               <div className="space-y-1">
                 <Label>Status</Label>
@@ -267,7 +431,7 @@ export default function ParticipantsPage() {
             </div>
             <div className="space-y-1">
               <Label>Clinical trial</Label>
-              <select required value={form.trialId} onChange={(e) => setForm({ ...form, trialId: e.target.value })} className="h-9 w-full rounded-md border border-input bg-card px-2.5 text-sm">
+              <select required value={form.trialId} onChange={(e) => setForm({ ...form, trialId: e.target.value, siteId: "" })} className="h-9 w-full rounded-md border border-input bg-card px-2.5 text-sm">
                 <option value="">Select study…</option>
                 {(trialsQ.data?.items || []).map((t) => <option key={t.id} value={t.id}>{t.trialCode} · {t.trialTitle}</option>)}
               </select>
@@ -276,13 +440,13 @@ export default function ParticipantsPage() {
               <Label>Research site</Label>
               <select required value={form.siteId} onChange={(e) => setForm({ ...form, siteId: e.target.value })} className="h-9 w-full rounded-md border border-input bg-card px-2.5 text-sm">
                 <option value="">Select site…</option>
-                {(sitesQ.data?.items || []).map((s) => <option key={s.id} value={s.id}>{s.siteCode} · {s.siteName}</option>)}
+                {availableSites.map((s) => <option key={s.id} value={s.id}>{s.siteCode} · {s.siteName}</option>)}
               </select>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1">
                 <Label>Age</Label>
-                <Input type="number" min={1} value={form.age} onChange={(e) => setForm({ ...form, age: Number(e.target.value) })} />
+                <Input type="number" min={1} max={120} value={form.age} onChange={(e) => setForm({ ...form, age: Number(e.target.value) })} />
               </div>
               <div className="space-y-1">
                 <Label>Sex</Label>
@@ -299,9 +463,53 @@ export default function ParticipantsPage() {
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
-              <Button type="submit" disabled={createMutation.isPending}>Enroll</Button>
+              <Button type="submit" disabled={saveMutation.isPending}>{saveMutation.isPending ? "Saving…" : editing ? "Save changes" : "Enroll"}</Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={conMedOpen} onOpenChange={setConMedOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Record concomitant medication</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={(e) => { e.preventDefault(); addConMedMutation.mutate(); }} className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1"><Label>Medication code</Label><Input required value={conMedForm.medicationCode} onChange={(e) => setConMedForm({ ...conMedForm, medicationCode: e.target.value })} /></div>
+              <div className="space-y-1"><Label>Medication name</Label><Input required value={conMedForm.medicationName} onChange={(e) => setConMedForm({ ...conMedForm, medicationName: e.target.value })} /></div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1"><Label>Dose</Label><Input value={conMedForm.dose} onChange={(e) => setConMedForm({ ...conMedForm, dose: e.target.value })} /></div>
+              <div className="space-y-1"><Label>Route</Label><Input value={conMedForm.route} onChange={(e) => setConMedForm({ ...conMedForm, route: e.target.value })} /></div>
+            </div>
+            <div className="space-y-1"><Label>Indication</Label><Input value={conMedForm.indication} onChange={(e) => setConMedForm({ ...conMedForm, indication: e.target.value })} /></div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setConMedOpen(false)}>Cancel</Button>
+              <Button type="submit" disabled={addConMedMutation.isPending}>Save</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={Boolean(deleteTarget)} onOpenChange={(o) => !o && setDeleteTarget(null)}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Delete participant {deleteTarget?.participantCode}?</DialogTitle>
+          </DialogHeader>
+          <p className="text-xs text-muted-foreground">
+            This permanently deletes the participant record and its associated visits, exposures, and adverse events from the database.
+          </p>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteTarget(null)}>Cancel</Button>
+            <Button
+              variant="destructive"
+              disabled={deleteMutation.isPending}
+              onClick={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}
+            >
+              {deleteMutation.isPending ? "Deleting…" : "Delete"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </AppShell>

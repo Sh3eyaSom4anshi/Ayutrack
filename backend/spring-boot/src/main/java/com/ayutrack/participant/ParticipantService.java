@@ -52,7 +52,7 @@ public class ParticipantService {
         validateTrialSiteAssociation(trial.getId(), site.getId());
 
         Participant p = new Participant();
-        applyFields(p, req, trial, site);
+        applyFields(p, req, trial, site, true);
         Participant saved = participantRepository.save(p);
 
         auditLogService.record(SecurityUtils.currentUserId(), SecurityUtils.currentUsername(),
@@ -86,12 +86,22 @@ public class ParticipantService {
         ResearchSite site = siteService.findEntity(req.siteId());
         validateTrialSiteAssociation(trial.getId(), site.getId());
 
-        applyFields(p, req, trial, site);
+        applyFields(p, req, trial, site, false);
         Participant saved = participantRepository.save(p);
         auditLogService.record(SecurityUtils.currentUserId(), SecurityUtils.currentUsername(),
                 "PARTICIPANT_UPDATED", "Participant", String.valueOf(saved.getId()), "SUCCESS",
                 Map.of("participantCode", saved.getParticipantCode()));
         return ParticipantDtos.ParticipantResponse.from(saved);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        Participant p = findEntity(id);
+        String code = p.getParticipantCode();
+        participantRepository.delete(p);
+        auditLogService.record(SecurityUtils.currentUserId(), SecurityUtils.currentUsername(),
+                "PARTICIPANT_DELETED", "Participant", String.valueOf(id), "SUCCESS",
+                Map.of("participantCode", code));
     }
 
     @Transactional
@@ -124,16 +134,36 @@ public class ParticipantService {
         }
     }
 
-    private void applyFields(Participant p, ParticipantDtos.ParticipantRequest req, ClinicalTrial trial, ResearchSite site) {
+    private void applyFields(
+            Participant p,
+            ParticipantDtos.ParticipantRequest req,
+            ClinicalTrial trial,
+            ResearchSite site,
+            boolean isCreate
+    ) {
         p.setParticipantCode(req.participantCode().trim());
         p.setTrial(trial);
         p.setSite(site);
         p.setEnrollmentDate(req.enrollmentDate());
-        p.setEnrollmentStatus(req.enrollmentStatus() != null ? req.enrollmentStatus() : EnrollmentStatus.ENROLLED);
+        if (req.enrollmentStatus() != null) {
+            p.setEnrollmentStatus(req.enrollmentStatus());
+        } else if (isCreate) {
+            p.setEnrollmentStatus(EnrollmentStatus.ENROLLED);
+        }
         p.setAge(req.age());
         p.setSex(req.sex());
-        p.setMedicalHistoryScore(req.medicalHistoryScore() != null ? req.medicalHistoryScore() : 0);
-        p.setCurrentMedicationRisk(req.currentMedicationRisk() != null ? req.currentMedicationRisk() : 0);
-        p.setSynthetic(req.synthetic() != null && req.synthetic());
+        if (req.medicalHistoryScore() != null) {
+            p.setMedicalHistoryScore(req.medicalHistoryScore());
+        } else if (isCreate || p.getMedicalHistoryScore() == null) {
+            p.setMedicalHistoryScore(0);
+        }
+        if (req.currentMedicationRisk() != null) {
+            p.setCurrentMedicationRisk(req.currentMedicationRisk());
+        } else if (isCreate || p.getCurrentMedicationRisk() == null) {
+            p.setCurrentMedicationRisk(0);
+        }
+        if (req.synthetic() != null) {
+            p.setSynthetic(req.synthetic());
+        }
     }
 }

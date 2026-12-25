@@ -42,7 +42,7 @@ public class ResearchSiteService {
             throw new ConflictException("Site code already exists: " + req.siteCode());
         }
         ResearchSite site = new ResearchSite();
-        applyFields(site, req);
+        applyFields(site, req, true);
         ResearchSite saved = siteRepository.save(site);
         auditLogService.record(SecurityUtils.currentUserId(), SecurityUtils.currentUsername(),
                 "SITE_CREATED", "ResearchSite", String.valueOf(saved.getId()), "SUCCESS",
@@ -51,14 +51,9 @@ public class ResearchSiteService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<ResearchSiteDtos.SiteResponse> list(String search, Pageable pageable) {
-        Page<ResearchSite> page;
-        if (search != null && !search.isBlank()) {
-            String q = search.trim();
-            page = siteRepository.findBySiteNameContainingIgnoreCaseOrSiteCodeContainingIgnoreCase(q, q, pageable);
-        } else {
-            page = siteRepository.findAll(pageable);
-        }
+    public PageResponse<ResearchSiteDtos.SiteResponse> list(String search, SiteStatus status, Pageable pageable) {
+        String q = (search != null && !search.isBlank()) ? search.trim() : null;
+        Page<ResearchSite> page = siteRepository.searchSites(status, q, pageable);
         return PageResponse.from(page.map(ResearchSiteDtos.SiteResponse::from));
     }
 
@@ -73,7 +68,7 @@ public class ResearchSiteService {
         if (!site.getSiteCode().equals(req.siteCode().trim()) && siteRepository.existsBySiteCode(req.siteCode().trim())) {
             throw new ConflictException("Site code already exists: " + req.siteCode());
         }
-        applyFields(site, req);
+        applyFields(site, req, false);
         ResearchSite saved = siteRepository.save(site);
         auditLogService.record(SecurityUtils.currentUserId(), SecurityUtils.currentUsername(),
                 "SITE_UPDATED", "ResearchSite", String.valueOf(saved.getId()), "SUCCESS",
@@ -134,19 +129,39 @@ public class ResearchSiteService {
                 .orElseThrow(() -> new ResourceNotFoundException("Research site not found with id: " + id));
     }
 
-    private void applyFields(ResearchSite s, ResearchSiteDtos.SiteRequest req) {
+    private void applyFields(ResearchSite s, ResearchSiteDtos.SiteRequest req, boolean isCreate) {
         s.setSiteCode(req.siteCode().trim());
         s.setSiteName(req.siteName().trim());
-        s.setTier(req.tier() != null ? req.tier() : "Tier-1");
-        s.setQualityScore(req.qualityScore() != null ? req.qualityScore() : BigDecimal.valueOf(0.850));
-        s.setActiveInvestigators(req.activeInvestigators() != null ? req.activeInvestigators() : 1);
+        if (req.tier() != null) {
+            s.setTier(req.tier());
+        } else if (isCreate || s.getTier() == null) {
+            s.setTier("Tier-1");
+        }
+        if (req.qualityScore() != null) {
+            s.setQualityScore(req.qualityScore());
+        } else if (isCreate || s.getQualityScore() == null) {
+            s.setQualityScore(BigDecimal.valueOf(0.850));
+        }
+        if (req.activeInvestigators() != null) {
+            s.setActiveInvestigators(req.activeInvestigators());
+        } else if (isCreate || s.getActiveInvestigators() == null) {
+            s.setActiveInvestigators(1);
+        }
         s.setAddress(req.address());
         s.setCity(req.city());
         s.setState(req.state());
-        s.setCountry(req.country() != null && !req.country().isBlank() ? req.country() : "India");
+        if (req.country() != null && !req.country().isBlank()) {
+            s.setCountry(req.country());
+        } else if (isCreate || s.getCountry() == null) {
+            s.setCountry("India");
+        }
         s.setPrincipalInvestigator(req.principalInvestigator());
         s.setContactEmail(req.contactEmail());
         s.setContactPhone(req.contactPhone());
-        s.setSiteStatus(req.siteStatus() != null ? req.siteStatus() : SiteStatus.ACTIVE);
+        if (req.siteStatus() != null) {
+            s.setSiteStatus(req.siteStatus());
+        } else if (isCreate) {
+            s.setSiteStatus(SiteStatus.ACTIVE);
+        }
     }
 }

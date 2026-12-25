@@ -30,7 +30,7 @@ public class UserController {
             @RequestParam(defaultValue = "20") int size,
             HttpServletRequest request
     ) {
-        PageRequest pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.ASC, "id"));
+        PageRequest pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 500), Sort.by(Sort.Direction.DESC, "id"));
         return ApiResponse.ok(userService.listUsers(search, pageable), RequestIdFilter.currentRequestId(request));
     }
 

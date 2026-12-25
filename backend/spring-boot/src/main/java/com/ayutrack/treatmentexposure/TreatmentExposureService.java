@@ -58,7 +58,7 @@ public class TreatmentExposureService {
         TreatmentArm arm = resolveArm(req.treatmentArmId(), participant.getTrial().getId());
 
         TreatmentExposure e = new TreatmentExposure();
-        applyFields(e, req, participant, product, arm);
+        applyFields(e, req, participant, product, arm, true);
         TreatmentExposure saved = exposureRepository.save(e);
         auditLogService.record(SecurityUtils.currentUserId(), SecurityUtils.currentUsername(),
                 "TREATMENT_EXPOSURE_CREATED", "TreatmentExposure", String.valueOf(saved.getId()), "SUCCESS",
@@ -67,15 +67,10 @@ public class TreatmentExposureService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<TreatmentExposureDtos.ExposureResponse> list(Long trialId, Long participantId, Pageable pageable) {
-        Page<TreatmentExposure> page;
-        if (participantId != null) {
-            page = exposureRepository.findByParticipantId(participantId, pageable);
-        } else if (trialId != null) {
-            page = exposureRepository.findByTrialId(trialId, pageable);
-        } else {
-            page = exposureRepository.findAll(pageable);
-        }
+    public PageResponse<TreatmentExposureDtos.ExposureResponse> list(
+            Long trialId, Long participantId, ExposureStatus status, Pageable pageable
+    ) {
+        Page<TreatmentExposure> page = exposureRepository.searchExposures(trialId, participantId, status, pageable);
         return PageResponse.from(page.map(TreatmentExposureDtos.ExposureResponse::from));
     }
 
@@ -95,12 +90,22 @@ public class TreatmentExposureService {
         InvestigationalProduct product = productService.findEntity(req.productId());
         TreatmentArm arm = resolveArm(req.treatmentArmId(), participant.getTrial().getId());
 
-        applyFields(e, req, participant, product, arm);
+        applyFields(e, req, participant, product, arm, false);
         TreatmentExposure saved = exposureRepository.save(e);
         auditLogService.record(SecurityUtils.currentUserId(), SecurityUtils.currentUsername(),
                 "TREATMENT_EXPOSURE_UPDATED", "TreatmentExposure", String.valueOf(saved.getId()), "SUCCESS",
                 Map.of("participantId", participant.getId()));
         return TreatmentExposureDtos.ExposureResponse.from(saved);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        TreatmentExposure e = findEntity(id);
+        String code = e.getExposureCode();
+        exposureRepository.delete(e);
+        auditLogService.record(SecurityUtils.currentUserId(), SecurityUtils.currentUsername(),
+                "TREATMENT_EXPOSURE_DELETED", "TreatmentExposure", String.valueOf(id), "SUCCESS",
+                Map.of("exposureCode", code));
     }
 
     @Transactional(readOnly = true)
@@ -134,7 +139,22 @@ public class TreatmentExposureService {
         med.setStartDate(req.startDate());
         med.setEndDate(req.endDate());
         med.setIndication(req.indication());
-        return TreatmentExposureDtos.ConcomitantMedicationResponse.from(conMedRepository.save(med));
+        ConcomitantMedication saved = conMedRepository.save(med);
+        auditLogService.record(SecurityUtils.currentUserId(), SecurityUtils.currentUsername(),
+                "CONMED_CREATED", "ConcomitantMedication", String.valueOf(saved.getId()), "SUCCESS",
+                Map.of("participantId", participant.getId(), "medicationCode", saved.getMedicationCode()));
+        return TreatmentExposureDtos.ConcomitantMedicationResponse.from(saved);
+    }
+
+    @Transactional
+    public void deleteConcomitantMedication(Long id) {
+        ConcomitantMedication med = conMedRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Concomitant medication not found with id: " + id));
+        String code = med.getMedicationCode();
+        conMedRepository.delete(med);
+        auditLogService.record(SecurityUtils.currentUserId(), SecurityUtils.currentUsername(),
+                "CONMED_DELETED", "ConcomitantMedication", String.valueOf(id), "SUCCESS",
+                Map.of("medicationCode", code));
     }
 
     @Transactional(readOnly = true)
@@ -176,7 +196,8 @@ public class TreatmentExposureService {
             TreatmentExposureDtos.ExposureRequest req,
             Participant participant,
             InvestigationalProduct product,
-            TreatmentArm arm
+            TreatmentArm arm,
+            boolean isCreate
     ) {
         e.setExposureCode(req.exposureCode().trim());
         e.setParticipant(participant);
@@ -196,11 +217,29 @@ public class TreatmentExposureService {
         } else if (req.endDate() != null) {
             e.setDurationDays((int) Math.max(0, ChronoUnit.DAYS.between(req.startDate(), req.endDate())));
         }
-        e.setDoseModification(req.doseModification() != null ? req.doseModification() : "None");
-        e.setPriorDoseModification(req.priorDoseModification() != null && req.priorDoseModification());
-        e.setPriorTreatmentInterruption(req.priorTreatmentInterruption() != null && req.priorTreatmentInterruption());
-        e.setAdherenceStatus(req.adherenceStatus() != null ? req.adherenceStatus() : "High");
-        e.setExposureStatus(req.exposureStatus() != null ? req.exposureStatus() : ExposureStatus.ONGOING);
-        e.setSynthetic(req.synthetic() != null && req.synthetic());
+        if (req.doseModification() != null) {
+            e.setDoseModification(req.doseModification());
+        } else if (isCreate || e.getDoseModification() == null) {
+            e.setDoseModification("None");
+        }
+        if (req.priorDoseModification() != null) {
+            e.setPriorDoseModification(req.priorDoseModification());
+        }
+        if (req.priorTreatmentInterruption() != null) {
+            e.setPriorTreatmentInterruption(req.priorTreatmentInterruption());
+        }
+        if (req.adherenceStatus() != null) {
+            e.setAdherenceStatus(req.adherenceStatus());
+        } else if (isCreate || e.getAdherenceStatus() == null) {
+            e.setAdherenceStatus("High");
+        }
+        if (req.exposureStatus() != null) {
+            e.setExposureStatus(req.exposureStatus());
+        } else if (isCreate) {
+            e.setExposureStatus(ExposureStatus.ONGOING);
+        }
+        if (req.synthetic() != null) {
+            e.setSynthetic(req.synthetic());
+        }
     }
 }

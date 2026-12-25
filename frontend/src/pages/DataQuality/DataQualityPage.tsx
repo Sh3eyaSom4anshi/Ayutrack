@@ -27,19 +27,19 @@ interface QualityIssue {
 export default function DataQualityPage() {
   const productsQ = useQuery({
     queryKey: ["dq-products"],
-    queryFn: ({ signal }) => productService.list({ page: 0, size: 150 }, signal),
+    queryFn: ({ signal }) => productService.list({ page: 0, size: 500 }, signal),
   });
   const exposuresQ = useQuery({
     queryKey: ["dq-exposures"],
-    queryFn: ({ signal }) => productService.listExposures({ page: 0, size: 200 }, signal),
+    queryFn: ({ signal }) => productService.listExposures({ page: 0, size: 500 }, signal),
   });
   const eventsQ = useQuery({
     queryKey: ["dq-events"],
-    queryFn: ({ signal }) => safetyService.listAdverseEvents({ page: 0, size: 200 }, signal),
+    queryFn: ({ signal }) => safetyService.listAdverseEvents({ page: 0, size: 500 }, signal),
   });
   const partsQ = useQuery({
     queryKey: ["dq-parts"],
-    queryFn: ({ signal }) => participantService.list({ page: 0, size: 200 }, signal),
+    queryFn: ({ signal }) => participantService.list({ page: 0, size: 500 }, signal),
   });
 
   const products = productsQ.data?.items || [];

@@ -39,27 +39,27 @@ export default function DashboardPage() {
 
   const trialsQ = useQuery({
     queryKey: ["dash-trials"],
-    queryFn: ({ signal }) => trialService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => trialService.list({ page: 0, size: 500 }, signal),
   });
   const sitesQ = useQuery({
     queryKey: ["dash-sites"],
-    queryFn: ({ signal }) => siteService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => siteService.list({ page: 0, size: 500 }, signal),
   });
   const participantsQ = useQuery({
     queryKey: ["dash-participants"],
-    queryFn: ({ signal }) => participantService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => participantService.list({ page: 0, size: 500 }, signal),
   });
   const eventsQ = useQuery({
     queryKey: ["dash-events"],
-    queryFn: ({ signal }) => safetyService.listAdverseEvents({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => safetyService.listAdverseEvents({ page: 0, size: 500 }, signal),
   });
   const visitsQ = useQuery({
     queryKey: ["dash-visits"],
-    queryFn: ({ signal }) => visitService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => visitService.list({ page: 0, size: 1000 }, signal),
   });
   const predQ = useQuery({
     queryKey: ["dash-predictions"],
-    queryFn: ({ signal }) => aiService.listPredictionHistory({ page: 0, size: 20 }, signal),
+    queryFn: ({ signal }) => aiService.listPredictionHistory({ page: 0, size: 100 }, signal),
   });
 
   const trials = trialsQ.data?.items || [];

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, ServerCog, ShieldCheck, Users } from "lucide-react";
+import { Pencil, Plus, ServerCog, ShieldCheck, Users } from "lucide-react";
 import { toast } from "sonner";
 import { adminService } from "@/services/adminService";
 import { aiService } from "@/services/aiService";
@@ -45,6 +45,7 @@ export default function AdministrationPage({ view = "users" }: { view?: AdminVie
   const perms = usePermissions();
   const qc = useQueryClient();
   const [userOpen, setUserOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<AdminUserRecord | null>(null);
   const [form, setForm] = useState({
     username: "",
     fullName: "",
@@ -55,7 +56,7 @@ export default function AdministrationPage({ view = "users" }: { view?: AdminVie
 
   const usersQ = useQuery({
     queryKey: ["admin-users"],
-    queryFn: ({ signal }) => adminService.listUsers({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => adminService.listUsers({ page: 0, size: 500 }, signal),
     enabled: perms.canManageUsers,
   });
 
@@ -77,22 +78,31 @@ export default function AdministrationPage({ view = "users" }: { view?: AdminVie
     enabled: perms.canManageUsers && view === "status",
   });
 
-  const createUserMutation = useMutation({
-    mutationFn: () =>
-      adminService.createUser({
+  const saveUserMutation = useMutation({
+    mutationFn: () => {
+      if (editingUser) {
+        return adminService.updateUser(editingUser.id, {
+          fullName: form.fullName.trim(),
+          email: form.email.trim(),
+          roles: [form.role],
+        });
+      }
+      return adminService.createUser({
         username: form.username.trim(),
         fullName: form.fullName.trim(),
         email: form.email.trim(),
         password: form.password,
         roles: [form.role],
-      }),
+      });
+    },
     onSuccess: () => {
-      toast.success("User account created");
+      toast.success(editingUser ? "User account updated" : "User account created");
       qc.invalidateQueries({ queryKey: ["admin-users"] });
       setUserOpen(false);
+      setEditingUser(null);
       setForm({ username: "", fullName: "", email: "", password: "", role: "INVESTIGATOR" });
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to create user"),
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to save user"),
   });
 
   const toggleStatusMutation = useMutation({
@@ -144,16 +154,35 @@ export default function AdministrationPage({ view = "users" }: { view?: AdminVie
       key: "actions",
       header: "Actions",
       render: (r) => (
-        <Button size="sm" variant="outline" onClick={() => toggleStatusMutation.mutate(r)}>
-          {r.enabled ? "Disable" : "Enable"}
-        </Button>
+        <div className="flex gap-1.5">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setEditingUser(r);
+              setForm({
+                username: r.username,
+                fullName: r.fullName,
+                email: r.email,
+                password: "",
+                role: r.roles[0] || "INVESTIGATOR",
+              });
+              setUserOpen(true);
+            }}
+          >
+            <Pencil className="size-3.5" /> Edit
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => toggleStatusMutation.mutate(r)}>
+            {r.enabled ? "Disable" : "Enable"}
+          </Button>
+        </div>
       ),
     },
   ];
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    createUserMutation.mutate();
+    saveUserMutation.mutate();
   };
 
   return (
@@ -164,7 +193,13 @@ export default function AdministrationPage({ view = "users" }: { view?: AdminVie
         subtitle="Manage research accounts, clinical role boundaries and backend service availability."
         actions={
           view === "users" && (
-            <Button onClick={() => setUserOpen(true)}>
+            <Button
+              onClick={() => {
+                setEditingUser(null);
+                setForm({ username: "", fullName: "", email: "", password: "", role: "INVESTIGATOR" });
+                setUserOpen(true);
+              }}
+            >
               <Plus className="size-4" /> Create user
             </Button>
           )
@@ -249,17 +284,19 @@ export default function AdministrationPage({ view = "users" }: { view?: AdminVie
         </Section>
       )}
 
-      <Dialog open={userOpen} onOpenChange={setUserOpen}>
+      <Dialog open={userOpen} onOpenChange={(o) => { setUserOpen(o); if (!o) setEditingUser(null); }}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>Create user account</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editingUser ? `Edit ${editingUser.username}` : "Create user account"}</DialogTitle></DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1"><Label>Username</Label><Input required value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} /></div>
+              <div className="space-y-1"><Label>Username</Label><Input required disabled={Boolean(editingUser)} value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} /></div>
               <div className="space-y-1"><Label>Full name</Label><Input required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} /></div>
             </div>
             <div className="space-y-1"><Label>Email</Label><Input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1"><Label>Password</Label><Input type="password" required minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
+              {!editingUser && (
+                <div className="space-y-1"><Label>Password</Label><Input type="password" required minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
+              )}
               <div className="space-y-1">
                 <Label>Role</Label>
                 <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as RoleName })} className="h-9 w-full rounded-md border border-input bg-card px-2.5 text-sm">
@@ -271,7 +308,7 @@ export default function AdministrationPage({ view = "users" }: { view?: AdminVie
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setUserOpen(false)}>Cancel</Button>
-              <Button type="submit" disabled={createUserMutation.isPending}>Create user</Button>
+              <Button type="submit" disabled={saveUserMutation.isPending}>{editingUser ? "Save changes" : "Create user"}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

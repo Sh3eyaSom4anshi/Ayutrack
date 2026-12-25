@@ -83,7 +83,8 @@ public class PredictionController {
             @RequestParam(defaultValue = "20") int size,
             HttpServletRequest request
     ) {
-        PageRequest pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "predictionTimestamp"));
+        PageRequest pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 500),
+                Sort.by(Sort.Direction.DESC, "predictionTimestamp").and(Sort.by(Sort.Direction.DESC, "id")));
         return ApiResponse.ok(predictionService.listHistory(participantId, trialId, predictionType, status, pageable),
                 RequestIdFilter.currentRequestId(request));
     }
@@ -100,7 +101,8 @@ public class PredictionController {
             @RequestParam(defaultValue = "20") int size,
             HttpServletRequest request
     ) {
-        PageRequest pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "predictionTimestamp"));
+        PageRequest pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 500),
+                Sort.by(Sort.Direction.DESC, "predictionTimestamp").and(Sort.by(Sort.Direction.DESC, "id")));
         return ApiResponse.ok(predictionService.listForParticipant(id, pageable), RequestIdFilter.currentRequestId(request));
     }
 
@@ -111,7 +113,8 @@ public class PredictionController {
             @RequestParam(defaultValue = "20") int size,
             HttpServletRequest request
     ) {
-        PageRequest pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "predictionTimestamp"));
+        PageRequest pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 500),
+                Sort.by(Sort.Direction.DESC, "predictionTimestamp").and(Sort.by(Sort.Direction.DESC, "id")));
         return ApiResponse.ok(predictionService.listForTrial(id, pageable), RequestIdFilter.currentRequestId(request));
     }
 

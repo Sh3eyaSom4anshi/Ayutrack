@@ -42,4 +42,10 @@ export const trialService = {
   createTreatmentArm(trialId: number | string, payload: Record<string, unknown>) {
     return apiClient.post<TreatmentArm>(`/api/trials/${trialId}/treatment-arms`, payload);
   },
+  updateTreatmentArm(trialId: number | string, armId: number | string, payload: Record<string, unknown>) {
+    return apiClient.put<TreatmentArm>(`/api/trials/${trialId}/treatment-arms/${armId}`, payload);
+  },
+  deleteTreatmentArm(trialId: number | string, armId: number | string) {
+    return apiClient.delete<void>(`/api/trials/${trialId}/treatment-arms/${armId}`);
+  },
 };

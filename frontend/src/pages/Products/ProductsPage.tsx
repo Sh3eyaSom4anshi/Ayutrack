@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pill, Plus, Sliders, Sparkles, Syringe } from "lucide-react";
+import { Pencil, Pill, Plus, Sliders, Sparkles, Syringe, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { productService } from "@/services/productService";
 import { trialService } from "@/services/trialService";
@@ -77,6 +77,9 @@ export default function ProductsPage({ view = "products" }: { view?: TreatmentVi
   const [productOpen, setProductOpen] = useState(false);
   const [ingredientOpen, setIngredientOpen] = useState(false);
   const [exposureOpen, setExposureOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<InvestigationalProduct | null>(null);
+  const [editingIngredient, setEditingIngredient] = useState<(FormulationIngredient & { productCode: string; productName: string }) | null>(null);
+  const [editingExposure, setEditingExposure] = useState<TreatmentExposure | null>(null);
 
   const [prodForm, setProdForm] = useState({
     productCode: "",
@@ -115,18 +118,18 @@ export default function ProductsPage({ view = "products" }: { view?: TreatmentVi
 
   const productsQ = useQuery({
     queryKey: ["products-all"],
-    queryFn: ({ signal }) => productService.list({ page: 0, size: 150 }, signal),
+    queryFn: ({ signal }) => productService.list({ page: 0, size: 500 }, signal),
   });
 
   const exposuresQ = useQuery({
     queryKey: ["exposures-all"],
-    queryFn: ({ signal }) => productService.listExposures({ page: 0, size: 200 }, signal),
+    queryFn: ({ signal }) => productService.listExposures({ page: 0, size: 500 }, signal),
     enabled: view === "exposures" || view === "products",
   });
 
   const trialsQ = useQuery({
     queryKey: ["treatment-trials-ref"],
-    queryFn: ({ signal }) => trialService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => trialService.list({ page: 0, size: 500 }, signal),
     enabled: view === "arms",
   });
 
@@ -139,23 +142,36 @@ export default function ProductsPage({ view = "products" }: { view?: TreatmentVi
 
   const partsQ = useQuery({
     queryKey: ["treatment-parts-ref"],
-    queryFn: ({ signal }) => participantService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => participantService.list({ page: 0, size: 500 }, signal),
     enabled: exposureOpen,
   });
 
-  const createProductMutation = useMutation({
-    mutationFn: () => productService.create(prodForm),
+  const saveProductMutation = useMutation({
+    mutationFn: () =>
+      editingProduct
+        ? productService.update(editingProduct.id, prodForm)
+        : productService.create(prodForm),
     onSuccess: () => {
-      toast.success("Investigational product created");
+      toast.success(editingProduct ? "Investigational product updated" : "Investigational product created");
       qc.invalidateQueries({ queryKey: ["products-all"] });
       setProductOpen(false);
+      setEditingProduct(null);
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to create product"),
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to save product"),
   });
 
-  const addIngredientMutation = useMutation({
-    mutationFn: () =>
-      productService.addIngredient(ingForm.productId, {
+  const deleteProductMutation = useMutation({
+    mutationFn: (id: number) => productService.delete(id),
+    onSuccess: () => {
+      toast.success("Investigational product deleted");
+      qc.invalidateQueries({ queryKey: ["products-all"] });
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to delete product"),
+  });
+
+  const saveIngredientMutation = useMutation({
+    mutationFn: () => {
+      const payload = {
         ingredientCode: ingForm.ingredientCode.trim(),
         ingredientName: ingForm.ingredientName.trim(),
         botanicalOrChemicalName: ingForm.botanicalOrChemicalName.trim() || null,
@@ -163,19 +179,34 @@ export default function ProductsPage({ view = "products" }: { view?: TreatmentVi
         ingredientQuantity: ingForm.ingredientQuantity ? Number(ingForm.ingredientQuantity) : null,
         quantityUnit: ingForm.quantityUnit || null,
         activeConstituent: ingForm.activeConstituent,
-      }),
+      };
+      return editingIngredient
+        ? productService.updateIngredient(editingIngredient.productId, editingIngredient.id, payload)
+        : productService.addIngredient(ingForm.productId, payload);
+    },
     onSuccess: () => {
-      toast.success("Formulation ingredient added");
+      toast.success(editingIngredient ? "Formulation ingredient updated" : "Formulation ingredient added");
       qc.invalidateQueries({ queryKey: ["products-all"] });
       setIngredientOpen(false);
+      setEditingIngredient(null);
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to add ingredient"),
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to save ingredient"),
   });
 
-  const createExposureMutation = useMutation({
+  const deleteIngredientMutation = useMutation({
+    mutationFn: ({ productId, ingredientId }: { productId: number; ingredientId: number }) =>
+      productService.deleteIngredient(productId, ingredientId),
+    onSuccess: () => {
+      toast.success("Formulation ingredient deleted");
+      qc.invalidateQueries({ queryKey: ["products-all"] });
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to delete ingredient"),
+  });
+
+  const saveExposureMutation = useMutation({
     mutationFn: () => {
       const part = (partsQ.data?.items || []).find((p) => String(p.id) === expForm.participantId);
-      return productService.createExposure({
+      const payload = {
         exposureCode: expForm.exposureCode.trim(),
         participantId: Number(expForm.participantId),
         trialId: part?.trialId,
@@ -186,14 +217,27 @@ export default function ProductsPage({ view = "products" }: { view?: TreatmentVi
         frequency: expForm.frequency || null,
         startDate: expForm.startDate,
         exposureStatus: expForm.exposureStatus,
-      });
+      };
+      return editingExposure
+        ? productService.updateExposure(editingExposure.id, payload)
+        : productService.createExposure(payload);
     },
     onSuccess: () => {
-      toast.success("Treatment exposure recorded");
+      toast.success(editingExposure ? "Treatment exposure updated" : "Treatment exposure recorded");
       qc.invalidateQueries({ queryKey: ["exposures-all"] });
       setExposureOpen(false);
+      setEditingExposure(null);
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to record exposure"),
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to save exposure"),
+  });
+
+  const deleteExposureMutation = useMutation({
+    mutationFn: (id: number) => productService.deleteExposure(id),
+    onSuccess: () => {
+      toast.success("Treatment exposure deleted");
+      qc.invalidateQueries({ queryKey: ["exposures-all"] });
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Failed to delete exposure"),
   });
 
   const products = productsQ.data?.items || [];
@@ -236,6 +280,54 @@ export default function ProductsPage({ view = "products" }: { view?: TreatmentVi
     { key: "ing", header: "Ingredients", sortValue: (r) => r.ingredients?.length || 0, render: (r) => <span className="text-xs tabular-nums">{r.ingredients?.length || 0}</span> },
     { key: "batch", header: "Batch", render: (r) => <span className="text-xs">{r.batchNumber || "—"}</span> },
     { key: "status", header: "Status", sortValue: (r) => r.productStatus, render: (r) => <StatusBadge value={r.productStatus} /> },
+    {
+      key: "actions",
+      header: "Actions",
+      render: (r) =>
+        perms.canManageProducts || perms.isAdmin ? (
+          <div className="flex gap-1.5">
+            {perms.canManageProducts && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setEditingProduct(r);
+                  setProdForm({
+                    productCode: r.productCode,
+                    productName: r.productName,
+                    formulation: r.formulation || "",
+                    formulationType: r.formulationType || "Churna",
+                    productType: r.productType || "Investigational",
+                    productCategory: r.productCategory || "Classical_Ayurvedic",
+                    manufacturer: r.manufacturer || "",
+                    batchNumber: r.batchNumber || "",
+                    productStatus: r.productStatus,
+                  });
+                  setProductOpen(true);
+                }}
+              >
+                <Pencil className="size-3.5" /> Edit
+              </Button>
+            )}
+            {perms.isAdmin && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive hover:text-destructive"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  deleteProductMutation.mutate(r.id);
+                }}
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            )}
+          </div>
+        ) : (
+          <span className="text-xs text-muted-foreground">View</span>
+        ),
+    },
   ];
 
   const ingCols: Column<FormulationIngredient & { productCode: string; productName: string }>[] = [
@@ -255,6 +347,45 @@ export default function ProductsPage({ view = "products" }: { view?: TreatmentVi
       ),
     },
     { key: "active", header: "Constituent", render: (r) => <StatusBadge value={r.activeConstituent ? "Active" : "Excipient"} tone={r.activeConstituent ? "teal" : "neutral"} dot={false} /> },
+    {
+      key: "actions",
+      header: "Actions",
+      render: (r) =>
+        perms.canManageProducts ? (
+          <div className="flex gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setEditingIngredient(r);
+                setIngForm({
+                  productId: String(r.productId),
+                  ingredientCode: r.ingredientCode,
+                  ingredientName: r.ingredientName,
+                  botanicalOrChemicalName: r.botanicalOrChemicalName || "",
+                  partUsed: r.partUsed || "",
+                  ingredientQuantity: r.ingredientQuantity != null ? String(r.ingredientQuantity) : "",
+                  quantityUnit: r.quantityUnit || "mg",
+                  activeConstituent: r.activeConstituent,
+                });
+                setIngredientOpen(true);
+              }}
+            >
+              <Pencil className="size-3.5" /> Edit
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-destructive hover:text-destructive"
+              onClick={() => deleteIngredientMutation.mutate({ productId: r.productId, ingredientId: r.id })}
+            >
+              <Trash2 className="size-3.5" />
+            </Button>
+          </div>
+        ) : (
+          <span className="text-xs text-muted-foreground">View</span>
+        ),
+    },
   ];
 
   const armCols: Column<TreatmentArm>[] = [
@@ -274,19 +405,63 @@ export default function ProductsPage({ view = "products" }: { view?: TreatmentVi
     { key: "dates", header: "Start → End", render: (r) => <span className="text-xs">{formatDate(r.startDate)} → {formatDate(r.endDate)}</span> },
     { key: "mod", header: "Modification", render: (r) => <span className="text-xs">{r.doseModification || (r.priorDoseModification ? "Modified" : "None")}</span> },
     { key: "status", header: "Status", sortValue: (r) => r.exposureStatus, render: (r) => <StatusBadge value={r.exposureStatus} /> },
+    {
+      key: "actions",
+      header: "Actions",
+      render: (r) =>
+        perms.canManageExposures || perms.isAdmin ? (
+          <div className="flex gap-1.5">
+            {perms.canManageExposures && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setEditingExposure(r);
+                  setExpForm({
+                    exposureCode: r.exposureCode,
+                    participantId: String(r.participantId),
+                    productId: String(r.productId),
+                    dose: r.dose != null ? String(r.dose) : "",
+                    doseUnit: r.doseUnit || "mg",
+                    route: r.route || "Oral",
+                    frequency: r.frequency || "Twice daily",
+                    startDate: r.startDate,
+                    exposureStatus: r.exposureStatus,
+                  });
+                  setExposureOpen(true);
+                }}
+              >
+                <Pencil className="size-3.5" /> Edit
+              </Button>
+            )}
+            {perms.isAdmin && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive hover:text-destructive"
+                onClick={() => deleteExposureMutation.mutate(r.id)}
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            )}
+          </div>
+        ) : (
+          <span className="text-xs text-muted-foreground">View</span>
+        ),
+    },
   ];
 
   const submitProd = (e: FormEvent) => {
     e.preventDefault();
-    createProductMutation.mutate();
+    saveProductMutation.mutate();
   };
   const submitIng = (e: FormEvent) => {
     e.preventDefault();
-    addIngredientMutation.mutate();
+    saveIngredientMutation.mutate();
   };
   const submitExp = (e: FormEvent) => {
     e.preventDefault();
-    createExposureMutation.mutate();
+    saveExposureMutation.mutate();
   };
 
   return (
@@ -298,17 +473,64 @@ export default function ProductsPage({ view = "products" }: { view?: TreatmentVi
         actions={
           <>
             {view === "products" && perms.canManageProducts && (
-              <Button onClick={() => setProductOpen(true)}>
+              <Button
+                onClick={() => {
+                  setEditingProduct(null);
+                  setProdForm({
+                    productCode: "",
+                    productName: "",
+                    formulation: "",
+                    formulationType: "Churna",
+                    productType: "Investigational",
+                    productCategory: "Classical_Ayurvedic",
+                    manufacturer: "",
+                    batchNumber: "",
+                    productStatus: "ACTIVE",
+                  });
+                  setProductOpen(true);
+                }}
+              >
                 <Plus className="size-4" /> New product
               </Button>
             )}
             {view === "formulations" && perms.canManageProducts && (
-              <Button onClick={() => setIngredientOpen(true)}>
+              <Button
+                onClick={() => {
+                  setEditingIngredient(null);
+                  setIngForm({
+                    productId: "",
+                    ingredientCode: "",
+                    ingredientName: "",
+                    botanicalOrChemicalName: "",
+                    partUsed: "",
+                    ingredientQuantity: "",
+                    quantityUnit: "mg",
+                    activeConstituent: true,
+                  });
+                  setIngredientOpen(true);
+                }}
+              >
                 <Plus className="size-4" /> Add ingredient
               </Button>
             )}
             {view === "exposures" && perms.canManageExposures && (
-              <Button onClick={() => setExposureOpen(true)}>
+              <Button
+                onClick={() => {
+                  setEditingExposure(null);
+                  setExpForm({
+                    exposureCode: "",
+                    participantId: "",
+                    productId: "",
+                    dose: "",
+                    doseUnit: "mg",
+                    route: "Oral",
+                    frequency: "Twice daily",
+                    startDate: new Date().toISOString().slice(0, 10),
+                    exposureStatus: "ONGOING",
+                  });
+                  setExposureOpen(true);
+                }}
+              >
                 <Plus className="size-4" /> Record exposure
               </Button>
             )}
@@ -421,12 +643,12 @@ export default function ProductsPage({ view = "products" }: { view?: TreatmentVi
         </SheetContent>
       </Sheet>
 
-      <Dialog open={productOpen} onOpenChange={setProductOpen}>
+      <Dialog open={productOpen} onOpenChange={(o) => { setProductOpen(o); if (!o) setEditingProduct(null); }}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>Register investigational product</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editingProduct ? `Edit ${editingProduct.productCode}` : "Register investigational product"}</DialogTitle></DialogHeader>
           <form onSubmit={submitProd} className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1"><Label>Product code</Label><Input required value={prodForm.productCode} onChange={(e) => setProdForm({ ...prodForm, productCode: e.target.value })} /></div>
+              <div className="space-y-1"><Label>Product code</Label><Input required disabled={Boolean(editingProduct)} value={prodForm.productCode} onChange={(e) => setProdForm({ ...prodForm, productCode: e.target.value })} /></div>
               <div className="space-y-1"><Label>Status</Label><select value={prodForm.productStatus} onChange={(e) => setProdForm({ ...prodForm, productStatus: e.target.value })} className="h-9 w-full rounded-md border border-input bg-card px-2.5 text-sm">{PRODUCT_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}</select></div>
             </div>
             <div className="space-y-1"><Label>Product name</Label><Input required value={prodForm.productName} onChange={(e) => setProdForm({ ...prodForm, productName: e.target.value })} /></div>
@@ -434,28 +656,36 @@ export default function ProductsPage({ view = "products" }: { view?: TreatmentVi
               <div className="space-y-1"><Label>Category</Label><select value={prodForm.productCategory} onChange={(e) => setProdForm({ ...prodForm, productCategory: e.target.value })} className="h-9 w-full rounded-md border border-input bg-card px-2.5 text-sm">{PRODUCT_CATEGORIES.map((c) => <option key={c} value={c}>{c.replace(/_/g, " ")}</option>)}</select></div>
               <div className="space-y-1"><Label>Formulation type</Label><Input value={prodForm.formulationType} onChange={(e) => setProdForm({ ...prodForm, formulationType: e.target.value })} /></div>
             </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1"><Label>Manufacturer</Label><Input value={prodForm.manufacturer} onChange={(e) => setProdForm({ ...prodForm, manufacturer: e.target.value })} /></div>
+              <div className="space-y-1"><Label>Batch number</Label><Input value={prodForm.batchNumber} onChange={(e) => setProdForm({ ...prodForm, batchNumber: e.target.value })} /></div>
+            </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setProductOpen(false)}>Cancel</Button>
-              <Button type="submit" disabled={createProductMutation.isPending}>Save</Button>
+              <Button type="submit" disabled={saveProductMutation.isPending}>{editingProduct ? "Save changes" : "Save"}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
 
-      <Dialog open={ingredientOpen} onOpenChange={setIngredientOpen}>
+      <Dialog open={ingredientOpen} onOpenChange={(o) => { setIngredientOpen(o); if (!o) setEditingIngredient(null); }}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>Add formulation ingredient</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editingIngredient ? `Edit ${editingIngredient.ingredientCode}` : "Add formulation ingredient"}</DialogTitle></DialogHeader>
           <form onSubmit={submitIng} className="space-y-3">
             <div className="space-y-1">
               <Label>Product</Label>
-              <select required value={ingForm.productId} onChange={(e) => setIngForm({ ...ingForm, productId: e.target.value })} className="h-9 w-full rounded-md border border-input bg-card px-2.5 text-sm">
+              <select required disabled={Boolean(editingIngredient)} value={ingForm.productId} onChange={(e) => setIngForm({ ...ingForm, productId: e.target.value })} className="h-9 w-full rounded-md border border-input bg-card px-2.5 text-sm">
                 <option value="">Select product…</option>
                 {products.map((p) => <option key={p.id} value={p.id}>{p.productCode} · {p.productName}</option>)}
               </select>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1"><Label>Ingredient code</Label><Input required value={ingForm.ingredientCode} onChange={(e) => setIngForm({ ...ingForm, ingredientCode: e.target.value })} /></div>
+              <div className="space-y-1"><Label>Ingredient code</Label><Input required disabled={Boolean(editingIngredient)} value={ingForm.ingredientCode} onChange={(e) => setIngForm({ ...ingForm, ingredientCode: e.target.value })} /></div>
               <div className="space-y-1"><Label>Ingredient name</Label><Input required value={ingForm.ingredientName} onChange={(e) => setIngForm({ ...ingForm, ingredientName: e.target.value })} /></div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1"><Label>Botanical / Chemical name</Label><Input value={ingForm.botanicalOrChemicalName} onChange={(e) => setIngForm({ ...ingForm, botanicalOrChemicalName: e.target.value })} /></div>
+              <div className="space-y-1"><Label>Part used</Label><Input value={ingForm.partUsed} onChange={(e) => setIngForm({ ...ingForm, partUsed: e.target.value })} /></div>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1"><Label>Quantity</Label><Input type="number" step="any" value={ingForm.ingredientQuantity} onChange={(e) => setIngForm({ ...ingForm, ingredientQuantity: e.target.value })} /></div>
@@ -463,17 +693,20 @@ export default function ProductsPage({ view = "products" }: { view?: TreatmentVi
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setIngredientOpen(false)}>Cancel</Button>
-              <Button type="submit" disabled={addIngredientMutation.isPending}>Add</Button>
+              <Button type="submit" disabled={saveIngredientMutation.isPending}>{editingIngredient ? "Save changes" : "Add"}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
 
-      <Dialog open={exposureOpen} onOpenChange={setExposureOpen}>
+      <Dialog open={exposureOpen} onOpenChange={(o) => { setExposureOpen(o); if (!o) setEditingExposure(null); }}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>Record treatment exposure</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editingExposure ? `Edit ${editingExposure.exposureCode}` : "Record treatment exposure"}</DialogTitle></DialogHeader>
           <form onSubmit={submitExp} className="space-y-3">
-            <div className="space-y-1"><Label>Exposure code</Label><Input required value={expForm.exposureCode} onChange={(e) => setExpForm({ ...expForm, exposureCode: e.target.value })} /></div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1"><Label>Exposure code</Label><Input required disabled={Boolean(editingExposure)} value={expForm.exposureCode} onChange={(e) => setExpForm({ ...expForm, exposureCode: e.target.value })} /></div>
+              <div className="space-y-1"><Label>Status</Label><select value={expForm.exposureStatus} onChange={(e) => setExpForm({ ...expForm, exposureStatus: e.target.value })} className="h-9 w-full rounded-md border border-input bg-card px-2.5 text-sm">{EXPOSURE_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}</select></div>
+            </div>
             <div className="space-y-1">
               <Label>Participant</Label>
               <select required value={expForm.participantId} onChange={(e) => setExpForm({ ...expForm, participantId: e.target.value })} className="h-9 w-full rounded-md border border-input bg-card px-2.5 text-sm">
@@ -495,7 +728,7 @@ export default function ProductsPage({ view = "products" }: { view?: TreatmentVi
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setExposureOpen(false)}>Cancel</Button>
-              <Button type="submit" disabled={createExposureMutation.isPending}>Save</Button>
+              <Button type="submit" disabled={saveExposureMutation.isPending}>{editingExposure ? "Save changes" : "Save"}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

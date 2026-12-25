@@ -577,11 +577,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               </p>
             )}
             {query.trim().length >= 2 &&
-              (searchTrials.isFetching || searchSites.isFetching || searchParticipants.isFetching) && (
+              (searchTrials.isFetching || searchSites.isFetching || searchParticipants.isFetching || searchEvents.isFetching) && (
                 <p className="px-3 py-6 text-center text-xs text-muted-foreground">Searching…</p>
               )}
             {query.trim().length >= 2 &&
               !searchTrials.isFetching &&
+              !searchSites.isFetching &&
+              !searchParticipants.isFetching &&
+              !searchEvents.isFetching &&
               searchHits.length === 0 && (
                 <p className="px-3 py-6 text-center text-xs text-muted-foreground">
                   No matching records found.

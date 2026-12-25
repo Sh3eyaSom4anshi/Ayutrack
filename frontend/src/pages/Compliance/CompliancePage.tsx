@@ -18,15 +18,15 @@ import {
 export default function CompliancePage() {
   const eventsQ = useQuery({
     queryKey: ["comp-events"],
-    queryFn: ({ signal }) => safetyService.listAdverseEvents({ page: 0, size: 200 }, signal),
+    queryFn: ({ signal }) => safetyService.listAdverseEvents({ page: 0, size: 500 }, signal),
   });
   const trialsQ = useQuery({
     queryKey: ["comp-trials"],
-    queryFn: ({ signal }) => trialService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => trialService.list({ page: 0, size: 500 }, signal),
   });
   const partsQ = useQuery({
     queryKey: ["comp-parts"],
-    queryFn: ({ signal }) => participantService.list({ page: 0, size: 200 }, signal),
+    queryFn: ({ signal }) => participantService.list({ page: 0, size: 500 }, signal),
   });
 
   const events = eventsQ.data?.items || [];

@@ -14,6 +14,9 @@ export const visitService = {
   update(id: number | string, payload: Record<string, unknown>) {
     return apiClient.put<Visit>(`/api/visits/${id}`, payload);
   },
+  delete(id: number | string) {
+    return apiClient.delete<void>(`/api/visits/${id}`);
+  },
   listForParticipant(participantId: number | string, signal?: AbortSignal) {
     return apiClient.get<Visit[]>(`/api/participants/${participantId}/visits`, { signal });
   },

@@ -29,7 +29,8 @@ public class AuditLogController {
             @RequestParam(defaultValue = "20") int size,
             HttpServletRequest request
     ) {
-        PageRequest pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "timestamp"));
+        PageRequest pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 500),
+                Sort.by(Sort.Direction.DESC, "timestamp").and(Sort.by(Sort.Direction.DESC, "id")));
         return ApiResponse.ok(
                 auditLogService.listLogs(action, entityType, entityId, pageable),
                 RequestIdFilter.currentRequestId(request)

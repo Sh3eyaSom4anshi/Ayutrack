@@ -39,7 +39,7 @@ public class VisitService {
         }
         Participant participant = participantService.findEntity(req.participantId());
         Visit v = new Visit();
-        applyFields(v, req, participant);
+        applyFields(v, req, participant, true);
         Visit saved = visitRepository.save(v);
         auditLogService.record(SecurityUtils.currentUserId(), SecurityUtils.currentUsername(),
                 "VISIT_CREATED", "Visit", String.valueOf(saved.getId()), "SUCCESS",
@@ -48,17 +48,11 @@ public class VisitService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<VisitDtos.VisitResponse> list(Long trialId, Long participantId, VisitStatus status, Pageable pageable) {
-        Page<Visit> page;
-        if (participantId != null) {
-            page = visitRepository.findByParticipantId(participantId, pageable);
-        } else if (trialId != null) {
-            page = visitRepository.findByTrialId(trialId, pageable);
-        } else if (status != null) {
-            page = visitRepository.findByVisitStatus(status, pageable);
-        } else {
-            page = visitRepository.findAll(pageable);
-        }
+    public PageResponse<VisitDtos.VisitResponse> list(
+            Long trialId, Long participantId, VisitStatus status, String search, Pageable pageable
+    ) {
+        String q = (search != null && !search.isBlank()) ? search.trim() : null;
+        Page<Visit> page = visitRepository.searchVisits(trialId, participantId, status, q, pageable);
         return PageResponse.from(page.map(VisitDtos.VisitResponse::from));
     }
 
@@ -74,12 +68,22 @@ public class VisitService {
             throw new ConflictException("Visit code already exists: " + req.visitCode());
         }
         Participant participant = participantService.findEntity(req.participantId());
-        applyFields(v, req, participant);
+        applyFields(v, req, participant, false);
         Visit saved = visitRepository.save(v);
         auditLogService.record(SecurityUtils.currentUserId(), SecurityUtils.currentUsername(),
                 "VISIT_UPDATED", "Visit", String.valueOf(saved.getId()), "SUCCESS",
                 Map.of("status", saved.getVisitStatus().name()));
         return VisitDtos.VisitResponse.from(saved);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        Visit v = findEntity(id);
+        String code = v.getVisitCode();
+        visitRepository.delete(v);
+        auditLogService.record(SecurityUtils.currentUserId(), SecurityUtils.currentUsername(),
+                "VISIT_DELETED", "Visit", String.valueOf(id), "SUCCESS",
+                Map.of("visitCode", code));
     }
 
     @Transactional(readOnly = true)
@@ -95,17 +99,31 @@ public class VisitService {
                 .orElseThrow(() -> new ResourceNotFoundException("Visit not found with id: " + id));
     }
 
-    private void applyFields(Visit v, VisitDtos.VisitRequest req, Participant participant) {
+    private void applyFields(Visit v, VisitDtos.VisitRequest req, Participant participant, boolean isCreate) {
         v.setVisitCode(req.visitCode().trim());
         v.setParticipant(participant);
         v.setTrial(participant.getTrial());
         v.setSite(participant.getSite());
-        v.setVisitNumber(req.visitNumber() != null ? req.visitNumber() : 1);
-        v.setVisitType(req.visitType() != null && !req.visitType().isBlank() ? req.visitType().trim() : "FOLLOW_UP");
+        if (req.visitNumber() != null) {
+            v.setVisitNumber(req.visitNumber());
+        } else if (isCreate || v.getVisitNumber() == null) {
+            v.setVisitNumber(1);
+        }
+        if (req.visitType() != null && !req.visitType().isBlank()) {
+            v.setVisitType(req.visitType().trim());
+        } else if (isCreate || v.getVisitType() == null) {
+            v.setVisitType("FOLLOW_UP");
+        }
         v.setScheduledDate(req.scheduledDate());
         v.setActualDate(req.actualDate());
-        v.setVisitStatus(req.visitStatus() != null ? req.visitStatus() : VisitStatus.SCHEDULED);
+        if (req.visitStatus() != null) {
+            v.setVisitStatus(req.visitStatus());
+        } else if (isCreate) {
+            v.setVisitStatus(VisitStatus.SCHEDULED);
+        }
         v.setNotes(req.notes());
-        v.setSynthetic(req.synthetic() != null && req.synthetic());
+        if (req.synthetic() != null) {
+            v.setSynthetic(req.synthetic());
+        }
     }
 }

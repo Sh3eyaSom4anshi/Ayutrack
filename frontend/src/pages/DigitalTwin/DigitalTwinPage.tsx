@@ -27,7 +27,7 @@ export default function DigitalTwinPage() {
 
   const trialsQ = useQuery({
     queryKey: ["sim-trials"],
-    queryFn: ({ signal }) => trialService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => trialService.list({ page: 0, size: 500 }, signal),
   });
 
   const trials = trialsQ.data?.items || [];

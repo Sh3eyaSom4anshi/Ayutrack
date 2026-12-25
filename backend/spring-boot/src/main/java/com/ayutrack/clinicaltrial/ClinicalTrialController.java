@@ -12,9 +12,16 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Set;
+
 @RestController
 @RequestMapping("/api/trials")
 public class ClinicalTrialController {
+
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+            "id", "trialCode", "trialTitle", "phase", "status", "startDate",
+            "plannedParticipants", "enrolledParticipants", "createdAt"
+    );
 
     private final ClinicalTrialService trialService;
 
@@ -43,7 +50,8 @@ public class ClinicalTrialController {
             @RequestParam(defaultValue = "DESC") Sort.Direction direction,
             HttpServletRequest request
     ) {
-        PageRequest pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(direction, sortBy));
+        String safeSort = ALLOWED_SORT_FIELDS.contains(sortBy) ? sortBy : "id";
+        PageRequest pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 500), Sort.by(direction, safeSort));
         return ApiResponse.ok(trialService.list(search, status, phase, pageable), RequestIdFilter.currentRequestId(request));
     }
 

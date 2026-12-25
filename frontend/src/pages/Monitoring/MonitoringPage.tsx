@@ -20,15 +20,15 @@ import type { ResearchSite } from "@/types/ctms";
 export default function MonitoringPage() {
   const sitesQ = useQuery({
     queryKey: ["mon-sites"],
-    queryFn: ({ signal }) => siteService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => siteService.list({ page: 0, size: 500 }, signal),
   });
   const trialsQ = useQuery({
     queryKey: ["mon-trials"],
-    queryFn: ({ signal }) => trialService.list({ page: 0, size: 100 }, signal),
+    queryFn: ({ signal }) => trialService.list({ page: 0, size: 500 }, signal),
   });
   const visitsQ = useQuery({
     queryKey: ["mon-visits"],
-    queryFn: ({ signal }) => visitService.list({ page: 0, size: 200 }, signal),
+    queryFn: ({ signal }) => visitService.list({ page: 0, size: 1000 }, signal),
   });
 
   const sites = sitesQ.data?.items || [];
